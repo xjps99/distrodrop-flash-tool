@@ -6,6 +6,8 @@ import json
 import os
 import platform
 import re
+import socket
+import ssl
 import sys
 import threading
 import time
@@ -50,7 +52,73 @@ def _open(url: str, method: str = "GET", headers: dict | None = None, timeout: f
     if headers:
         h.update(headers)
     req = urllib.request.Request(url, headers=h, method=method)
-    return urllib.request.urlopen(req, timeout=timeout)
+    try:
+        return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+    except urllib.error.URLError as e:
+        reason = getattr(e, "reason", e)
+        if isinstance(reason, ssl.SSLCertVerificationError) and _switch_ca_bundle():
+            log("TLS verify failed; retrying with system CA bundle", _CA_STATE["cafile"])
+            return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+        if isinstance(reason, (socket.timeout, TimeoutError, OSError)) and not _CA_STATE["ipv4"]:
+            log("connection failed (", reason, "); retrying over IPv4")
+            _force_ipv4()
+            return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+        raise
+    except (socket.timeout, TimeoutError):
+        if _CA_STATE["ipv4"]:
+            raise
+        log("timed out; retrying over IPv4")
+        _force_ipv4()
+        return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+
+
+# ---- TLS / network robustness for bundled builds ---------------------------------
+# A bundled Python's OpenSSL may look for CA certificates in a path that doesn't exist on
+# this distro. Try the default first, then every common system bundle location.
+CA_CANDIDATES = [
+    "/etc/ssl/certs/ca-certificates.crt",                 # Debian, Ubuntu, Arch, Gentoo
+    "/etc/pki/tls/certs/ca-bundle.crt",                   # Fedora, RHEL
+    "/etc/ssl/ca-bundle.pem",                             # openSUSE
+    "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",  # Fedora/RHEL (extracted)
+    "/etc/ssl/cert.pem",                                  # Alpine, macOS, Arch
+    "/usr/local/etc/openssl/cert.pem", "/opt/homebrew/etc/openssl@3/cert.pem",
+]
+_CA_STATE = {"ctx": None, "cafile": None, "tried": set(), "ipv4": False}
+
+
+def _ssl_context():
+    if _CA_STATE["ctx"] is None:
+        ctx = ssl.create_default_context()
+        env = os.environ.get("SSL_CERT_FILE")
+        if not ctx.get_ca_certs() and not env:          # nothing loaded: pick a system bundle now
+            for f in CA_CANDIDATES:
+                if os.path.isfile(f):
+                    ctx.load_verify_locations(cafile=f)
+                    _CA_STATE["cafile"] = f
+                    break
+        _CA_STATE["ctx"] = ctx
+    return _CA_STATE["ctx"]
+
+
+def _switch_ca_bundle() -> bool:
+    for f in CA_CANDIDATES:
+        if os.path.isfile(f) and f not in _CA_STATE["tried"]:
+            _CA_STATE["tried"].add(f)
+            _CA_STATE["ctx"] = ssl.create_default_context(cafile=f)
+            _CA_STATE["cafile"] = f
+            return True
+    return False
+
+
+def _force_ipv4():
+    """Some networks advertise broken IPv6; prefer IPv4 for the rest of the session."""
+    _CA_STATE["ipv4"] = True
+    orig = socket.getaddrinfo
+
+    def v4_first(host, port, family=0, *a, **k):
+        res = orig(host, port, family, *a, **k)
+        return sorted(res, key=lambda r: r[0] != socket.AF_INET)
+    socket.getaddrinfo = v4_first
 
 
 def http_get(url: str, timeout: float = 20, max_bytes: int = 8 * 1024 * 1024) -> tuple[bytes, str]:
@@ -161,5 +229,22 @@ def human(n: float | None) -> str:
     return f"{n:.1f} TB"
 
 
+_LOG_LOCK = threading.Lock()
+
+
+def log_path() -> str:
+    return os.path.join(app_dir(), "distrodrop.log")
+
+
 def log(*a):
-    print("[distrodrop]", *a, file=sys.stderr, flush=True)
+    line = time.strftime("%Y-%m-%d %H:%M:%S ") + " ".join(str(x) for x in a)
+    print("[distrodrop]", line, file=sys.stderr, flush=True)
+    try:
+        with _LOG_LOCK:
+            p = log_path()
+            if os.path.exists(p) and os.path.getsize(p) > 1_000_000:
+                os.replace(p, p + ".old")
+            with open(p, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+    except OSError:
+        pass

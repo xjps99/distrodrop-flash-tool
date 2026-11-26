@@ -21,6 +21,13 @@ from .util import Cache, _open, app_dir, http_text, links_in, log, strip_tags
 
 BASE = "https://distrowatch.com/"
 cache = Cache("distrowatch")
+LAST_ERROR: dict = {"msg": None}
+
+
+def _err(where: str, e: Exception):
+    msg = f"{type(e).__name__}: {getattr(e, 'reason', None) or e}"
+    LAST_ERROR["msg"] = msg
+    log(where, "failed:", msg)
 DAY = 86400
 
 # Fallback catalog (slug, name, based_on, desktop, category)
@@ -94,9 +101,10 @@ def ranking(force: bool = False) -> list[dict]:
         if len(rows) < 20:
             raise ValueError(f"ranking parse produced only {len(rows)} rows")
         cache.set("ranking", rows)
+        LAST_ERROR["msg"] = None
         return rows
     except Exception as e:  # noqa: BLE001
-        log("ranking failed:", e)
+        _err("ranking", e)
         return cache.get_any("ranking") or []
 
 
@@ -119,7 +127,7 @@ def selector_list(force: bool = False) -> list[dict]:
             cache.set("selector", out)
         return out
     except Exception as e:  # noqa: BLE001
-        log("selector failed:", e)
+        _err("selector", e)
         return cache.get_any("selector") or []
 
 

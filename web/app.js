@@ -42,10 +42,11 @@ function tile(name, cls = "mono-tile", slug = null) {
     : "";
   return `<div class="${cls}" style="background:linear-gradient(135deg,hsl(${h} 75% 68%),hsl(${h2} 70% 58%))"><span>${esc(ini)}</span>${img}</div>`;
 }
-function toast(msg, bad = false) {
+function toast(msg, bad = false, ms = null) {
   const t = document.createElement("div");
-  t.className = "toast" + (bad ? " bad" : ""); t.textContent = msg;
-  $("#toasts").appendChild(t); setTimeout(() => t.remove(), bad ? 7000 : 3500);
+  t.className = "toast" + (bad ? " bad" : ""); t.textContent = msg; t.style.whiteSpace = "pre-line";
+  t.title = "Click to dismiss"; t.onclick = () => t.remove();
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), ms || (bad ? 7000 : 3500));
 }
 function modal(html) { $("#modal").innerHTML = html; $("#modalBack").classList.remove("hidden"); }
 function closeModal() { $("#modalBack").classList.add("hidden"); }
@@ -121,7 +122,10 @@ async function loadDistros(refresh = false) {
     const r = refresh ? await api("/api/refresh", {}) : await api("/api/distros");
     S.items = r.items; S.online = r.online;
     buildFilters(); renderGrid(); renderIndex(r.index);
-    if (!r.online) toast("DistroWatch is unreachable – showing the built-in catalog.", true);
+    if (!r.online) {
+      const msg = `Couldn't reach DistroWatch – showing the built-in catalog.${r.error ? "\nReason: " + r.error : ""}\nLog: ${r.log || ""}`;
+      toast(msg, true, 15000);
+    }
   } catch (e) { toast("Could not load catalog: " + e.message, true); }
   $("#btnRefresh").classList.remove("spin");
 }
