@@ -28,4 +28,4 @@ else:
     if sys.platform == "darwin":
         app = BUNDLE(coll, name="DistroDrop.app", icon=str(Path(SPECPATH) / ICON),
                      bundle_identifier="com.distrodrop.app",
-                     info_plist={"CFBundleShortVersionString": "1.0.0", "NSHighResolutionCapable": True})
+                     info_plist={"CFBundleShortVersionString": "0.1.0", "NSHighResolutionCapable": True})
