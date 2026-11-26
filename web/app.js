@@ -33,11 +33,14 @@ function dur(s) {
   return h ? `${h}h ${m % 60}m` : m ? `${m}m ${s % 60}s` : `${s}s`;
 }
 function hash(str) { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
-function tile(name, cls = "mono-tile") {
+function tile(name, cls = "mono-tile", slug = null) {
   const h = hash(name) % 360, h2 = (h + 40) % 360;
   const letters = name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
   const ini = (letters.length > 1 ? letters[0][0] + letters[1][0] : (letters[0] || "?").slice(0, 2)).toUpperCase();
-  return `<div class="${cls}" style="background:linear-gradient(135deg,hsl(${h} 75% 68%),hsl(${h2} 70% 58%))">${esc(ini)}</div>`;
+  const img = slug && slug !== "custom"
+    ? `<img src="/logo/${encodeURIComponent(slug)}.png" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add('has-logo')" onerror="this.remove()">`
+    : "";
+  return `<div class="${cls}" style="background:linear-gradient(135deg,hsl(${h} 75% 68%),hsl(${h2} 70% 58%))"><span>${esc(ini)}</span>${img}</div>`;
 }
 function toast(msg, bad = false) {
   const t = document.createElement("div");
@@ -159,7 +162,7 @@ function renderGrid() {
   $("#emptyGrid").classList.toggle("hidden", list.length > 0);
   $("#grid").innerHTML = list.slice(0, 400).map((i) => `
     <div class="card ${S.distro && S.distro.slug === i.slug ? "sel" : ""}" data-slug="${esc(i.slug)}" tabindex="0">
-      ${tile(i.name)}
+      ${tile(i.name, "mono-tile", i.slug)}
       <div class="body">
         <div class="name">${esc(i.name)}</div>
         <div class="meta">${i.latest ? `<span class="mono">${esc(i.latest)}</span>` : ""}${i.hits ? `<span>${i.hits.toLocaleString()} hits/day</span>` : ""}${!i.hits && !i.latest && !i.rank ? "<span>Not ranked</span>" : ""}</div>
@@ -201,7 +204,7 @@ async function openDrawer(slug) {
 function drawerHTML(d, loading) {
   const row = (k, v) => v && (Array.isArray(v) ? v.length : true) ? `<dt>${k}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v)}</dd>` : "";
   return `
-    <div class="d-head">${tile(d.name)}<div><h2>${esc(d.name)}</h2><div class="muted">${d.rank ? `#${d.rank} on DistroWatch` : "DistroWatch listing"}${d.hits ? ` · ${d.hits.toLocaleString()} hits/day` : ""}</div></div></div>
+    <div class="d-head">${tile(d.name, "mono-tile", d.slug)}<div><h2>${esc(d.name)}</h2><div class="muted">${d.rank ? `#${d.rank} on DistroWatch` : "DistroWatch listing"}${d.hits ? ` · ${d.hits.toLocaleString()} hits/day` : ""}</div></div></div>
     ${loading ? `<div class="skel" style="height:90px"></div><div class="skel" style="height:140px;margin-top:12px"></div>` : `
     <div class="desc">${esc(d.description || "No description available.")}</div>
     <dl class="facts">${row("Based on", d.based_on)}${row("Desktop", d.desktop)}${row("Architecture", d.architecture)}${row("Category", d.category)}${row("Origin", d.origin)}${row("Status", d.status)}</dl>

@@ -76,6 +76,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, b"forbidden", "text/plain")
         u = urllib.parse.urlparse(self.path)
         q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        if u.path.startswith("/logo/") and u.path.endswith(".png"):
+            data = scraper.logo(u.path[6:-4])
+            if not data:
+                return self._send(404, b"", "image/png")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=86400")
+            self.end_headers()
+            self.wfile.write(data)
+            return None
         if u.path.startswith("/api/"):
             if not self._auth():
                 return self._json({"error": "unauthorized"}, 401)

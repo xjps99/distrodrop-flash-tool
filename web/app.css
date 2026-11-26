@@ -264,3 +264,11 @@ details.log pre{max-height:200px;overflow:auto;font:11.5px/1.6 var(--mono);color
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:9px;border:2px solid var(--bg)}
 @media (max-width:1000px){.rail{width:72px}.steps small,.steps b,.rail-foot{display:none}.brand{min-width:0}.brand>div{display:none}.drawer{width:100%}.progress-wrap{grid-template-columns:1fr}.summary{grid-template-columns:1fr}.arrow{transform:rotate(90deg);padding:8px}}
 .brand-tag{font-weight:500;color:var(--muted);font-size:13px;margin-left:2px}
+
+/* distro logos (loaded from DistroWatch, monogram shows until/unless they load) */
+.mono-tile{position:relative;overflow:hidden}
+.mono-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;opacity:0;transition:opacity .25s}
+.mono-tile.has-logo{background:linear-gradient(160deg,#f7f8fb,#e3e7ef)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.mono-tile.has-logo span{visibility:hidden}
+.mono-tile.has-logo img{opacity:1}
+.d-head .mono-tile img{padding:7px}
