@@ -53,7 +53,7 @@ FALLBACK = [
     ("xubuntu", "Xubuntu", "Ubuntu", "Xfce", "Desktop, Old Computers"),
     ("lubuntu", "Lubuntu", "Ubuntu", "LXQt", "Desktop, Old Computers"),
     ("ubuntumate", "Ubuntu MATE", "Ubuntu", "MATE", "Desktop"),
-    ("almalinux", "AlmaLinux", "Fedora, Red Hat", "GNOME", "Server"),
+    ("alma", "AlmaLinux", "Fedora, Red Hat", "GNOME", "Server"),
     ("rocky", "Rocky Linux", "Fedora, Red Hat", "GNOME", "Server"),
     ("garuda", "Garuda Linux", "Arch", "KDE Plasma", "Desktop, Gaming"),
     ("antix", "antiX", "Debian", "IceWM, Fluxbox, JWM", "Old Computers, Live Medium"),

@@ -123,7 +123,7 @@ async function loadDistros(refresh = false) {
     S.items = r.items; S.online = r.online;
     buildFilters(); renderGrid(); renderIndex(r.index);
     if (!r.online) {
-      const msg = `Couldn't reach DistroWatch – showing the built-in catalog.${r.error ? "\nReason: " + r.error : ""}\nLog: ${r.log || ""}`;
+      const msg = `Couldn't reach DistroWatch – showing the built-in catalog.${r.net_error ? "\nReason: " + r.net_error : ""}\nLog: ${r.log || ""}`;
       toast(msg, true, 15000);
     }
   } catch (e) { toast("Could not load catalog: " + e.message, true); }
