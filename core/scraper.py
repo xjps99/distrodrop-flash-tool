@@ -16,6 +16,7 @@ import threading
 import time
 
 import os
+import urllib.error
 
 from .util import Cache, _open, app_dir, http_text, links_in, log, strip_tags
 
@@ -253,23 +254,33 @@ def logo(slug: str) -> bytes | None:
             return f.read()
     if os.path.exists(miss) and now - os.path.getmtime(miss) < 7 * DAY:
         return None
+    # Primary: DistroWatch (current). Fallback: fatduck.org's collection (912 logos compiled
+    # from DistroWatch in 2020) - useful for older/discontinued distros or if DistroWatch is down.
+    sources = [
+        (BASE + f"images/icon-large/{slug}.png", BASE),
+        (f"https://fatduck.org/images/dl/{slug}.png", "https://fatduck.org/gnulinux/distro-logos.en.html"),
+    ]
+    not_found = 0
     with _logo_sem:
-        try:
-            with _open(BASE + f"images/icon-large/{slug}.png",
-                       headers={"Referer": BASE, "Accept": "image/png,image/*", "Accept-Encoding": "identity"},
-                       timeout=10) as r:
-                data = r.read(512 * 1024)
-                if r.headers.get("Content-Type", "").startswith("image/") and data[:4] == b"\x89PNG":
+        for url, referer in sources:
+            try:
+                with _open(url, headers={"Referer": referer, "Accept": "image/png,image/*",
+                                         "Accept-Encoding": "identity"}, timeout=10) as r:
+                    data = r.read(512 * 1024)
+                if data[:4] == b"\x89PNG":
                     with open(path, "wb") as f:
                         f.write(data)
                     return data
-        except Exception as e:  # noqa: BLE001
-            log("logo fetch failed", slug, e)
-            if os.path.exists(path):          # stale copy is better than nothing
-                with open(path, "rb") as f:
-                    return f.read()
-            return None
-    open(miss, "w").close()
+                not_found += 1            # answered, but not a PNG
+            except urllib.error.HTTPError as e:
+                not_found += e.code in (403, 404, 410)
+            except Exception as e:  # noqa: BLE001  (offline, DNS, TLS...) - don't remember as missing
+                log("logo fetch failed", url, e)
+        if os.path.exists(path):          # stale copy is better than nothing
+            with open(path, "rb") as f:
+                return f.read()
+    if not_found == len(sources):         # every source definitively has no logo
+        open(miss, "w").close()
     return None
 
 
