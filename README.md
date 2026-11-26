@@ -1,0 +1,81 @@
+# DistroFlash
+
+Browse every Linux distribution on DistroWatch, pick one, and DistroFlash finds the right ISO for your hardware, downloads it, verifies it, and writes it to a USB drive. All of that happens in one window.
+
+## Quick start
+
+You need **Python 3.9+**. The app uses only the standard library, so there's nothing else to install.
+
+```bash
+# Linux / macOS
+python3 distroflash.py
+
+# Windows
+py distroflash.py
+```
+
+Or double-click the launcher for your system: `run-linux.sh`, `run-macos.command`, or `run-windows.bat`.
+
+For a native app window instead of a browser tab, also install pywebview (optional):
+
+```bash
+pip install pywebview
+```
+
+Options: `--browser` (always open in your default browser), `--no-window` (only print the local URL), `--port 8765`.
+
+## How it works
+
+| Step | What happens |
+|---|---|
+| **1. Distribution** | Scrapes DistroWatch's popularity ranking and its full distribution list. You can search instantly and filter by base (Debian, Arch, Fedora…), desktop, category and status. Click **Index now** to crawl the details used by the filters. It sends one request every 1.5 s and caches the results for 7 days. |
+| **2. Image** | Probes your machine (CPU architecture, RAM, UEFI/BIOS, Secure Boot, GPU vendor) and looks up the available ISOs. Popular distros use the official release indexes or APIs (Ubuntu and its flavours, Fedora, Debian, Mint, Arch, Pop!_OS, openSUSE, Kali, Alma, Rocky). Every other distro is found by crawling the download mirrors listed on DistroWatch. Images are scored and one is marked **Recommended**: right architecture, newest stable release, the NVIDIA build when you have an NVIDIA GPU, and a lightweight desktop on low-RAM machines. |
+| **3. USB drive** | Lists only removable USB/SD drives (system disks are never shown) and refreshes every 3 s. Any drive that's smaller than the image is disabled, with the reason shown. |
+| **4. Flash** | Downloads the ISO (resumable), checks it against the published SHA-256, then writes it with the right tool for your OS. You must type `ERASE` to confirm. |
+
+### Flashing backends (auto-detected)
+
+| OS | Tool | Elevation |
+|---|---|---|
+| Linux | `dd bs=4M conv=fsync status=progress` (partitions unmounted first) | `pkexec` password prompt, or run as root |
+| macOS | `diskutil unmountDisk` + `dd` to the raw `/dev/rdiskN` (progress through SIGINFO), then eject | Native administrator password dialog |
+| Windows | `diskpart clean` + a PowerShell raw writer to `\\.\PhysicalDriveN` | UAC prompt |
+
+## Files
+
+```
+distroflash.py      local server + window launcher
+core/scraper.py     DistroWatch scraping, caching, background indexer, offline fallback catalog
+core/resolver.py    curated + crawler ISO discovery, hardware-based recommendations
+core/hardware.py    CPU / RAM / firmware / GPU probe
+core/drives.py      removable-drive enumeration per OS
+core/jobs.py        download → SHA-256 verify → flash pipeline with live progress
+web/                the UI (HTML/CSS/JS, no build step)
+```
+
+Downloaded ISOs and caches are stored in:
+- Linux: `~/.cache/DistroFlash`
+- macOS: `~/Library/Application Support/DistroFlash`
+- Windows: `%LOCALAPPDATA%\DistroFlash`
+
+## Safety notes
+
+- The server listens only on `127.0.0.1`, and every API call needs a random per-session token. Other websites can't trigger a flash.
+- Drives are re-checked right before writing, and the write is refused if the image is bigger than the drive.
+- **Apple Silicon Macs:** you can make USBs for PCs, but standard x86 ISOs won't boot on M-series Macs.
+- If DistroWatch can't be reached, the app falls back to a built-in list of about 30 popular distros.
+- Some projects only offer downloads behind JavaScript pages. In that case use **Use my own ISO / URL** and paste the direct link.
+
+## Packaged builds
+
+| Platform | File | How it's built |
+|---|---|---|
+| Linux (x86_64 / aarch64) | `DistroFlash-x86_64.AppImage` | `./packaging/build-appimage.sh` |
+| Windows | `DistroFlash.exe` | `pyinstaller packaging/distroflash.spec` on Windows |
+| macOS (Apple Silicon / Intel) | `DistroFlash.app` | `pyinstaller packaging/distroflash.spec` on macOS |
+
+An AppImage is a Linux-only format, and PyInstaller can't cross-compile, so each OS's build has to run on that OS. The GitHub Actions workflow in `.github/workflows/build.yml` builds all five targets. Run it from the **Actions** tab ("Run workflow") or push a tag like `v1.0.0`. A tag also attaches every build to a GitHub Release.
+
+**Running the AppImage:** `chmod +x DistroFlash-x86_64.AppImage && ./DistroFlash-x86_64.AppImage`. It opens in your browser. Use **Quit DistroFlash** in the sidebar to stop it. The bundle includes its own Python and needs glibc 2.17 or newer, which covers practically every distro from 2014 on. If your system has no FUSE, run it with `--appimage-extract-and-run`.
+
+**macOS:** the app isn't signed, so the first time you open it, right-click it and choose **Open**.

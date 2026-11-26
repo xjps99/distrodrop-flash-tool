@@ -1,0 +1,2 @@
+# Optional: native window instead of a browser tab
+pywebview>=5.0

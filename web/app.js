@@ -1,0 +1,474 @@
+/* DistroFlash front end – vanilla JS, no build step. */
+"use strict";
+
+const TOKEN = document.querySelector('meta[name="df-token"]').content;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const S = {
+  sys: null, items: [], online: true, base: "", search: "", sort: "rank",
+  distro: null, res: null, cand: null, arch: null,
+  drives: [], drive: null, local: null, job: null, step: 1, drivePoll: null, jobPoll: null,
+};
+
+/* ---------------------------------------------------------------- utils */
+async function api(path, body) {
+  const opt = { headers: { "X-Token": TOKEN } };
+  if (body !== undefined) { opt.method = "POST"; opt.body = JSON.stringify(body); opt.headers["Content-Type"] = "application/json"; }
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({ error: "Bad response" }));
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+function human(n) {
+  if (n == null || isNaN(n)) return "—";
+  const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0;
+  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+  return (i < 2 ? n.toFixed(0) : n.toFixed(n < 10 ? 2 : 1)) + " " + u[i];
+}
+function dur(s) {
+  if (s == null || !isFinite(s)) return "—";
+  s = Math.round(s); const m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return h ? `${h}h ${m % 60}m` : m ? `${m}m ${s % 60}s` : `${s}s`;
+}
+function hash(str) { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+function tile(name, cls = "mono-tile") {
+  const h = hash(name) % 360, h2 = (h + 40) % 360;
+  const letters = name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+  const ini = (letters.length > 1 ? letters[0][0] + letters[1][0] : (letters[0] || "?").slice(0, 2)).toUpperCase();
+  return `<div class="${cls}" style="background:linear-gradient(135deg,hsl(${h} 75% 68%),hsl(${h2} 70% 58%))">${esc(ini)}</div>`;
+}
+function toast(msg, bad = false) {
+  const t = document.createElement("div");
+  t.className = "toast" + (bad ? " bad" : ""); t.textContent = msg;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), bad ? 7000 : 3500);
+}
+function modal(html) { $("#modal").innerHTML = html; $("#modalBack").classList.remove("hidden"); }
+function closeModal() { $("#modalBack").classList.add("hidden"); }
+const imgSize = () => (S.local ? S.local.size : S.cand && S.cand.size) || null;
+const imgName = () => (S.local ? S.local.name : S.cand && S.cand.filename) || "";
+
+/* ---------------------------------------------------------------- steps */
+function stepAllowed(n) {
+  if (n <= 1) return true;
+  if (n === 2) return !!S.res;
+  if (n === 3) return !!(S.cand || S.local);
+  if (n === 4) return !!((S.cand || S.local) && S.drive) || !!S.job;
+  return false;
+}
+function go(n) {
+  if (!stepAllowed(n)) return;
+  if (S.job && !["done", "error"].includes(S.job.phase) && n !== 4) { toast("A job is running – please wait for it to finish."); return; }
+  S.step = n;
+  $$(".view").forEach((v) => v.classList.toggle("active", v.id === "v" + n));
+  closeDrawer();
+  clearInterval(S.drivePoll);
+  if (n === 3) { loadDrives(); S.drivePoll = setInterval(loadDrives, 3000); }
+  if (n === 4 && !S.job) renderFlash();
+  updateRail();
+  $("#main").scrollTop = 0;
+}
+function updateRail() {
+  $$(".steps li").forEach((li) => {
+    const n = +li.dataset.step;
+    li.classList.toggle("active", n === S.step);
+    li.classList.toggle("done", n < S.step && stepAllowed(n + 1));
+    li.classList.toggle("locked", !stepAllowed(n));
+  });
+  $("#s1").textContent = S.distro ? S.distro.name : S.local ? "Custom image" : "Pick a distro";
+  $("#s2").textContent = S.local ? S.local.name : S.cand ? `${S.cand.version || ""} ${S.cand.edition}`.trim() : "Version & edition";
+  $("#s3").textContent = S.drive ? `${S.drive.name} · ${human(S.drive.size)}` : "Target device";
+  $("#s4").textContent = S.job ? (S.job.phase === "done" ? "Complete" : S.job.phase === "error" ? "Failed" : "In progress…") : "Download & write";
+}
+
+/* ---------------------------------------------------------------- system */
+async function loadSystem() {
+  try {
+    S.sys = await api("/api/system");
+    const h = S.sys.hardware;
+    S.arch = h.arch;
+    const gpu = (h.gpu_vendors || [])[0];
+    $("#hwSummary").textContent = [h.arch, h.ram ? Math.round(h.ram / 1e9) + " GB" : null, h.firmware.split(" ")[0], gpu].filter(Boolean).join(" · ");
+    $("#flasherInfo").innerHTML = `${esc(h.os_label)}<br>Flasher: ${esc(S.sys.flasher)}`;
+  } catch (e) { $("#hwSummary").textContent = "Hardware probe failed"; }
+}
+function hwPopover() {
+  const old = $(".hw-pop"); if (old) { old.remove(); return; }
+  const h = S.sys && S.sys.hardware; if (!h) return;
+  const p = document.createElement("div"); p.className = "hw-pop";
+  p.innerHTML = `<b>This computer</b><div class="muted" style="font-size:12px">Used to recommend the right image. If you're making a USB for a different machine, switch the architecture on the Image step.</div>
+  <dl>
+    <dt>OS</dt><dd>${esc(h.os_label)}</dd>
+    <dt>Architecture</dt><dd>${esc(h.arch)}</dd>
+    <dt>CPU</dt><dd>${esc(h.cpu)} (${esc(h.cores)} threads)</dd>
+    <dt>Memory</dt><dd>${human(h.ram)}</dd>
+    <dt>Firmware</dt><dd>${esc(h.firmware)}${h.secure_boot ? " · Secure Boot " + esc(h.secure_boot) : ""}</dd>
+    <dt>Graphics</dt><dd>${(h.gpus || []).map(esc).join("<br>") || "—"}</dd>
+    <dt>Privileges</dt><dd>${h.admin ? "Administrator" : "Standard user (will prompt when flashing)"}</dd>
+  </dl>`;
+  document.body.appendChild(p);
+  setTimeout(() => document.addEventListener("click", function off(ev) { if (!p.contains(ev.target) && ev.target.closest("#hwChip") == null) { p.remove(); document.removeEventListener("click", off); } }), 0);
+}
+
+/* ---------------------------------------------------------------- catalog */
+async function loadDistros(refresh = false) {
+  $("#btnRefresh").classList.add("spin");
+  try {
+    const r = refresh ? await api("/api/refresh", {}) : await api("/api/distros");
+    S.items = r.items; S.online = r.online;
+    buildFilters(); renderGrid(); renderIndex(r.index);
+    if (!r.online) toast("DistroWatch is unreachable – showing the built-in catalog.", true);
+  } catch (e) { toast("Could not load catalog: " + e.message, true); }
+  $("#btnRefresh").classList.remove("spin");
+}
+const BASES = ["Debian", "Ubuntu", "Arch", "Fedora", "Red Hat", "openSUSE", "Slackware", "Gentoo", "Independent"];
+function buildFilters() {
+  const count = (k) => { const m = new Map(); S.items.forEach((i) => (i[k] || []).forEach((v) => m.set(v, (m.get(v) || 0) + 1))); return m; };
+  const bases = count("based_on");
+  const chips = ["", ...BASES.filter((b) => bases.has(b)), ...[...bases.entries()].filter(([b, n]) => !BASES.includes(b) && n >= 4).map(([b]) => b)];
+  $("#baseChips").innerHTML = chips.map((b) => `<button class="chip ${b === S.base ? "on" : ""}" data-base="${esc(b)}">${b ? esc(b) : "All"}${b ? `<i>${bases.get(b)}</i>` : ""}</button>`).join("");
+  const fill = (sel, m, label) => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">${label}</option>` + [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([v, n]) => `<option value="${esc(v)}">${esc(v)} (${n})</option>`).join("");
+    sel.value = cur;
+  };
+  fill($("#fDesktop"), count("desktop"), "Any desktop");
+  fill($("#fCategory"), count("category"), "Any category");
+}
+function filtered() {
+  const q = S.search.trim().toLowerCase();
+  const de = $("#fDesktop").value, cat = $("#fCategory").value;
+  const active = $("#fActive").checked, ranked = $("#fRanked").checked;
+  let list = S.items.filter((i) => {
+    if (q) { const hay = (i.name + " " + i.slug + " " + (i.based_on || []).join(" ") + " " + (i.desktop || []).join(" ")).toLowerCase(); if (!q.split(/\s+/).every((w) => hay.includes(w))) return false; }
+    else if (ranked && i.rank == null) return false;
+    if (S.base && !(i.based_on || []).includes(S.base)) return false;
+    if (de && !(i.desktop || []).includes(de)) return false;
+    if (cat && !(i.category || []).includes(cat)) return false;
+    if (active && i.status && !/active/i.test(i.status)) return false;
+    return true;
+  });
+  if (S.sort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+  return list;
+}
+function renderGrid() {
+  const list = filtered();
+  const maxHits = Math.max(1, ...S.items.map((i) => i.hits || 0));
+  $("#countLine").textContent = `${list.length} of ${S.items.length} distributions${S.online ? " · live from DistroWatch" : " · offline catalog"}`;
+  $("#emptyGrid").classList.toggle("hidden", list.length > 0);
+  $("#grid").innerHTML = list.slice(0, 400).map((i) => `
+    <div class="card ${S.distro && S.distro.slug === i.slug ? "sel" : ""}" data-slug="${esc(i.slug)}" tabindex="0">
+      ${tile(i.name)}
+      <div class="body">
+        <div class="name">${esc(i.name)}</div>
+        <div class="meta">${i.latest ? `<span class="mono">${esc(i.latest)}</span>` : ""}${i.hits ? `<span>${i.hits.toLocaleString()} hits/day</span>` : ""}${!i.hits && !i.latest && !i.rank ? "<span>Not ranked</span>" : ""}</div>
+        <div class="tags">${(i.based_on || []).slice(0, 2).map((b) => `<span class="tag b">${esc(b)}</span>`).join("")}${(i.desktop || []).slice(0, 2).map((d) => `<span class="tag">${esc(d)}</span>`).join("")}${i.status && !/active/i.test(i.status) ? `<span class="tag w">${esc(i.status)}</span>` : ""}</div>
+        ${i.hits ? `<div class="heat"><i style="width:${Math.max(3, Math.sqrt(i.hits / maxHits) * 100)}%"></i></div>` : ""}
+      </div>
+      ${i.rank ? `<span class="rank">#${i.rank}</span>` : ""}
+    </div>`).join("");
+}
+let idxTimer = null;
+function renderIndex(st) {
+  const b = $("#indexBanner");
+  const withDetails = S.items.filter((i) => i.based_on).length;
+  if (!S.online) { b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  if (st && st.running) {
+    const pct = st.total ? (st.done / st.total) * 100 : 0;
+    b.innerHTML = `<span>Indexing distro details for filters… ${st.done}/${st.total}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+    clearTimeout(idxTimer);
+    idxTimer = setTimeout(async () => { const s = await api("/api/index").catch(() => null); if (s && !s.running) { loadDistros(); } else renderIndex(s); }, 5000);
+  } else if (withDetails < Math.min(150, S.items.filter((i) => i.rank).length)) {
+    b.innerHTML = `<span>Filters use details from <b>${withDetails}</b> distributions. Index the ranked list to filter by base, desktop and category (runs politely in the background).</span><button class="ghost sm" id="btnIndex">Index now</button>`;
+    $("#btnIndex").onclick = async () => renderIndex(await api("/api/index/start", { limit: 300 }));
+  } else b.classList.add("hidden");
+}
+
+/* ---------------------------------------------------------------- drawer */
+async function openDrawer(slug) {
+  const base = S.items.find((i) => i.slug === slug) || { slug, name: slug };
+  const dr = $("#drawer"); dr.classList.add("open"); dr.setAttribute("aria-hidden", "false");
+  $("#drawerBody").innerHTML = drawerHTML(base, true);
+  try {
+    const d = await api("/api/distro?slug=" + encodeURIComponent(slug));
+    Object.assign(base, { based_on: d.based_on, desktop: d.desktop, category: d.category, status: d.status, latest: d.latest });
+    if ($("#drawer").classList.contains("open")) $("#drawerBody").innerHTML = drawerHTML({ ...base, ...d }, false);
+  } catch (e) { /* keep basic info */ }
+  const b = $("#btnFind"); if (b) b.onclick = () => chooseDistro({ ...base });
+}
+function drawerHTML(d, loading) {
+  const row = (k, v) => v && (Array.isArray(v) ? v.length : true) ? `<dt>${k}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v)}</dd>` : "";
+  return `
+    <div class="d-head">${tile(d.name)}<div><h2>${esc(d.name)}</h2><div class="muted">${d.rank ? `#${d.rank} on DistroWatch` : "DistroWatch listing"}${d.hits ? ` · ${d.hits.toLocaleString()} hits/day` : ""}</div></div></div>
+    ${loading ? `<div class="skel" style="height:90px"></div><div class="skel" style="height:140px;margin-top:12px"></div>` : `
+    <div class="desc">${esc(d.description || "No description available.")}</div>
+    <dl class="facts">${row("Based on", d.based_on)}${row("Desktop", d.desktop)}${row("Architecture", d.architecture)}${row("Category", d.category)}${row("Origin", d.origin)}${row("Status", d.status)}</dl>
+    ${d.releases && d.releases.length ? `<h4>Recent releases</h4><div class="rels">${d.releases.map((r) => `<span title="${esc(r.date || "")}">${esc(r.version)}</span>`).join("")}</div>` : ""}
+    ${d.homepage ? `<h4>Links</h4><div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><a href="${esc(d.homepage)}" target="_blank" rel="noopener">${esc(d.homepage)}</a><a href="https://distrowatch.com/table.php?distribution=${encodeURIComponent(d.slug)}" target="_blank" rel="noopener">View on DistroWatch</a></div>` : ""}`}
+    <div class="d-actions"><button class="btn" id="btnFind" ${loading ? "disabled" : ""}>Find ISO images →</button></div>`;
+}
+function closeDrawer() { const d = $("#drawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); }
+
+/* ---------------------------------------------------------------- images */
+async function chooseDistro(d) {
+  S.distro = d; S.local = null; S.cand = null; S.res = { candidates: [] }; S.job = null;
+  renderGrid(); go(2);
+  $("#imgTitle").textContent = d.name;
+  $("#imgSub").textContent = "Scanning official mirrors for ISO images…";
+  $("#archSeg").innerHTML = "";
+  $("#imgBody").innerHTML = `<div class="scan"><div class="pulse"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+    <div><b style="color:var(--text)">Looking for downloads</b><br>Checking mirrors and reading file sizes. This can take up to ~30 seconds for less common distros.</div></div>`;
+  try {
+    const r = await api("/api/resolve?slug=" + encodeURIComponent(d.slug));
+    if (S.distro !== d) return;
+    S.res = r; renderImages();
+  } catch (e) { S.res = { candidates: [], error: e.message }; renderImages(); }
+}
+function renderImages() {
+  const r = S.res, h = S.sys ? S.sys.hardware : { arch: "x86_64" };
+  const archs = [...new Set(r.candidates.map((c) => c.arch))];
+  if (!archs.includes(S.arch) && archs.length) S.arch = archs.includes(h.arch) ? h.arch : archs[0];
+  $("#archSeg").innerHTML = archs.length > 1 ? archs.map((a) => `<button class="${a === S.arch ? "on" : ""}" data-arch="${esc(a)}">${esc(a)}${a === h.arch ? " · this PC" : ""}</button>`).join("") : "";
+  const list = r.candidates.filter((c) => archs.length <= 1 || c.arch === S.arch);
+  if (!S.cand) S.cand = list.find((c) => c.recommended) || (list[0] && list[0].compatible !== false ? list[0] : null);
+  $("#imgSub").innerHTML = r.candidates.length
+    ? `${r.candidates.length} image${r.candidates.length > 1 ? "s" : ""} found via ${r.method === "curated" ? "official release index" : "mirror crawl"} · this PC is <b>${esc(h.arch)}</b>, ${human(h.ram)} RAM, ${esc(h.firmware)}`
+    : "";
+  if (!r.candidates.length) {
+    $("#imgBody").innerHTML = `<div class="callout bad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
+      <div><b>No ISO images could be found automatically.</b> ${esc(r.error || "")}<br>Many projects hide downloads behind a web page. Open their download page, copy the direct .iso link, and paste it here.
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${r.homepage ? `<a class="ghost sm" href="${esc(r.homepage)}" target="_blank" rel="noopener">Open homepage ↗</a>` : ""}${(r.mirrors || []).slice(0, 2).map((m) => `<a class="ghost sm" href="${esc(m)}" target="_blank" rel="noopener">Download page ↗</a>`).join("")}<button class="ghost sm" id="btnPaste">Paste ISO link…</button></div></div></div>`;
+    $("#btnPaste").onclick = () => localModal("url");
+    return;
+  }
+  $("#imgBody").innerHTML = `<div class="img-list">${list.map((c, i) => `
+    <div class="img ${S.cand === c ? "sel" : ""} ${c.compatible === false ? "incompatible" : ""}" data-i="${r.candidates.indexOf(c)}">
+      <span class="radio"></span>
+      <div style="min-width:0">
+        <div class="t">${esc(c.edition)} ${c.version ? `<span class="mono muted" style="font-weight:500">${esc(c.version)}</span>` : ""}${c.recommended ? `<span class="badge rec">★ Recommended</span>` : ""}</div>
+        <div class="f">${esc(c.filename)}</div>
+        ${c.why && c.why.length ? `<div class="why">${c.why.map(esc).join(" · ")}</div>` : ""}
+      </div>
+      <span class="tag ${c.arch === h.arch ? "a" : "w"}">${esc(c.arch)}</span>
+      <div class="size">${human(c.size)}<small>${esc(c.source)}${c.sha256 || c.checksum_url ? " · SHA-256" : ""}</small></div>
+    </div>`).join("")}</div>
+    <div class="foot-bar"><div class="muted" id="imgPick"></div><button class="btn" id="btnToDrive">Choose USB drive →</button></div>`;
+  updateImgFoot();
+}
+function updateImgFoot() {
+  const c = S.cand;
+  $("#imgPick").innerHTML = c ? `Selected <b style="color:var(--text)">${esc(c.filename)}</b> · needs a <b style="color:var(--text)">${c.size ? nextUsb(c.size) + " GB" : "suitably sized"}</b> drive or larger` : "Select an image";
+  $("#btnToDrive").disabled = !c;
+  updateRail();
+}
+const nextUsb = (b) => [1, 2, 4, 8, 16, 32, 64, 128].find((g) => g * 1e9 * 0.93 >= b) || 128;
+
+/* ---------------------------------------------------------------- local / url */
+function localModal(tab = "url") {
+  const cached = (S.sys && S.sys.cached_isos) || [];
+  modal(`<h3>Use your own image</h3><p>Paste a direct .iso link (or a download page to scan), or flash an ISO that's already on this computer.</p>
+    <div class="tabs"><button data-tab="url" class="${tab === "url" ? "on" : ""}">From a URL</button><button data-tab="file" class="${tab === "file" ? "on" : ""}">Local file</button></div>
+    <div id="tabUrl" class="${tab === "url" ? "" : "hidden"}"><input class="text" id="inUrl" placeholder="https://example.org/distro-1.0-amd64.iso"></div>
+    <div id="tabFile" class="${tab === "file" ? "" : "hidden"}"><input class="text" id="inPath" placeholder="${S.sys && S.sys.hardware.os === "windows" ? "C:\\Users\\you\\Downloads\\distro.iso" : "~/Downloads/distro.iso"}">
+      ${cached.length ? `<h4>Previously downloaded</h4><div class="cached">${cached.map((c) => `<button data-path="${esc(c.path)}"><span>${esc(c.name)}</span><span class="muted">${human(c.size)}</span></button>`).join("")}</div>` : ""}</div>
+    <div class="acts"><button class="ghost" data-close>Cancel</button><button class="btn" id="btnUseLocal">Continue</button></div>`);
+  $$("#modal .tabs button").forEach((b) => b.onclick = () => { $$("#modal .tabs button").forEach((x) => x.classList.toggle("on", x === b)); $("#tabUrl").classList.toggle("hidden", b.dataset.tab !== "url"); $("#tabFile").classList.toggle("hidden", b.dataset.tab !== "file"); });
+  $$("#modal .cached button").forEach((b) => b.onclick = () => { $("#inPath").value = b.dataset.path; });
+  $("#btnUseLocal").onclick = async () => {
+    const isUrl = !$("#tabUrl").classList.contains("hidden");
+    const btn = $("#btnUseLocal"); btn.disabled = true; btn.textContent = "Checking…";
+    try {
+      if (isUrl) {
+        const url = $("#inUrl").value.trim(); if (!/^https?:\/\//i.test(url)) throw new Error("Enter an http(s) URL");
+        const r = await api("/api/resolve_url", { url });
+        closeModal();
+        S.distro = { slug: "custom", name: "Custom image" }; S.local = null; S.cand = null; S.res = r; S.job = null;
+        $("#imgTitle").textContent = "Custom image"; go(2); renderImages();
+      } else {
+        const r = await api("/api/local_iso", { path: $("#inPath").value });
+        if (!r.ok) throw new Error(r.error);
+        closeModal(); S.local = r; S.cand = null; S.distro = null; S.res = S.res || { candidates: [] }; S.job = null; go(3);
+      }
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = "Continue"; }
+  };
+}
+
+/* ---------------------------------------------------------------- drives */
+async function loadDrives() {
+  const need = imgSize();
+  $("#needLine").innerHTML = `Image <b style="color:var(--text)">${esc(imgName())}</b> needs <b style="color:var(--text)">${human(need)}</b>${need ? ` — use a ${nextUsb(need)} GB drive or larger` : ""}.`;
+  try {
+    const r = await api("/api/drives");
+    S.drives = r.drives;
+    if (S.drive && !r.drives.find((d) => d.id === S.drive.id)) S.drive = null;
+    renderDrives(r.error);
+  } catch (e) { renderDrives(e.message); }
+}
+function renderDrives(err) {
+  const need = imgSize();
+  const usb = `<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="7" rx="1"/><path d="M5 9h14v9a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M10 5h.01M14 5h.01"/></svg>`;
+  if (!S.drives.length) {
+    $("#drives").innerHTML = `<div class="scan" style="grid-column:1/-1"><div class="pulse">${usb}</div><div><b style="color:var(--text)">Insert a USB drive</b><br>${err ? esc(err) : "Waiting for a removable drive… the list refreshes automatically."}</div></div>`;
+  } else {
+    $("#drives").innerHTML = S.drives.map((d) => {
+      const small = need && d.size && d.size < need;
+      const pct = need && d.size ? Math.min(100, (need / d.size) * 100) : 0;
+      return `<div class="drive ${small ? "small" : ""} ${S.drive && S.drive.id === d.id ? "sel" : ""}" data-id="${esc(d.id)}">
+        <div class="row"><div class="usb-ico">${usb}</div><div style="min-width:0"><div class="n">${esc(d.name)}</div><div class="d">${esc(d.id)} · ${esc(d.bus)}</div></div><div class="cap">${human(d.size)}</div></div>
+        <div class="capbar"><i style="width:${pct}%"></i></div>
+        <div class="note">${small ? `Too small — needs ${human(need)}, drive is ${human(d.size)}` : need ? `Image uses ${pct.toFixed(0)}% of the drive` : "Image size unknown"}${d.mounts && d.mounts.length ? ` · mounted at ${esc(d.mounts.join(", "))}` : ""}${d.labels && d.labels.length ? ` · “${esc(d.labels.join(", "))}”` : ""}</div>
+      </div>`;
+    }).join("") + `<div class="foot-bar" style="grid-column:1/-1;position:static"><div></div><button class="btn" id="btnToFlash" ${S.drive ? "" : "disabled"}>Review &amp; flash →</button></div>`;
+  }
+  updateRail();
+}
+
+/* ---------------------------------------------------------------- flash */
+function renderFlash() {
+  const h = S.sys.hardware, need = imgSize();
+  $("#flashTitle").textContent = "Ready to flash"; $("#back4").classList.remove("hidden");
+  $("#flashSub").textContent = "Review the image and target drive, then start.";
+  const src = S.local ? `<div class="v">${esc(S.local.name)}</div><div class="s">${esc(S.local.path)}</div>`
+    : `<div class="v">${esc((S.distro && S.distro.name) || "Image")} ${esc(S.cand.version || "")}</div><div class="s">${esc(S.cand.edition)} · ${esc(S.cand.arch)} · ${human(need)}</div>`;
+  $("#flashBody").innerHTML = `
+    <div class="summary">
+      <div class="sumcard"><div class="k">Image</div>${src}</div>
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sumcard"><div class="k">Target drive</div><div class="v">${esc(S.drive.name)}</div><div class="s">${esc(S.drive.id)} · ${human(S.drive.size)}</div></div>
+    </div>
+    <div class="callout info" style="margin-bottom:20px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
+      <div>${S.local ? "" : "The ISO will be downloaded, verified against its published SHA-256 checksum where available, then "}written with <b>${esc(S.sys.flasher)}</b>. ${h.admin ? "" : "You'll be asked for your administrator password before writing."}</div></div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="btn big danger" id="btnFlash"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Erase drive &amp; flash</button>
+      ${S.local ? "" : `<button class="ghost" id="btnDlOnly">Download only</button>`}
+    </div>`;
+}
+function confirmFlash() {
+  modal(`<h3>Erase ${esc(S.drive.name)}?</h3>
+    <p>All data on <b style="color:var(--text)">${esc(S.drive.id)}</b> (${human(S.drive.size)}) will be permanently destroyed and replaced with <b style="color:var(--text)">${esc(imgName())}</b>.</p>
+    <p>Type <code>ERASE</code> to confirm.</p>
+    <input class="text" id="inConfirm" autocomplete="off" placeholder="ERASE">
+    <div class="acts"><button class="ghost" data-close>Cancel</button><button class="btn danger" id="btnGo" disabled>Flash now</button></div>`);
+  const i = $("#inConfirm"); i.focus();
+  i.oninput = () => { $("#btnGo").disabled = i.value.trim().toUpperCase() !== "ERASE"; };
+  i.onkeydown = (e) => { if (e.key === "Enter" && !$("#btnGo").disabled) $("#btnGo").click(); };
+  $("#btnGo").onclick = () => { closeModal(); startJob(true, i.value); };
+}
+async function startJob(withDrive, confirmText) {
+  try {
+    const body = { candidate: S.local ? null : S.cand, local_path: S.local ? S.local.path : null };
+    if (withDrive) { body.drive_id = S.drive.id; body.confirm = confirmText; }
+    const r = await api("/api/start", body);
+    S.job = { id: r.id, phase: "queued" }; S.jobKind = withDrive ? "flash" : "download";
+    $("#back4").classList.add("hidden");
+    pollJob();
+  } catch (e) { toast(e.message, true); }
+}
+async function pollJob() {
+  clearTimeout(S.jobPoll);
+  try {
+    const j = await api("/api/job?id=" + S.job.id);
+    S.job = j; renderJob(j); updateRail();
+    if (!["done", "error"].includes(j.phase)) S.jobPoll = setTimeout(pollJob, 600);
+    else $("#back4").classList.remove("hidden");
+  } catch (e) { S.jobPoll = setTimeout(pollJob, 1500); }
+}
+const PH = { download: "Download", verify: "Verify", write: "Write" };
+function renderJob(j) {
+  if (j.phase === "done") return renderDone(j);
+  const order = j.phases, curIdx = order.indexOf(["unmount", "sync", "eject"].includes(j.phase) ? "write" : j.phase);
+  const pct = j.total ? Math.min(100, (j.done / j.total) * 100) : 0;
+  const indet = !j.total || ["unmount", "queued"].includes(j.phase) || (j.phase === "sync");
+  const C = 2 * Math.PI * 98;
+  $("#flashTitle").textContent = j.phase === "error" ? "Something went wrong" : S.jobKind === "flash" ? "Flashing…" : "Downloading…";
+  $("#flashSub").textContent = j.phase === "error" ? "" : "Keep the drive plugged in and this window open.";
+  $("#flashBody").innerHTML = `
+    ${j.phase === "error" ? `<div class="callout bad" style="margin-bottom:18px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><div><b>${esc(j.error)}</b></div></div>` : ""}
+    <div class="progress-wrap">
+      <div class="ring ${indet && j.phase !== "error" ? "indet" : ""}">
+        <svg viewBox="0 0 220 220"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#53e3c4"/><stop offset="1" stop-color="#8b8cff"/></linearGradient></defs>
+          <circle class="trk" cx="110" cy="110" r="98"/><circle class="val" cx="110" cy="110" r="98" stroke-dasharray="${C}" stroke-dashoffset="${indet && j.phase !== "error" ? C * 0.75 : C * (1 - pct / 100)}"/></svg>
+        <div class="lbl"><div class="pct">${indet ? "…" : pct.toFixed(0) + "%"}</div><div class="ph">${esc(j.phase)}</div></div>
+      </div>
+      <div>
+        <div class="phases">${order.map((p, i) => `<span class="phase ${i < curIdx || (j.phase === "error" && false) ? "ok" : i === curIdx && j.phase !== "error" ? "now" : ""}"><span class="b"></span>${PH[p]}</span>`).join("")}</div>
+        <div class="msg">${esc(j.message || "Starting…")}</div>
+        <div class="stats">
+          <div class="stat"><div class="k">Progress</div><div class="v">${human(j.done)} <span class="muted" style="font-weight:400">/ ${human(j.total)}</span></div></div>
+          <div class="stat"><div class="k">Speed</div><div class="v">${j.speed ? human(j.speed) + "/s" : "—"}</div></div>
+          <div class="stat"><div class="k">Time left</div><div class="v">${dur(j.eta)}</div></div>
+        </div>
+        <div style="display:flex;gap:10px">${j.cancellable && j.phase !== "error" ? `<button class="ghost" id="btnCancel">Cancel</button>` : ""}
+          ${j.phase === "error" ? `<button class="btn" id="btnRetry">Try again</button>` : ""}
+          ${!j.cancellable && j.phase !== "error" ? `<span class="muted" style="font-size:12.5px">Writing can't be interrupted safely – do not unplug the drive.</span>` : ""}</div>
+        <details class="log"><summary>Details</summary><pre>${esc((j.log || []).join("\n"))}</pre></details>
+      </div>
+    </div>`;
+}
+function renderDone(j) {
+  const h = S.sys.hardware, flashed = S.jobKind === "flash";
+  $("#flashTitle").textContent = flashed ? "Your USB is ready" : "Download complete";
+  $("#flashSub").textContent = "";
+  const tips = [];
+  if (flashed) {
+    tips.push(["Boot from USB", h.os === "macos" && !h.apple_silicon ? "Restart and hold the Option (⌥) key, then pick the orange “EFI Boot” drive." : "Restart and tap the boot-menu key (usually F12, F11, F8 or Esc) and choose the USB drive."]);
+    if (h.secure_boot === "On") tips.push(["Secure Boot is on", "Ubuntu, Fedora, Debian, Mint and openSUSE boot fine. Others (Arch, Manjaro, many niche distros) may need Secure Boot disabled in firmware settings."]);
+    if (h.apple_silicon) tips.push(["Apple Silicon Mac", "Standard ISOs can't boot on M-series Macs. Use this USB on a PC, or look at Asahi Linux for this Mac."]);
+    if (h.firmware.startsWith("BIOS")) tips.push(["Legacy BIOS", "This PC boots in legacy mode; most modern ISOs are hybrid and still work."]);
+    tips.push(["Windows says “format disk?”", "Click Cancel. Windows can't read Linux partitions — the drive is fine."]);
+  }
+  $("#flashBody").innerHTML = `<div class="done-hero">
+    <div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h2 style="margin:10px 0 0;font-size:24px">${flashed ? `${esc(imgName())} was written to ${esc(j.result.drive || S.drive.name)}` : esc(imgName())}</h2>
+    <div class="muted">${j.result.verified ? "✓ SHA-256 checksum verified · " : j.result.verified === null ? "No published checksum to verify · " : ""}${human(j.result.size)}${flashed ? "" : ` · saved to <span class="mono">${esc(j.result.path)}</span>`}</div>
+    ${flashed ? `<div class="muted" style="margin-top:4px">It's safe to remove the drive.</div>` : ""}
+    <div class="tips">${tips.map(([t, d]) => `<div class="tip"><b>${esc(t)}</b>${esc(d)}</div>`).join("")}</div>
+    <div style="display:flex;gap:10px;margin-top:24px">${flashed ? "" : `<button class="btn" id="btnFlashNow">Flash to USB →</button>`}<button class="ghost" id="btnAgain">Flash another</button></div>
+  </div>`;
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const card = t.closest(".card"); if (card) return openDrawer(card.dataset.slug);
+  const chip = t.closest(".chip[data-base]"); if (chip) { S.base = chip.dataset.base; buildFilters(); renderGrid(); return; }
+  const step = t.closest(".steps li"); if (step) return go(+step.dataset.step);
+  const back = t.closest("[data-go]"); if (back) return go(+back.dataset.go);
+  const arch = t.closest("[data-arch]"); if (arch) { S.arch = arch.dataset.arch; S.cand = null; return renderImages(); }
+  const img = t.closest(".img"); if (img) { S.cand = S.res.candidates[+img.dataset.i]; S.local = null; $$(".img").forEach((x) => x.classList.toggle("sel", x === img)); return updateImgFoot(); }
+  const drv = t.closest(".drive"); if (drv && !drv.classList.contains("small")) { S.drive = S.drives.find((d) => d.id === drv.dataset.id); return renderDrives(); }
+  if (t.closest("[data-close]") || t === $("#modalBack")) return closeModal();
+  if (t.closest("#drawerClose")) return closeDrawer();
+  if (t.closest("#hwChip")) return hwPopover();
+  if (t.closest("#btnLocal")) return localModal("url");
+  if (t.closest("#btnToDrive")) return go(3);
+  if (t.closest("#btnToFlash")) return go(4);
+  if (t.closest("#btnFlash")) return confirmFlash();
+  if (t.closest("#btnDlOnly")) return startJob(false);
+  if (t.closest("#btnCancel")) return api("/api/cancel", { id: S.job.id });
+  if (t.closest("#btnRetry")) { S.job = null; return go(4); }
+  if (t.closest("#btnFlashNow")) { S.local = { path: S.job.result.path, name: imgName(), size: S.job.result.size }; S.job = null; return go(S.drive ? 4 : 3); }
+  if (t.closest("#btnAgain")) { S.job = null; S.cand = null; S.local = null; S.drive = null; S.res = null; S.distro = null; loadSystem(); renderGrid(); return go(1); }
+  if (t.closest("#btnRefresh")) return loadDistros(true);
+  if (t.closest("#btnQuit")) {
+    if (S.job && !["done", "error"].includes(S.job.phase)) return toast("Wait for the current job to finish first.", true);
+    return api("/api/quit", {}).finally(() => { document.body.innerHTML = '<div class="done-hero" style="height:100vh;justify-content:center"><h2>DistroFlash has stopped</h2><div class="muted">You can close this tab.</div></div>'; });
+  }
+  if (t.closest("#btnDrives")) return loadDrives();
+});
+$("#search").addEventListener("input", (e) => { S.search = e.target.value; if (S.step !== 1) go(1); renderGrid(); });
+$("#sort").addEventListener("change", (e) => { S.sort = e.target.value; renderGrid(); });
+["#fDesktop", "#fCategory", "#fActive", "#fRanked"].forEach((s) => $(s).addEventListener("change", renderGrid));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("#search").focus(); }
+  if (e.key === "Escape") { closeModal(); closeDrawer(); }
+  if (e.key === "Enter" && document.activeElement.classList.contains("card")) openDrawer(document.activeElement.dataset.slug);
+});
+
+(async function init() {
+  await loadSystem();
+  await loadDistros();
+  updateRail();
+})();

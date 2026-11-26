@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DistroFlash</title>
+<meta name="df-token" content="__TOKEN__">
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d12'/%3E%3Cpath d='M11 6h10v9h2v11H9V15h2z' fill='%2353e3c4'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" class="logo" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#53e3c4"/><stop offset="1" stop-color="#8b8cff"/></linearGradient></defs>
+      <rect x="9" y="3" width="14" height="10" rx="2" fill="none" stroke="url(#lg)" stroke-width="2"/>
+      <rect x="13" y="6" width="2" height="3" fill="url(#lg)"/><rect x="17" y="6" width="2" height="3" fill="url(#lg)"/>
+      <path d="M7 13h18v11a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5z" fill="url(#lg)"/>
+      <path d="M17.5 16.5l-4 6h3l-1 4 4-6h-3z" fill="#0b0d12"/>
+    </svg>
+    <div><div class="brand-name">DistroFlash</div><div class="brand-sub">Linux to USB, start to finish</div></div>
+  </div>
+
+  <label class="search" id="searchWrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search distributions…" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </label>
+
+  <button class="hw-chip" id="hwChip" title="Detected hardware">
+    <span class="dot"></span><span id="hwSummary">Probing hardware…</span>
+  </button>
+</header>
+
+<div class="shell">
+  <nav class="rail" id="rail">
+    <ol class="steps">
+      <li data-step="1" class="active"><span class="num">1</span><div><b>Distribution</b><small id="s1">Pick a distro</small></div></li>
+      <li data-step="2"><span class="num">2</span><div><b>Image</b><small id="s2">Version &amp; edition</small></div></li>
+      <li data-step="3"><span class="num">3</span><div><b>USB drive</b><small id="s3">Target device</small></div></li>
+      <li data-step="4"><span class="num">4</span><div><b>Flash</b><small id="s4">Download &amp; write</small></div></li>
+    </ol>
+    <div class="rail-foot">
+      <button class="ghost sm" id="btnLocal">
+        <svg viewBox="0 0 24 24"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>
+        Use my own ISO / URL
+      </button>
+      <button class="ghost sm" id="btnQuit" title="Stop DistroFlash">
+        <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></svg>
+        Quit DistroFlash
+      </button>
+      <div class="flasher" id="flasherInfo"></div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- STEP 1 -->
+    <section class="view active" id="v1">
+      <div class="view-head">
+        <div>
+          <h1>Choose a distribution</h1>
+          <p class="muted" id="countLine">Loading the DistroWatch catalog…</p>
+        </div>
+        <div class="head-actions">
+          <select id="sort" class="select">
+            <option value="rank">Most popular</option>
+            <option value="name">A → Z</option>
+          </select>
+          <button class="icon-btn" id="btnRefresh" title="Refresh from DistroWatch">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="chips" id="baseChips"></div>
+        <div class="filter-row">
+          <select id="fDesktop" class="select sm"><option value="">Any desktop</option></select>
+          <select id="fCategory" class="select sm"><option value="">Any category</option></select>
+          <label class="toggle"><input type="checkbox" id="fActive" checked><span></span>Active only</label>
+          <label class="toggle"><input type="checkbox" id="fRanked" checked><span></span>Ranked only</label>
+        </div>
+      </div>
+      <div class="index-banner hidden" id="indexBanner"></div>
+
+      <div class="grid" id="grid"></div>
+      <div class="empty hidden" id="emptyGrid">No distributions match those filters.</div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="view" id="v2">
+      <div class="view-head">
+        <div>
+          <button class="back" data-go="1">← Distributions</button>
+          <h1 id="imgTitle">Images</h1>
+          <p class="muted" id="imgSub"></p>
+        </div>
+        <div class="seg" id="archSeg"></div>
+      </div>
+      <div id="imgBody"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="view" id="v3">
+      <div class="view-head">
+        <div>
+          <button class="back" data-go="2">← Images</button>
+          <h1>Select a USB drive</h1>
+          <p class="muted" id="needLine"></p>
+        </div>
+        <button class="icon-btn" id="btnDrives" title="Rescan drives">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <div class="drives" id="drives"></div>
+      <div class="callout warn" id="driveWarn">
+        <svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg>
+        <div><b>Everything on the selected drive will be erased.</b> Only removable USB / SD devices are shown — internal and system disks are never listed.</div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="view" id="v4">
+      <div class="view-head">
+        <div>
+          <button class="back" data-go="3" id="back4">← Drives</button>
+          <h1 id="flashTitle">Ready to flash</h1>
+          <p class="muted" id="flashSub">Review and start.</p>
+        </div>
+      </div>
+      <div id="flashBody"></div>
+    </section>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <button class="icon-btn close" id="drawerClose" title="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+
+<!-- modals -->
+<div class="modal-back hidden" id="modalBack">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
