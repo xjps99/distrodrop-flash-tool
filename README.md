@@ -2,6 +2,29 @@
 
 Browse every Linux distribution on DistroWatch, pick one, and DistroDrop finds the right ISO for your hardware, downloads it, verifies it, and writes it to a USB drive. All of that happens in one window.
 
+> **Alpha:** flashing erases the selected drive. Try it with a spare USB stick first.
+
+![Browsing the distribution catalog](docs/screenshots/1-browse.png)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/2-details.png" alt="Distribution details"><br><sub><b>Distro details</b>: description, base, desktop, architectures and recent releases.</sub></td>
+    <td width="50%"><img src="docs/screenshots/3-images.png" alt="Image picker"><br><sub><b>Pick an image</b>: found from official sources and matched to your hardware, with one marked Recommended.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/4-drive.png" alt="Drive selection"><br><sub><b>Choose a USB drive</b>: only removable drives are listed, and drives that are too small are disabled.</sub></td>
+    <td><img src="docs/screenshots/5-confirm.png" alt="Erase confirmation"><br><sub><b>Confirm</b>: you have to type <code>ERASE</code> before anything is written.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/6-flashing.png" alt="Flashing progress"><br><sub><b>Flash</b>: download, SHA-256 check and write, with live speed and time remaining.</sub></td>
+    <td><img src="docs/screenshots/7-done.png" alt="Done"><br><sub><b>Done</b>: boot tips tailored to your machine.</sub></td>
+  </tr>
+</table>
+
+<sub>The screenshots use sample hardware and drive data. To regenerate them, run <code>docs/screenshots/make_screenshots.py</code>.</sub>
+
 ## Quick start
 
 You need **Python 3.9+**. The app uses only the standard library, so there's nothing else to install.
