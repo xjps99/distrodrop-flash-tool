@@ -33,11 +33,11 @@ if getattr(sys, "frozen", False):
             os.environ.pop(var, None)
 
 from core import drives, hardware, jobs, resolver, scraper  # noqa: E402
-from core.util import OS_NAME, iso_dir  # noqa: E402
+from core.util import OS_NAME, iso_dir, log, log_path  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
 TOKEN = secrets.token_urlsafe(24)
-VERSION = "0.1.1-alpha"
+VERSION = "0.1.2-alpha"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -127,7 +127,8 @@ class Handler(BaseHTTPRequestHandler):
                     "version": VERSION, "cached_isos": jobs.cached_isos()}
         if path == "/api/distros":
             items, online = scraper.all_distros()
-            return {"items": items, "online": online, "index": scraper.indexer.status()}
+            return {"items": items, "online": online, "index": scraper.indexer.status(),
+                    "error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
         if path == "/api/distro":
             return scraper.details(q["slug"])
         if path == "/api/resolve":
@@ -174,7 +175,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/refresh":
             scraper.ranking(force=True)
             items, online = scraper.all_distros()
-            return {"items": items, "online": online, "index": scraper.indexer.status()}
+            return {"items": items, "online": online, "index": scraper.indexer.status(),
+                    "error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
         raise ValueError("unknown endpoint " + path)
 
 
@@ -197,7 +199,9 @@ def main():
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    print(f"\n  DistroDrop Flash Tool {VERSION} running at {url}\n  OS: {OS_NAME}   (Ctrl+C to quit)\n", flush=True)
+    print(f"\n  DistroDrop Flash Tool {VERSION} running at {url}\n  OS: {OS_NAME}   (Ctrl+C to quit)\n"
+          f"  Log: {log_path()}\n", flush=True)
+    log(f"start {VERSION} on {OS_NAME} (frozen={getattr(sys, 'frozen', False)})")
 
     if a.no_window:
         pass
