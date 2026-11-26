@@ -1,0 +1,391 @@
+"""Turn a distribution into a list of downloadable ISO images.
+
+Strategy
+1. A curated resolver for popular distros that knows where the official images
+   live (directory indexes / JSON APIs) – fast and reliable.
+2. Otherwise a generic crawler: start from DistroWatch's "Download Mirrors"
+   and the project homepage, follow download-looking links two levels deep and
+   collect every *.iso it finds.
+
+Each candidate: {url, filename, version, edition, arch, size, sha256?, checksum_url?, source}
+"""
+from __future__ import annotations
+
+import concurrent.futures as cf
+import re
+import time
+import urllib.parse
+
+from . import scraper
+from .hardware import norm_arch
+from .util import http_json, http_text, links_in, log, remote_size
+
+ISO_RE = re.compile(r"\.iso(?:$|[?/])", re.I)
+DESKTOPS = ["cosmic", "plasma", "kde", "gnome", "xfce", "cinnamon", "mate", "lxqt", "lxde", "budgie",
+            "pantheon", "i3", "sway", "hyprland", "fluxbox", "icewm", "jwm", "enlightenment", "deepin"]
+KINDS = ["netinst", "netinstall", "server", "live-server", "minimal", "dvd", "everything", "boot",
+         "workstation", "live", "desktop", "nvidia", "offline", "full", "core", "handheld", "deck"]
+
+
+# --------------------------------------------------------------------------- helpers
+def guess_arch(name: str) -> str:
+    n = name.lower()
+    if re.search(r"aarch64|arm64", n):
+        return "aarch64"
+    if re.search(r"x86[_-]64|amd64|\bx64\b|64bit|64-bit|-64\.iso|_64\.iso", n):
+        return "x86_64"
+    if re.search(r"i[3-6]86|32bit|32-bit|\bx86\b", n):
+        return "i686"
+    if re.search(r"armhf|armv7", n):
+        return "armhf"
+    if "riscv" in n:
+        return "riscv64"
+    return "x86_64"  # overwhelmingly the default when unlabeled
+
+
+def guess_edition(name: str) -> str:
+    n = name.lower()
+    parts = [d for d in DESKTOPS if re.search(r"(?<![a-z])" + d + r"(?![a-z])", n)]
+    parts += [k for k in KINDS if re.search(r"(?<![a-z])" + re.escape(k) + r"(?![a-z])", n)]
+    nice = {"kde": "KDE", "plasma": "KDE Plasma", "gnome": "GNOME", "xfce": "Xfce", "lxqt": "LXQt",
+            "lxde": "LXDE", "mate": "MATE", "cosmic": "COSMIC", "nvidia": "NVIDIA", "dvd": "DVD",
+            "netinst": "Net installer", "netinstall": "Net installer", "live-server": "Server"}
+    seen, out = set(), []
+    for p in parts:
+        label = nice.get(p, p.capitalize())
+        if label.lower() not in seen:
+            seen.add(label.lower())
+            out.append(label)
+    return " · ".join(out) or "Standard"
+
+
+def guess_version(name: str) -> str:
+    m = re.search(r"(?<![\d.])(\d{1,4}(?:\.\d+){1,3})(?![\d])", name)
+    if m:
+        return m.group(1)
+    m = re.search(r"(20\d{6})", name)
+    return m.group(1) if m else ""
+
+
+def vkey(v: str):
+    return [int(x) if x.isdigit() else 0 for x in re.split(r"[.\-]", v or "0")]
+
+
+def cand(url: str, source: str, **kw) -> dict:
+    fn = urllib.parse.unquote(urllib.parse.urlparse(url).path.rstrip("/").split("/")[-1])
+    if fn.lower() == "download":  # sourceforge style .../file.iso/download
+        fn = urllib.parse.unquote(urllib.parse.urlparse(url).path.rstrip("/").split("/")[-2])
+    c = {"url": url, "filename": fn, "version": guess_version(fn), "edition": guess_edition(fn),
+         "arch": guess_arch(fn), "size": None, "sha256": None, "checksum_url": None, "source": source}
+    c.update({k: v for k, v in kw.items() if v is not None})
+    return c
+
+
+def isos_in_index(url: str, timeout: float = 15) -> list[str]:
+    try:
+        html, final = http_text(url, timeout=timeout)
+    except Exception as e:  # noqa: BLE001
+        log("index fetch failed", url, e)
+        return []
+    out = []
+    for u, _ in links_in(html, final if final.endswith("/") else final + ("/" if not ISO_RE.search(final) else "")):
+        if ISO_RE.search(u) and not re.search(r"\.(torrent|sig|asc|sha\d*|md5|zsync|magnet)(?:$|\?)", u, re.I):
+            out.append(u)
+    return list(dict.fromkeys(out))
+
+
+def subdirs(url: str, pattern: str) -> list[str]:
+    """Version-like sub-directory names in an index page."""
+    try:
+        html, _ = http_text(url)
+    except Exception:
+        return []
+    names = re.findall(r'href="(' + pattern + r')/?"', html)
+    return sorted(dict.fromkeys(n.strip("/") for n in names), key=vkey, reverse=True)
+
+
+# --------------------------------------------------------------------------- curated
+def r_ubuntu(_d):
+    out = []
+    vers = subdirs("https://releases.ubuntu.com/", r"\d\d\.\d\d(?:\.\d+)?")
+    # newest point release of the 3 newest series
+    series = {}
+    for v in vers:
+        s = ".".join(v.split(".")[:2])
+        series.setdefault(s, v)
+    for s in sorted(series, key=vkey, reverse=True)[:3]:
+        base = f"https://releases.ubuntu.com/{series[s]}/"
+        for u in isos_in_index(base):
+            out.append(cand(u, "releases.ubuntu.com", checksum_url=base + "SHA256SUMS"))
+    # ARM64 desktop/server images live on cdimage
+    if series:
+        s = sorted(series, key=vkey, reverse=True)[0]
+        base = f"https://cdimage.ubuntu.com/releases/{s}/release/"
+        for u in isos_in_index(base):
+            if "arm64" in u:
+                out.append(cand(u, "cdimage.ubuntu.com", checksum_url=base + "SHA256SUMS"))
+    return out
+
+
+def r_flavor(flavor):
+    def f(_d):
+        out = []
+        vers = subdirs(f"https://cdimage.ubuntu.com/{flavor}/releases/", r"\d\d\.\d\d(?:\.\d+)?")
+        for v in vers[:2]:
+            base = f"https://cdimage.ubuntu.com/{flavor}/releases/{v}/release/"
+            for u in isos_in_index(base):
+                out.append(cand(u, "cdimage.ubuntu.com", checksum_url=base + "SHA256SUMS"))
+        return out
+    return f
+
+
+def r_fedora(_d):
+    data = http_json("https://fedoraproject.org/releases.json")
+    out = []
+    for e in data:
+        link = e.get("link", "")
+        if not link.lower().endswith(".iso"):
+            continue
+        ed = e.get("subvariant") or e.get("variant") or "Standard"
+        if "netinst" in link.lower():
+            ed += " · Net installer"
+        if re.search(r"beta|rc", str(e.get("version", "")), re.I):
+            ed += " · Pre-release"
+        out.append(cand(link, "fedoraproject.org", version=str(e.get("version")), edition=ed,
+                        arch=norm_arch(e.get("arch", "")), size=int(e["size"]) if e.get("size") else None,
+                        sha256=e.get("sha256")))
+    # keep only the two newest versions
+    vs = sorted({c["version"] for c in out if c["version"].isdigit()}, key=int, reverse=True)[:2]
+    return [c for c in out if c["version"] in vs or not c["version"].isdigit()]
+
+
+def r_debian(_d):
+    out = []
+    for arch in ("amd64", "arm64"):
+        base = f"https://cdimage.debian.org/debian-cd/current/{arch}/iso-cd/"
+        for u in isos_in_index(base):
+            out.append(cand(u, "cdimage.debian.org", checksum_url=base + "SHA256SUMS"))
+    base = "https://cdimage.debian.org/debian-cd/current-live/amd64/iso-hybrid/"
+    for u in isos_in_index(base):
+        out.append(cand(u, "cdimage.debian.org", checksum_url=base + "SHA256SUMS"))
+    return out
+
+
+def r_mint(_d):
+    out = []
+    root = "https://mirrors.edge.kernel.org/linuxmint/stable/"
+    for v in subdirs(root, r"\d+(?:\.\d+)?")[:2]:
+        base = root + v + "/"
+        for u in isos_in_index(base):
+            out.append(cand(u, "linuxmint mirror", checksum_url=base + "sha256sum.txt"))
+    base = "https://mirrors.edge.kernel.org/linuxmint/debian/"
+    for u in isos_in_index(base):
+        out.append(cand(u, "linuxmint mirror (LMDE)", checksum_url=base + "sha256sum.txt"))
+    return out
+
+
+def r_arch(_d):
+    base = "https://geo.mirror.pkgbuild.com/iso/latest/"
+    return [cand(u, "archlinux.org", checksum_url=base + "sha256sums.txt", edition="Live installer")
+            for u in isos_in_index(base) if "bootstrap" not in u]
+
+
+def r_popos(_d):
+    out = []
+    for ver in ("24.04", "22.04"):
+        for flavor in ("intel", "nvidia"):
+            for arch in ("amd64", "arm64"):
+                try:
+                    j = http_json(f"https://api.pop-os.org/builds/{ver}/{flavor}?arch={arch}", timeout=10)
+                except Exception:
+                    continue
+                if j.get("url"):
+                    out.append(cand(j["url"], "api.pop-os.org", version=ver,
+                                    edition="NVIDIA" if flavor == "nvidia" else "Intel / AMD",
+                                    arch=norm_arch(arch), size=j.get("size"), sha256=j.get("sha_sum")))
+    return out
+
+
+def r_opensuse(_d):
+    out = []
+    base = "https://download.opensuse.org/tumbleweed/iso/"
+    for name, ed in (("openSUSE-Tumbleweed-DVD-x86_64-Current.iso", "Tumbleweed · DVD"),
+                     ("openSUSE-Tumbleweed-NET-x86_64-Current.iso", "Tumbleweed · Net installer"),
+                     ("openSUSE-Tumbleweed-KDE-Live-x86_64-Current.iso", "Tumbleweed · KDE Live"),
+                     ("openSUSE-Tumbleweed-GNOME-Live-x86_64-Current.iso", "Tumbleweed · GNOME Live")):
+        out.append(cand(base + name, "download.opensuse.org", version="Rolling", edition=ed,
+                        checksum_url=base + name + ".sha256"))
+    leap_root = "https://download.opensuse.org/distribution/leap/"
+    for v in subdirs(leap_root, r"\d+\.\d+")[:1]:
+        for sub in ("offline/", "iso/", "installer/iso/"):
+            for u in isos_in_index(leap_root + v + "/" + sub):
+                out.append(cand(u, "download.opensuse.org", version=v, edition="Leap · " + guess_edition(u),
+                                checksum_url=u + ".sha256"))
+    return out
+
+
+def r_kali(_d):
+    base = "https://cdimage.kali.org/current/"
+    return [cand(u, "cdimage.kali.org", checksum_url=base + "SHA256SUMS") for u in isos_in_index(base)]
+
+
+def r_rhel_like(root_tmpl, source):
+    def f(_d):
+        out = []
+        root = root_tmpl.split("{v}")[0]
+        for v in subdirs(root, r"\d+(?:\.\d+)?")[:3]:
+            if "." in v:
+                continue
+            for arch in ("x86_64", "aarch64"):
+                base = root_tmpl.format(v=v, arch=arch)
+                for u in isos_in_index(base):
+                    out.append(cand(u, source, checksum_url=base + "CHECKSUM"))
+            if out:
+                break
+        return out
+    return f
+
+
+CURATED = {
+    "ubuntu": r_ubuntu,
+    "kubuntu": r_flavor("kubuntu"), "xubuntu": r_flavor("xubuntu"), "lubuntu": r_flavor("lubuntu"),
+    "ubuntumate": r_flavor("ubuntu-mate"), "ubuntubudgie": r_flavor("ubuntu-budgie"),
+    "ubuntustudio": r_flavor("ubuntustudio"), "edubuntu": r_flavor("edubuntu"),
+    "fedora": r_fedora, "debian": r_debian, "mint": r_mint, "arch": r_arch, "popos": r_popos,
+    "opensuse": r_opensuse, "kali": r_kali,
+    "almalinux": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
+    "rocky": r_rhel_like("https://download.rockylinux.org/pub/rocky/{v}/isos/{arch}/", "rockylinux.org"),
+}
+
+
+# --------------------------------------------------------------------------- generic crawler
+DL_HINT = re.compile(r"download|iso|release|mirror|get|stable|current|latest|\d+\.\d+", re.I)
+SKIP = re.compile(r"\.(png|jpe?g|gif|svg|css|js|pdf|zip|xz|gz|torrent|sig|asc|md5|sha\d*|txt|exe|dmg|deb|rpm)(\?|$)"
+                  r"|forum|wiki|blog|news|donat|twitter|facebook|reddit|youtube|github\.com/[^/]+/[^/]+/issues"
+                  r"|login|signup|privacy|cookie|\?C=|\?O=", re.I)
+
+
+def generic(d: dict, budget: float = 30.0) -> list[dict]:
+    start = time.time()
+    seeds = list(dict.fromkeys([u for u in (d.get("mirrors") or []) if u] +
+                               ([d["homepage"]] if d.get("homepage") else [])))
+    found: dict[str, dict] = {}
+    seen: set[str] = set()
+    frontier = [(u, 0) for u in seeds[:8]]
+    pages = 0
+    while frontier and time.time() - start < budget and pages < 40:
+        url, depth = frontier.pop(0)
+        if url in seen:
+            continue
+        seen.add(url)
+        if ISO_RE.search(url):
+            found.setdefault(url, cand(url, urllib.parse.urlparse(url).netloc))
+            continue
+        try:
+            html, final = http_text(url, timeout=10)
+        except Exception:
+            continue
+        pages += 1
+        host = urllib.parse.urlparse(final).netloc
+        for u, text in links_in(html, final):
+            if ISO_RE.search(u) and not re.search(r"\.iso\.(torrent|sig|asc|sha|md5)", u, re.I):
+                found.setdefault(u, cand(u, urllib.parse.urlparse(u).netloc))
+            elif depth < 2 and not SKIP.search(u) and u not in seen and (
+                    DL_HINT.search(u.split(host, 1)[-1]) or DL_HINT.search(text or "")):
+                # stay near the project: same host, or a known mirror network
+                uh = urllib.parse.urlparse(u).netloc
+                if uh == host or re.search(r"sourceforge|osdn|mirror|cdimage|download|iso", uh, re.I):
+                    frontier.append((u, depth + 1))
+        if len(found) >= 40:
+            break
+    return list(found.values())
+
+
+# --------------------------------------------------------------------------- public
+def _sizes(cands: list[dict]):
+    todo = [c for c in cands if not c.get("size")]
+    with cf.ThreadPoolExecutor(max_workers=8) as ex:
+        for c, (size, final) in zip(todo, ex.map(lambda c: remote_size(c["url"]), todo)):
+            c["size"] = size
+            if final and final != c["url"] and ISO_RE.search(final):
+                c["final_url"] = final
+
+
+def resolve(slug: str) -> dict:
+    d = scraper.details(slug)
+    method = "curated" if slug in CURATED else "crawler"
+    cands: list[dict] = []
+    error = None
+    if slug in CURATED:
+        try:
+            cands = CURATED[slug](d)
+        except Exception as e:  # noqa: BLE001
+            log("curated resolver failed", slug, e)
+            error = str(e)
+    if not cands:
+        method = "crawler"
+        try:
+            cands = generic(d)
+        except Exception as e:  # noqa: BLE001
+            error = str(e)
+    # de-dupe on filename+arch
+    uniq = {}
+    for c in cands:
+        uniq.setdefault((c["filename"], c["arch"]), c)
+    cands = list(uniq.values())[:60]
+    _sizes(cands)
+    cands.sort(key=lambda c: (vkey(c["version"]), c["edition"]), reverse=True)
+    return {"slug": slug, "name": d.get("name", slug), "method": method, "candidates": cands,
+            "error": None if cands else (error or "No ISO images found automatically."),
+            "homepage": d.get("homepage"), "mirrors": d.get("mirrors", [])}
+
+
+def resolve_url(url: str) -> dict:
+    """User pasted a direct ISO link or a download page."""
+    if ISO_RE.search(url):
+        cands = [cand(url, urllib.parse.urlparse(url).netloc)]
+    else:
+        cands = generic({"mirrors": [url]}, budget=20)
+    _sizes(cands)
+    return {"slug": "custom", "name": "Custom image", "method": "manual", "candidates": cands,
+            "error": None if cands else "No .iso links found at that address."}
+
+
+def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> None:
+    """Score candidates for the probed machine; mark the best one."""
+    arch = target_arch or hw.get("arch", "x86_64")
+    ram_gb = (hw.get("ram") or 8e9) / 1e9
+    nvidia = "NVIDIA" in (hw.get("gpu_vendors") or [])
+    newest = max((vkey(c["version"]) for c in cands if c["arch"] == arch), default=None)
+    for c in cands:
+        s, why = 0, []
+        ed = c["edition"].lower()
+        if c["arch"] == arch:
+            s += 100
+        else:
+            why.append(f"Built for {c['arch']}, this machine is {arch}")
+        if newest is not None and vkey(c["version"]) == newest:
+            s += 20
+        if "nvidia" in ed:
+            s += 15 if nvidia else -30
+            if nvidia:
+                why.append("Includes NVIDIA drivers for your GPU")
+        if ram_gb < 4 and any(k in ed for k in ("xfce", "lxqt", "lxde", "mate", "fluxbox", "icewm")):
+            s += 15
+            why.append("Lightweight desktop suits your RAM")
+        if ram_gb < 4 and any(k in ed for k in ("kde", "plasma", "gnome", "cosmic")):
+            s -= 10
+        if any(k in ed for k in ("server", "net installer", "minimal", "boot")):
+            s -= 8
+        if any(k in ed for k in ("desktop", "live", "workstation", "cinnamon")):
+            s += 6
+        if re.search(r"pre-release|beta|\brc\d*\b|alpha|daily|testing", ed + " " + c["filename"].lower()):
+            s -= 25
+            why.append("Pre-release build")
+        if "dvd" in ed or "everything" in ed:
+            s -= 2
+        c["score"], c["why"], c["compatible"] = s, why, c["arch"] == arch
+        c["recommended"] = False
+    best = max((c for c in cands if c["compatible"]), key=lambda c: c["score"], default=None)
+    if best:
+        best["recommended"] = True

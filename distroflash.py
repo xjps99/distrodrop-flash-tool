@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""DistroFlash – browse DistroWatch, pick a Linux distro, download it and flash it to USB.
+
+Run:  python3 distroflash.py            (opens the UI in a native window or your browser)
+      python3 distroflash.py --no-window (just print the local URL)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import os
+import secrets
+import socket
+import sys
+import threading
+import urllib.parse
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+if getattr(sys, "frozen", False):
+    # Bundled build (PyInstaller / AppImage): data lives in the unpack dir, and child
+    # processes (lsblk, pkexec, xdg-open, dd…) must not inherit the bundle's libraries.
+    HERE = getattr(sys, "_MEIPASS", HERE)
+    for var in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+        orig = os.environ.pop(var + "_ORIG", None)
+        if orig is not None:
+            os.environ[var] = orig
+        else:
+            os.environ.pop(var, None)
+
+from core import drives, hardware, jobs, resolver, scraper  # noqa: E402
+from core.util import OS_NAME, iso_dir  # noqa: E402
+
+WEB = os.path.join(HERE, "web")
+TOKEN = secrets.token_urlsafe(24)
+VERSION = "1.0.0"
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "DistroFlash/" + VERSION
+
+    def log_message(self, *a):  # keep the terminal quiet
+        pass
+
+    # ----------------------------------------------------------- plumbing
+    def _send(self, code, body: bytes, ctype="application/json"):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj, code=200):
+        self._send(code, json.dumps(obj).encode())
+
+    def _host_ok(self):
+        host = (self.headers.get("Host") or "").split(":")[0]
+        return host in ("127.0.0.1", "localhost")  # blocks DNS-rebinding attacks
+
+    def _auth(self):
+        return self._host_ok() and secrets.compare_digest(self.headers.get("X-Token", ""), TOKEN)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n) or b"{}") if n else {}
+
+    # ----------------------------------------------------------- routes
+    def do_GET(self):
+        if not self._host_ok():
+            return self._send(403, b"forbidden", "text/plain")
+        u = urllib.parse.urlparse(self.path)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        if u.path.startswith("/api/"):
+            if not self._auth():
+                return self._json({"error": "unauthorized"}, 401)
+            try:
+                return self._json(self.api_get(u.path, q))
+            except Exception as e:  # noqa: BLE001
+                return self._json({"error": str(e)}, 500)
+        return self.static(u.path)
+
+    def do_POST(self):
+        if not self._auth():
+            return self._json({"error": "unauthorized"}, 401)
+        u = urllib.parse.urlparse(self.path)
+        try:
+            return self._json(self.api_post(u.path, self._body()))
+        except Exception as e:  # noqa: BLE001
+            return self._json({"error": str(e)}, 500)
+
+    def static(self, path):
+        if path in ("", "/"):
+            path = "/index.html"
+        full = os.path.normpath(os.path.join(WEB, path.lstrip("/")))
+        if not full.startswith(WEB) or not os.path.isfile(full):
+            return self._send(404, b"not found", "text/plain")
+        with open(full, "rb") as f:
+            data = f.read()
+        if full.endswith("index.html"):
+            data = data.replace(b"__TOKEN__", TOKEN.encode())
+        ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype.endswith("javascript"):
+            ctype += "; charset=utf-8"
+        self._send(200, data, ctype)
+
+    def api_get(self, path, q):
+        if path == "/api/system":
+            hw = hardware.probe()
+            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(),
+                    "version": VERSION, "cached_isos": jobs.cached_isos()}
+        if path == "/api/distros":
+            items, online = scraper.all_distros()
+            return {"items": items, "online": online, "index": scraper.indexer.status()}
+        if path == "/api/distro":
+            return scraper.details(q["slug"])
+        if path == "/api/resolve":
+            res = resolver.resolve(q["slug"])
+            resolver.recommend(res["candidates"], hardware.probe(), q.get("arch"))
+            return res
+        if path == "/api/drives":
+            return drives.list_drives()
+        if path == "/api/job":
+            j = jobs.JOBS.get(q.get("id", ""))
+            return j.to_dict() if j else {"error": "no such job"}
+        if path == "/api/index":
+            return scraper.indexer.status()
+        raise ValueError("unknown endpoint " + path)
+
+    def api_post(self, path, b):
+        if path == "/api/index/start":
+            scraper.indexer.start(int(b.get("limit", 300)))
+            return scraper.indexer.status()
+        if path == "/api/resolve_url":
+            res = resolver.resolve_url(b["url"].strip())
+            resolver.recommend(res["candidates"], hardware.probe(), b.get("arch"))
+            return res
+        if path == "/api/local_iso":
+            return jobs.local_info(b["path"])
+        if path == "/api/start":
+            drive_id = b.get("drive_id")
+            if drive_id:
+                d = drives.find(drive_id)
+                if not d:
+                    raise ValueError("Drive not found or not removable.")
+                if (b.get("confirm") or "").strip().upper() != "ERASE":
+                    raise ValueError("Confirmation text did not match.")
+            j = jobs.start_pipeline(b.get("candidate"), b.get("local_path"), drive_id)
+            return {"id": j.id}
+        if path == "/api/cancel":
+            j = jobs.JOBS.get(b.get("id", ""))
+            if j:
+                j.cancel = True
+            return {"ok": bool(j)}
+        if path == "/api/quit":
+            threading.Timer(0.3, lambda: os._exit(0)).start()
+            return {"ok": True}
+        if path == "/api/refresh":
+            scraper.ranking(force=True)
+            items, online = scraper.all_distros()
+            return {"items": items, "online": online, "index": scraper.indexer.status()}
+        raise ValueError("unknown endpoint " + path)
+
+
+def free_port() -> int:
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def main():
+    ap = argparse.ArgumentParser(description="DistroFlash")
+    ap.add_argument("--port", type=int, default=0)
+    ap.add_argument("--no-window", action="store_true", help="don't open a window/browser")
+    ap.add_argument("--browser", action="store_true", help="use the default browser instead of a native window")
+    a = ap.parse_args()
+
+    port = a.port or free_port()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    url = f"http://127.0.0.1:{port}/"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    print(f"\n  DistroFlash {VERSION} running at {url}\n  OS: {OS_NAME}   (Ctrl+C to quit)\n", flush=True)
+
+    if a.no_window:
+        pass
+    elif not a.browser:
+        try:
+            import webview  # pywebview, optional
+            webview.create_window("DistroFlash", url, width=1280, height=820, min_size=(980, 640),
+                                  background_color="#0b0d12")
+            webview.start()
+            return
+        except ImportError:
+            webbrowser.open(url)
+        except Exception as e:  # noqa: BLE001
+            print("Native window unavailable (", e, ") – opening browser", flush=True)
+            webbrowser.open(url)
+    else:
+        webbrowser.open(url)
+    try:
+        threading.Event().wait()
+    except KeyboardInterrupt:
+        print("bye")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,263 @@
+"""DistroWatch scraper.
+
+* ranking()      – the popularity table (rank, slug, name, hits/day)
+* all_distros()  – every distribution in DistroWatch's selector, merged with ranking
+* details(slug)  – facts parsed from table.php?distribution=<slug>
+* Indexer        – polite background crawl that enriches the list with
+                   based-on / desktop / category so the UI can filter.
+
+Everything is cached on disk; if DistroWatch is unreachable we fall back to a
+built-in catalog of popular distributions so the app keeps working.
+"""
+from __future__ import annotations
+
+import re
+import threading
+import time
+
+from .util import Cache, http_text, links_in, log, strip_tags
+
+BASE = "https://distrowatch.com/"
+cache = Cache("distrowatch")
+DAY = 86400
+
+# Fallback catalog (slug, name, based_on, desktop, category)
+FALLBACK = [
+    ("cachyos", "CachyOS", "Arch", "KDE Plasma, GNOME, Xfce", "Desktop, Gaming"),
+    ("mint", "Linux Mint", "Debian, Ubuntu", "Cinnamon, MATE, Xfce", "Beginners, Desktop"),
+    ("mx", "MX Linux", "Debian", "Xfce, KDE Plasma, Fluxbox", "Desktop, Old Computers"),
+    ("endeavour", "EndeavourOS", "Arch", "KDE Plasma", "Desktop"),
+    ("debian", "Debian", "Independent", "GNOME, KDE Plasma, Xfce, Cinnamon, MATE, LXQt", "Server, Desktop, Live Medium"),
+    ("popos", "Pop!_OS", "Ubuntu", "COSMIC", "Desktop, Gaming"),
+    ("ubuntu", "Ubuntu", "Debian", "GNOME", "Beginners, Desktop, Server"),
+    ("fedora", "Fedora", "Independent", "GNOME, KDE Plasma, Xfce, Cinnamon, LXQt", "Desktop, Server"),
+    ("manjaro", "Manjaro", "Arch", "KDE Plasma, GNOME, Xfce", "Beginners, Desktop"),
+    ("zorin", "Zorin OS", "Ubuntu", "GNOME", "Beginners, Desktop"),
+    ("opensuse", "openSUSE", "Independent", "KDE Plasma, GNOME, Xfce", "Desktop, Server"),
+    ("elementary", "elementary OS", "Ubuntu", "Pantheon", "Beginners, Desktop"),
+    ("nixos", "NixOS", "Independent", "GNOME, KDE Plasma", "Desktop, Server"),
+    ("arch", "Arch Linux", "Independent", "None (DIY)", "Desktop, Server"),
+    ("kali", "Kali Linux", "Debian", "Xfce, GNOME, KDE Plasma", "Forensics, Security"),
+    ("bazzite", "Bazzite", "Fedora", "KDE Plasma, GNOME", "Desktop, Gaming, Immutable"),
+    ("kubuntu", "Kubuntu", "Ubuntu", "KDE Plasma", "Desktop"),
+    ("xubuntu", "Xubuntu", "Ubuntu", "Xfce", "Desktop, Old Computers"),
+    ("lubuntu", "Lubuntu", "Ubuntu", "LXQt", "Desktop, Old Computers"),
+    ("ubuntumate", "Ubuntu MATE", "Ubuntu", "MATE", "Desktop"),
+    ("almalinux", "AlmaLinux", "Fedora, Red Hat", "GNOME", "Server"),
+    ("rocky", "Rocky Linux", "Fedora, Red Hat", "GNOME", "Server"),
+    ("garuda", "Garuda Linux", "Arch", "KDE Plasma", "Desktop, Gaming"),
+    ("antix", "antiX", "Debian", "IceWM, Fluxbox, JWM", "Old Computers, Live Medium"),
+    ("solus", "Solus", "Independent", "Budgie, KDE Plasma, GNOME, Xfce", "Desktop"),
+    ("void", "Void", "Independent", "Xfce", "Desktop"),
+    ("alpine", "Alpine", "Independent", "None", "Server, Embedded"),
+    ("tails", "Tails", "Debian", "GNOME", "Privacy, Live Medium"),
+    ("gentoo", "Gentoo", "Independent", "None (DIY)", "Source-based"),
+    ("slackware", "Slackware", "Independent", "KDE Plasma, Xfce", "Desktop, Server"),
+]
+
+
+def _fallback_list():
+    out = []
+    for i, (slug, name, based, de, cat) in enumerate(FALLBACK, 1):
+        out.append({"slug": slug, "name": name, "rank": i, "hits": None,
+                    "based_on": [s.strip() for s in based.split(",")],
+                    "desktop": [s.strip() for s in de.split(",")],
+                    "category": [s.strip() for s in cat.split(",")],
+                    "status": "Active", "fallback": True})
+    return out
+
+
+# --------------------------------------------------------------------------- ranking
+def ranking(force: bool = False) -> list[dict]:
+    if not force:
+        hit = cache.get("ranking", DAY)
+        if hit:
+            return hit
+    try:
+        html, _ = http_text(BASE + "dwres.php?resource=popularity")
+        rows = []
+        seen = set()
+        # Rows look like: <th class="phr1">1</th><td class="phr2"><a href="mx">MX Linux</a></td>
+        #                 <td class="phr3" title="...">2,143<img ...></td>
+        pat = re.compile(
+            r'class="phr2"[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([^<]+)</a>\s*</td>\s*'
+            r'<td[^>]*class="phr3"[^>]*>\s*([\d,]+)', re.I | re.S)
+        for m in pat.finditer(html):
+            slug = m.group(1).split("=")[-1].strip("/").replace("table.php?distribution=", "")
+            if slug in seen:  # page has several time-window tables; keep the first
+                continue
+            seen.add(slug)
+            rows.append({"slug": slug, "name": strip_tags(m.group(2)),
+                         "rank": len(rows) + 1, "hits": int(m.group(3).replace(",", ""))})
+        if len(rows) < 20:
+            raise ValueError(f"ranking parse produced only {len(rows)} rows")
+        cache.set("ranking", rows)
+        return rows
+    except Exception as e:  # noqa: BLE001
+        log("ranking failed:", e)
+        return cache.get_any("ranking") or []
+
+
+def selector_list(force: bool = False) -> list[dict]:
+    """Every distribution in DistroWatch's 'Select Distribution' drop-down."""
+    if not force:
+        hit = cache.get("selector", 7 * DAY)
+        if hit:
+            return hit
+    try:
+        html, _ = http_text(BASE)
+        m = re.search(r'<select[^>]*name="distribution"[^>]*>(.*?)</select>', html, re.I | re.S)
+        out = []
+        if m:
+            for o in re.finditer(r'<option[^>]*value="([^"]+)"[^>]*>([^<]+)', m.group(1), re.I):
+                slug, name = o.group(1).strip(), strip_tags(o.group(2))
+                if slug and not slug.startswith("-") and name and "select" not in name.lower():
+                    out.append({"slug": slug, "name": name})
+        if out:
+            cache.set("selector", out)
+        return out
+    except Exception as e:  # noqa: BLE001
+        log("selector failed:", e)
+        return cache.get_any("selector") or []
+
+
+def all_distros() -> tuple[list[dict], bool]:
+    """Merged list. Returns (items, online)."""
+    ranked = ranking()
+    sel = selector_list()
+    if not ranked and not sel:
+        return _fallback_list(), False
+    by_slug: dict[str, dict] = {}
+    for r in ranked:
+        by_slug[r["slug"]] = dict(r)
+    for s in sel:
+        by_slug.setdefault(s["slug"], {"slug": s["slug"], "name": s["name"], "rank": None, "hits": None})
+    # merge cached details so the UI can filter
+    for slug, item in by_slug.items():
+        d = cache.get_any("d:" + slug)
+        if d:
+            for k in ("based_on", "desktop", "category", "status", "architecture", "origin", "latest"):
+                if d.get(k):
+                    item[k] = d[k]
+    items = sorted(by_slug.values(), key=lambda x: (x["rank"] is None, x["rank"] or 0, x["name"].lower()))
+    return items, True
+
+
+# --------------------------------------------------------------------------- details
+def _field(html: str, label: str) -> str | None:
+    m = re.search(r"<b>\s*" + re.escape(label) + r"\s*:?\s*</b>\s*:?(.*?)</li>", html, re.I | re.S)
+    return strip_tags(m.group(1)) if m else None
+
+
+def _listfield(html: str, label: str) -> list[str]:
+    v = _field(html, label)
+    if not v:
+        return []
+    return [p.strip() for p in re.split(r"[,/]", v) if p.strip() and p.strip() != "-"]
+
+
+def _row(html: str, label: str) -> str | None:
+    m = re.search(r"<th[^>]*>\s*(?:<[^>]+>\s*)*" + re.escape(label) +
+                  r"\s*(?:<[^>]+>\s*)*</th>\s*<td[^>]*>(.*?)</td>", html, re.I | re.S)
+    return m.group(1) if m else None
+
+
+def parse_details(slug: str, html: str) -> dict:
+    d: dict = {"slug": slug}
+    t = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.I | re.S)
+    d["name"] = strip_tags(t.group(1)) if t else slug
+    d["os_type"] = _field(html, "OS Type")
+    d["based_on"] = _listfield(html, "Based on")
+    d["origin"] = _field(html, "Origin")
+    d["architecture"] = _listfield(html, "Architecture")
+    d["desktop"] = _listfield(html, "Desktop")
+    d["category"] = _listfield(html, "Category")
+    d["status"] = _field(html, "Status")
+    pop = _field(html, "Popularity")
+    d["popularity"] = pop
+
+    # Description: the longest plain-text run between the facts list and the info table.
+    start = html.find("Popularity")
+    end = html.find("Home Page", start if start > 0 else 0)
+    region = html[start:end] if start > 0 and end > start else html[:20000]
+    chunks = [strip_tags(c) for c in re.split(r"<(?:/?ul|/?table|/?div|br|/p|p)[^>]*>", region, flags=re.I)]
+    chunks = [c for c in chunks if len(c) > 80 and "Popularity" not in c[:40]]
+    d["description"] = max(chunks, key=len) if chunks else ""
+
+    hp = _row(html, "Home Page")
+    d["homepage"] = links_in(hp, BASE)[0][0] if hp and links_in(hp, BASE) else None
+    dl = _row(html, "Download Mirrors")
+    d["mirrors"] = [u for u, _ in links_in(dl, BASE)] if dl else []
+    # Some pages list direct ISO links in a "Download" row of the release table
+    dl2 = _row(html, "Download")
+    if dl2:
+        d["mirrors"] += [u for u, _ in links_in(dl2, BASE) if u not in d["mirrors"]]
+
+    # Release table: header row "Feature" followed by version columns; then "Release Date"
+    feat = re.search(r">\s*Feature\s*</t[hd]>(.*?)</tr>", html, re.I | re.S)
+    versions = [strip_tags(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", feat.group(1), re.S)] if feat else []
+    dates_m = re.search(r">\s*Release Date\s*</t[hd]>(.*?)</tr>", html, re.I | re.S)
+    dates = [strip_tags(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", dates_m.group(1), re.S)] if dates_m else []
+    d["releases"] = [{"version": v, "date": dates[i] if i < len(dates) else None}
+                     for i, v in enumerate(versions) if v and v.lower() != "unstable"][:8]
+    d["latest"] = d["releases"][0]["version"] if d["releases"] else None
+    return d
+
+
+def details(slug: str, force: bool = False) -> dict:
+    if not force:
+        hit = cache.get("d:" + slug, 3 * DAY)
+        if hit:
+            return hit
+    try:
+        html, _ = http_text(BASE + "table.php?distribution=" + slug)
+        d = parse_details(slug, html)
+        cache.set("d:" + slug, d)
+        return d
+    except Exception as e:  # noqa: BLE001
+        log("details failed:", slug, e)
+        old = cache.get_any("d:" + slug)
+        if old:
+            return old
+        for f in _fallback_list():
+            if f["slug"] == slug:
+                return {**f, "description": "", "mirrors": [], "releases": [], "offline": True}
+        return {"slug": slug, "name": slug, "mirrors": [], "releases": [], "offline": True}
+
+
+# --------------------------------------------------------------------------- indexer
+class Indexer:
+    """Background crawl of distro pages (one request every ~1.5 s, cached 7 days)."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.running = False
+        self.done = 0
+        self.total = 0
+
+    def status(self):
+        return {"running": self.running, "done": self.done, "total": self.total}
+
+    def start(self, limit: int = 300):
+        with self.lock:
+            if self.running:
+                return
+            self.running = True
+        threading.Thread(target=self._run, args=(limit,), daemon=True).start()
+
+    def _run(self, limit):
+        try:
+            items, online = all_distros()
+            if not online:
+                return
+            todo = [i["slug"] for i in items[:limit] if not cache.get("d:" + i["slug"], 7 * DAY)]
+            self.total, self.done = len(todo), 0
+            for slug in todo:
+                details(slug, force=True)
+                self.done += 1
+                time.sleep(1.5)
+        finally:
+            self.running = False
+
+
+indexer = Indexer()
