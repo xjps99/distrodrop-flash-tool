@@ -196,7 +196,7 @@ def flash_command_label() -> str:
 
 def _build_script(iso: str, drive: dict, logf: str) -> tuple[str, list[str]]:
     """Return (script_path, command_to_run)."""
-    tmpdir = tempfile.mkdtemp(prefix="distroflash-")
+    tmpdir = tempfile.mkdtemp(prefix="distrodrop-")
     size = os.path.getsize(iso)
     if OS_NAME == "linux":
         dev = drive["device"]
@@ -254,7 +254,7 @@ echo "__EXIT__ $rc"
             return path, ["/bin/sh", path]
         esc = path.replace("\\", "\\\\").replace('"', '\\"')
         osa = (f'do shell script "/bin/sh " & quoted form of "{esc}" with administrator privileges '
-               f'with prompt "DistroFlash needs your password to write the image to the USB drive."')
+               f'with prompt "DistroDrop needs your password to write the image to the USB drive."')
         return path, ["osascript", "-e", osa]
 
     if OS_NAME == "windows":

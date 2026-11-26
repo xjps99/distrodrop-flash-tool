@@ -1,4 +1,4 @@
-/* DistroFlash front end – vanilla JS, no build step. */
+/* DistroDrop front end – vanilla JS, no build step. */
 "use strict";
 
 const TOKEN = document.querySelector('meta[name="df-token"]').content;
@@ -454,7 +454,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("#btnRefresh")) return loadDistros(true);
   if (t.closest("#btnQuit")) {
     if (S.job && !["done", "error"].includes(S.job.phase)) return toast("Wait for the current job to finish first.", true);
-    return api("/api/quit", {}).finally(() => { document.body.innerHTML = '<div class="done-hero" style="height:100vh;justify-content:center"><h2>DistroFlash has stopped</h2><div class="muted">You can close this tab.</div></div>'; });
+    return api("/api/quit", {}).finally(() => { document.body.innerHTML = '<div class="done-hero" style="height:100vh;justify-content:center"><h2>DistroDrop has stopped</h2><div class="muted">You can close this tab.</div></div>'; });
   }
   if (t.closest("#btnDrives")) return loadDrives();
 });

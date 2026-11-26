@@ -1,3 +1,3 @@
 #!/bin/sh
 cd "$(dirname "$0")"
-exec python3 distroflash.py "$@"
+exec python3 distrodrop.py "$@"

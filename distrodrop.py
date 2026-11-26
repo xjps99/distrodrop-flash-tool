@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""DistroFlash – browse DistroWatch, pick a Linux distro, download it and flash it to USB.
+"""DistroDrop Flash Tool – browse DistroWatch, pick a Linux distro, download it and flash it to USB.
 
-Run:  python3 distroflash.py            (opens the UI in a native window or your browser)
-      python3 distroflash.py --no-window (just print the local URL)
+Run:  python3 distrodrop.py            (opens the UI in a native window or your browser)
+      python3 distrodrop.py --no-window (just print the local URL)
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ VERSION = "1.0.0"
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "DistroFlash/" + VERSION
+    server_version = "DistroDrop/" + VERSION
 
     def log_message(self, *a):  # keep the terminal quiet
         pass
@@ -176,7 +176,7 @@ def free_port() -> int:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="DistroFlash")
+    ap = argparse.ArgumentParser(description="DistroDrop Flash Tool")
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--no-window", action="store_true", help="don't open a window/browser")
     ap.add_argument("--browser", action="store_true", help="use the default browser instead of a native window")
@@ -186,14 +186,14 @@ def main():
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    print(f"\n  DistroFlash {VERSION} running at {url}\n  OS: {OS_NAME}   (Ctrl+C to quit)\n", flush=True)
+    print(f"\n  DistroDrop Flash Tool {VERSION} running at {url}\n  OS: {OS_NAME}   (Ctrl+C to quit)\n", flush=True)
 
     if a.no_window:
         pass
     elif not a.browser:
         try:
             import webview  # pywebview, optional
-            webview.create_window("DistroFlash", url, width=1280, height=820, min_size=(980, 640),
+            webview.create_window("DistroDrop Flash Tool", url, width=1280, height=820, min_size=(980, 640),
                                   background_color="#0b0d12")
             webview.start()
             return
