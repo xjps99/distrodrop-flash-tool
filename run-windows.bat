@@ -1,3 +1,3 @@
 @echo off
 cd /d "%~dp0"
-where py >nul 2>nul && (py distroflash.py %*) || (python distroflash.py %*)
+where py >nul 2>nul && (py distrodrop.py %*) || (python distrodrop.py %*)

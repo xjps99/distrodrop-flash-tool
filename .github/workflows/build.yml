@@ -27,7 +27,7 @@ jobs:
       - run: ./packaging/build-appimage.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: DistroFlash-linux-${{ matrix.arch }}
+          name: DistroDrop-linux-${{ matrix.arch }}
           path: dist/*.AppImage
 
   windows:
@@ -38,11 +38,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyinstaller
-      - run: pyinstaller --noconfirm --clean packaging/distroflash.spec
+      - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - uses: actions/upload-artifact@v4
         with:
-          name: DistroFlash-windows-x64
-          path: dist/DistroFlash.exe
+          name: DistroDrop-windows-x64
+          path: dist/DistroDrop.exe
 
   macos:
     strategy:
@@ -59,12 +59,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyinstaller
-      - run: pyinstaller --noconfirm --clean packaging/distroflash.spec
-      - run: cd dist && ditto -c -k --keepParent DistroFlash.app DistroFlash-macos-${{ matrix.arch }}.zip
+      - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
+      - run: cd dist && ditto -c -k --keepParent DistroDrop.app DistroDrop-macos-${{ matrix.arch }}.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: DistroFlash-macos-${{ matrix.arch }}
-          path: dist/DistroFlash-macos-*.zip
+          name: DistroDrop-macos-${{ matrix.arch }}
+          path: dist/DistroDrop-macos-*.zip
 
   release:
     if: startsWith(github.ref, 'refs/tags/')

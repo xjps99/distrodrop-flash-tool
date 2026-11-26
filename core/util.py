@@ -15,7 +15,7 @@ import urllib.request
 from html import unescape
 
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/126.0 Safari/537.36 DistroFlash/1.0")
+      "Chrome/126.0 Safari/537.36 DistroDrop/1.0")
 
 OS_NAME = {"Linux": "linux", "Darwin": "macos", "Windows": "windows"}.get(platform.system(), "unknown")
 
@@ -28,7 +28,7 @@ def app_dir() -> str:
         base = os.path.expanduser("~/Library/Application Support")
     else:
         base = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-    path = os.path.join(base, "DistroFlash")
+    path = os.path.join(base, "DistroDrop")
     os.makedirs(path, exist_ok=True)
     return path
 
@@ -156,4 +156,4 @@ def human(n: float | None) -> str:
 
 
 def log(*a):
-    print("[distroflash]", *a, file=sys.stderr, flush=True)
+    print("[distrodrop]", *a, file=sys.stderr, flush=True)

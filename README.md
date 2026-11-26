@@ -1,6 +1,6 @@
-# DistroFlash
+# DistroDrop Flash Tool
 
-Browse every Linux distribution on DistroWatch, pick one, and DistroFlash finds the right ISO for your hardware, downloads it, verifies it, and writes it to a USB drive. All of that happens in one window.
+Browse every Linux distribution on DistroWatch, pick one, and DistroDrop finds the right ISO for your hardware, downloads it, verifies it, and writes it to a USB drive. All of that happens in one window.
 
 ## Quick start
 
@@ -8,10 +8,10 @@ You need **Python 3.9+**. The app uses only the standard library, so there's not
 
 ```bash
 # Linux / macOS
-python3 distroflash.py
+python3 distrodrop.py
 
 # Windows
-py distroflash.py
+py distrodrop.py
 ```
 
 Or double-click the launcher for your system: `run-linux.sh`, `run-macos.command`, or `run-windows.bat`.
@@ -44,7 +44,7 @@ Options: `--browser` (always open in your default browser), `--no-window` (only 
 ## Files
 
 ```
-distroflash.py      local server + window launcher
+distrodrop.py      local server + window launcher
 core/scraper.py     DistroWatch scraping, caching, background indexer, offline fallback catalog
 core/resolver.py    curated + crawler ISO discovery, hardware-based recommendations
 core/hardware.py    CPU / RAM / firmware / GPU probe
@@ -54,9 +54,9 @@ web/                the UI (HTML/CSS/JS, no build step)
 ```
 
 Downloaded ISOs and caches are stored in:
-- Linux: `~/.cache/DistroFlash`
-- macOS: `~/Library/Application Support/DistroFlash`
-- Windows: `%LOCALAPPDATA%\DistroFlash`
+- Linux: `~/.cache/DistroDrop`
+- macOS: `~/Library/Application Support/DistroDrop`
+- Windows: `%LOCALAPPDATA%\DistroDrop`
 
 ## Safety notes
 
@@ -70,12 +70,12 @@ Downloaded ISOs and caches are stored in:
 
 | Platform | File | How it's built |
 |---|---|---|
-| Linux (x86_64 / aarch64) | `DistroFlash-x86_64.AppImage` | `./packaging/build-appimage.sh` |
-| Windows | `DistroFlash.exe` | `pyinstaller packaging/distroflash.spec` on Windows |
-| macOS (Apple Silicon / Intel) | `DistroFlash.app` | `pyinstaller packaging/distroflash.spec` on macOS |
+| Linux (x86_64 / aarch64) | `DistroDrop-x86_64.AppImage` | `./packaging/build-appimage.sh` |
+| Windows | `DistroDrop.exe` | `pyinstaller packaging/distrodrop.spec` on Windows |
+| macOS (Apple Silicon / Intel) | `DistroDrop.app` | `pyinstaller packaging/distrodrop.spec` on macOS |
 
 An AppImage is a Linux-only format, and PyInstaller can't cross-compile, so each OS's build has to run on that OS. The GitHub Actions workflow in `.github/workflows/build.yml` builds all five targets. Run it from the **Actions** tab ("Run workflow") or push a tag like `v1.0.0`. A tag also attaches every build to a GitHub Release.
 
-**Running the AppImage:** `chmod +x DistroFlash-x86_64.AppImage && ./DistroFlash-x86_64.AppImage`. It opens in your browser. Use **Quit DistroFlash** in the sidebar to stop it. The bundle includes its own Python and needs glibc 2.17 or newer, which covers practically every distro from 2014 on. If your system has no FUSE, run it with `--appimage-extract-and-run`.
+**Running the AppImage:** `chmod +x DistroDrop-x86_64.AppImage && ./DistroDrop-x86_64.AppImage`. It opens in your browser. Use **Quit DistroDrop** in the sidebar to stop it. The bundle includes its own Python and needs glibc 2.17 or newer, which covers practically every distro from 2014 on. If your system has no FUSE, run it with `--appimage-extract-and-run`.
 
 **macOS:** the app isn't signed, so the first time you open it, right-click it and choose **Open**.
