@@ -77,7 +77,13 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         if u.path.startswith("/logo/") and u.path.endswith(".png"):
-            data = scraper.logo(u.path[6:-4])
+            slug = u.path[6:-4]
+            bundled = os.path.join(WEB, "logos", slug + ".png")
+            if scraper.SLUG_RE.match(slug) and os.path.isfile(bundled):   # shipped with the app
+                with open(bundled, "rb") as f:
+                    data = f.read()
+            else:
+                data = scraper.logo(slug)                                 # fetched + cached
             if not data:
                 return self._send(404, b"", "image/png")
             self.send_response(200)
@@ -128,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/distros":
             items, online = scraper.all_distros()
             return {"items": items, "online": online, "index": scraper.indexer.status(),
-                    "error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
+                    "net_error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
         if path == "/api/distro":
             return scraper.details(q["slug"])
         if path == "/api/resolve":
@@ -176,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
             scraper.ranking(force=True)
             items, online = scraper.all_distros()
             return {"items": items, "online": online, "index": scraper.indexer.status(),
-                    "error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
+                    "net_error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
         raise ValueError("unknown endpoint " + path)
 
 

@@ -280,7 +280,7 @@ CURATED = {
     "ubuntustudio": r_flavor("ubuntustudio"), "edubuntu": r_flavor("edubuntu"),
     "fedora": r_fedora, "debian": r_debian, "mint": r_mint, "arch": r_arch, "popos": r_popos,
     "opensuse": r_opensuse, "kali": r_kali,
-    "almalinux": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
+    "alma": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
     "rocky": r_rhel_like("https://download.rockylinux.org/pub/rocky/{v}/isos/{arch}/", "rockylinux.org"),
     # SourceForge-hosted
     "mx": r_sourceforge("mx-linux", "/Final"),
