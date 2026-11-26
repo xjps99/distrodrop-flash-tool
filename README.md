@@ -87,6 +87,7 @@ Downloaded ISOs and caches are stored in:
 - Drives are re-checked right before writing, and the write is refused if the image is bigger than the drive.
 - **Apple Silicon Macs:** you can make USBs for PCs, but standard x86 ISOs won't boot on M-series Macs.
 - If DistroWatch can't be reached, the app falls back to a built-in list of about 30 popular distros.
+- **Distro logos** load while the app runs, first from DistroWatch, then from the [fatduck.org logo collection](https://fatduck.org/gnulinux/distro-logos.en.html) if needed, and are kept on your computer. No logos are bundled with the app. They belong to their respective projects.
 - Some projects only offer downloads behind JavaScript pages. In that case use **Use my own ISO / URL** and paste the direct link.
 
 ## Packaged builds
