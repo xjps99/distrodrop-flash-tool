@@ -63,7 +63,7 @@ def guess_version(name: str) -> str:
     m = re.search(r"(?<![\d.])(\d{1,4}(?:\.\d+){1,3})(?![\d])", name)
     if m:
         return m.group(1)
-    m = re.search(r"(20\d{6})", name)
+    m = re.search(r"(20\d{6})", name) or re.search(r"[-_](\d{6})(?=[-_.])", name)
     return m.group(1) if m else ""
 
 
@@ -246,6 +246,33 @@ def r_rhel_like(root_tmpl, source):
     return f
 
 
+def r_sourceforge(project: str, path: str = "/"):
+    """ISOs listed in a SourceForge project's file RSS feed (newest first)."""
+    def f(_d):
+        out = []
+        for p in dict.fromkeys([path, "/"]):
+            try:
+                xml, _ = http_text(f"https://sourceforge.net/projects/{project}/rss?path={urllib.parse.quote(p)}",
+                                   timeout=15)
+            except Exception as e:  # noqa: BLE001
+                log("sourceforge rss failed", project, e)
+                continue
+            for u in dict.fromkeys(re.findall(
+                    r"https://sourceforge\.net/projects/" + re.escape(project) + r"/files/[^<\s\"]+?\.iso/download", xml)):
+                out.append(cand(u, "sourceforge.net"))
+            if out:
+                break
+        return out
+    return f
+
+
+def r_pages(*urls):
+    """Distros whose official download page(s) list the ISOs (possibly one level deeper)."""
+    def f(d):
+        return generic({**d, "mirrors": list(urls)}, budget=25, seeds_only=True)
+    return f
+
+
 CURATED = {
     "ubuntu": r_ubuntu,
     "kubuntu": r_flavor("kubuntu"), "xubuntu": r_flavor("xubuntu"), "lubuntu": r_flavor("lubuntu"),
@@ -255,23 +282,64 @@ CURATED = {
     "opensuse": r_opensuse, "kali": r_kali,
     "almalinux": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
     "rocky": r_rhel_like("https://download.rockylinux.org/pub/rocky/{v}/isos/{arch}/", "rockylinux.org"),
+    # SourceForge-hosted
+    "mx": r_sourceforge("mx-linux", "/Final"),
+    "antix": r_sourceforge("antix-linux", "/Final"),
+    # official download pages (ISO links embedded in page data or one page deeper)
+    "cachyos": r_pages("https://cachyos.org/download/"),
+    "endeavour": r_pages("https://endeavouros.com/download/"),
+    "manjaro": r_pages("https://manjaro.org/products/download/x86", "https://manjaro.org/products/download/arm"),
+    "zorin": r_pages("https://zorin.com/os/download/"),
+}
+
+# Download pages used as extra crawl seeds (also used when DistroWatch can't be reached)
+DOWNLOAD_PAGES = {
+    "garuda": ["https://garudalinux.org/editions"],
+    "nixos": ["https://nixos.org/download/"],
+    "solus": ["https://getsol.us/download/"],
+    "void": ["https://voidlinux.org/download/"],
+    "alpine": ["https://alpinelinux.org/downloads/"],
+    "tails": ["https://tails.net/install/download/index.en.html"],
+    "gentoo": ["https://www.gentoo.org/downloads/"],
+    "bazzite": ["https://bazzite.gg/"],
+    "elementary": ["https://elementary.io/"],
+    "slackware": ["https://mirrors.slackware.com/slackware/slackware-iso/"],
 }
 
 
 # --------------------------------------------------------------------------- generic crawler
-DL_HINT = re.compile(r"download|iso|release|mirror|get|stable|current|latest|\d+\.\d+", re.I)
-SKIP = re.compile(r"\.(png|jpe?g|gif|svg|css|js|pdf|zip|xz|gz|torrent|sig|asc|md5|sha\d*|txt|exe|dmg|deb|rpm)(\?|$)"
+DL_HINT = re.compile(r"download|iso|release|mirror|get|stable|current|latest|edition|\d+\.\d+", re.I)
+SKIP = re.compile(r"\.(png|jpe?g|gif|svg|webp|css|js|pdf|zip|xz|gz|torrent|sig|asc|md5|sha\d*|txt|exe|dmg|deb|rpm)(\?|$)"
                   r"|forum|wiki|blog|news|donat|twitter|facebook|reddit|youtube|github\.com/[^/]+/[^/]+/issues"
-                  r"|login|signup|privacy|cookie|\?C=|\?O=", re.I)
+                  r"|login|signup|privacy|cookie|\?C=|\?O=|^magnet:", re.I)
+RAW_ISO = re.compile(r"""https?://[^\s"'<>\\]+?\.iso(?:/download)?(?=[\s"'<>&?\\]|$)""", re.I)
 
 
-def generic(d: dict, budget: float = 30.0) -> list[dict]:
+def isos_in_page(html: str, base: str) -> list[str]:
+    """ISO URLs from normal links *and* from data embedded in the page (JSON, attributes, scripts)."""
+    out = [u for u, _ in links_in(html, base) if ISO_RE.search(u)]
+    text = html.replace("&quot;", '"').replace("&#34;", '"').replace("&amp;", "&").replace("\\/", "/")
+    out += RAW_ISO.findall(text)
+    return [u for u in dict.fromkeys(out)
+            if not re.search(r"\.iso\.(torrent|sig|asc|sha\d*|md5)|^magnet:", u, re.I)]
+
+
+def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dict]:
     start = time.time()
-    seeds = list(dict.fromkeys([u for u in (d.get("mirrors") or []) if u] +
-                               ([d["homepage"]] if d.get("homepage") else [])))
+    slug = d.get("slug", "")
+    seeds = list(DOWNLOAD_PAGES.get(slug, [])) + [u for u in (d.get("mirrors") or []) if u]
+    if not seeds_only and d.get("homepage"):
+        hp = d["homepage"].rstrip("/")
+        seeds += [hp + "/download/", hp + "/downloads/", hp]
+    # SourceForge project pages: use the file feed instead of scraping HTML
     found: dict[str, dict] = {}
+    for u in seeds:
+        m = re.search(r"sourceforge\.net/projects/([\w.-]+)", u)
+        if m:
+            for c in r_sourceforge(m.group(1))(d):
+                found.setdefault(c["url"], c)
     seen: set[str] = set()
-    frontier = [(u, 0) for u in seeds[:8]]
+    frontier = [(u, 0) for u in dict.fromkeys(seeds)][:10]
     pages = 0
     while frontier and time.time() - start < budget and pages < 40:
         url, depth = frontier.pop(0)
@@ -287,27 +355,67 @@ def generic(d: dict, budget: float = 30.0) -> list[dict]:
             continue
         pages += 1
         host = urllib.parse.urlparse(final).netloc
+        for u in isos_in_page(html, final):
+            found.setdefault(u, cand(u, urllib.parse.urlparse(u).netloc))
+        if depth >= 2:
+            continue
         for u, text in links_in(html, final):
-            if ISO_RE.search(u) and not re.search(r"\.iso\.(torrent|sig|asc|sha|md5)", u, re.I):
-                found.setdefault(u, cand(u, urllib.parse.urlparse(u).netloc))
-            elif depth < 2 and not SKIP.search(u) and u not in seen and (
-                    DL_HINT.search(u.split(host, 1)[-1]) or DL_HINT.search(text or "")):
-                # stay near the project: same host, or a known mirror network
+            if ISO_RE.search(u) or SKIP.search(u) or u in seen:
+                continue
+            if DL_HINT.search(u.split(host, 1)[-1]) or DL_HINT.search(text or ""):
                 uh = urllib.parse.urlparse(u).netloc
                 if uh == host or re.search(r"sourceforge|osdn|mirror|cdimage|download|iso", uh, re.I):
-                    frontier.append((u, depth + 1))
-        if len(found) >= 40:
+                    frontier.append((u.split("#")[0], depth + 1))
+        if len(found) >= 120:
             break
     return list(found.values())
 
 
 # --------------------------------------------------------------------------- public
+def _host_rank(url: str) -> int:
+    h = urllib.parse.urlparse(url).netloc.lower()
+    if "kernel.org" in h or re.match(r"(iso|download|downloads|cdimage|releases)\.", h):
+        return 0          # kernel.org or the project's own download host
+    if "sourceforge.net" in h or "github" in h or "cdn" in h:
+        return 1
+    if re.search(r"\.(edu|com|org|net|us|ca|io)$", h):
+        return 2          # typically fast from North America / globally
+    if re.search(r"\.(cn|ru|in|za|kr|jp|tw|vn|id|br)$", h):
+        return 4          # far-away regional mirrors last
+    return 3
+
+
+def _dedupe(cands: list[dict]) -> list[dict]:
+    """Collapse the same file offered by many mirrors; keep the best URL first, the rest as fallbacks."""
+    groups: dict[tuple, list[dict]] = {}
+    for c in cands:
+        groups.setdefault((c["filename"].lower(), c["arch"]), []).append(c)
+    out = []
+    for group in groups.values():
+        group.sort(key=lambda c: _host_rank(c["url"]))
+        best = dict(group[0])
+        best["alt_urls"] = [c["url"] for c in group[1:6]]
+        out.append(best)
+    return out
+
+
 def _sizes(cands: list[dict]):
     todo = [c for c in cands if not c.get("size")]
+
+    def probe(c):
+        for u in [c["url"]] + c.get("alt_urls", []):
+            size, final = remote_size(u)
+            if size:
+                return u, size, final
+        return c["url"], None, None
+
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
-        for c, (size, final) in zip(todo, ex.map(lambda c: remote_size(c["url"]), todo)):
+        for c, (u, size, final) in zip(todo, ex.map(probe, todo)):
+            if u != c["url"]:  # first mirror was dead; promote the working one
+                c["alt_urls"] = [c["url"]] + [a for a in c.get("alt_urls", []) if a != u]
+                c["url"] = u
             c["size"] = size
-            if final and final != c["url"] and ISO_RE.search(final):
+            if final and final != u and ISO_RE.search(final):
                 c["final_url"] = final
 
 
@@ -328,16 +436,12 @@ def resolve(slug: str) -> dict:
             cands = generic(d)
         except Exception as e:  # noqa: BLE001
             error = str(e)
-    # de-dupe on filename+arch
-    uniq = {}
-    for c in cands:
-        uniq.setdefault((c["filename"], c["arch"]), c)
-    cands = list(uniq.values())[:60]
+    cands = _dedupe(cands)[:60]
     _sizes(cands)
     cands.sort(key=lambda c: (vkey(c["version"]), c["edition"]), reverse=True)
     return {"slug": slug, "name": d.get("name", slug), "method": method, "candidates": cands,
             "error": None if cands else (error or "No ISO images found automatically."),
-            "homepage": d.get("homepage"), "mirrors": d.get("mirrors", [])}
+            "homepage": d.get("homepage"), "mirrors": d.get("mirrors", []) or DOWNLOAD_PAGES.get(slug, [])}
 
 
 def resolve_url(url: str) -> dict:
@@ -345,7 +449,8 @@ def resolve_url(url: str) -> dict:
     if ISO_RE.search(url):
         cands = [cand(url, urllib.parse.urlparse(url).netloc)]
     else:
-        cands = generic({"mirrors": [url]}, budget=20)
+        cands = generic({"mirrors": [url]}, budget=20, seeds_only=True)
+    cands = _dedupe(cands)
     _sizes(cands)
     return {"slug": "custom", "name": "Custom image", "method": "manual", "candidates": cands,
             "error": None if cands else "No .iso links found at that address."}

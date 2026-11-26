@@ -16,7 +16,7 @@ import uuid
 
 from . import drives
 from .hardware import is_admin
-from .util import OS_NAME, UA, app_dir, http_text, iso_dir, log
+from .util import OS_NAME, _ua_for, app_dir, http_text, iso_dir, log
 
 JOBS: dict[str, "Job"] = {}
 
@@ -111,7 +111,23 @@ def find_sha256(c: dict) -> str | None:
 
 # --------------------------------------------------------------------------- download
 def download(job: Job, c: dict) -> str:
-    url = c.get("final_url") or c["url"]
+    """Download, falling back to alternate mirrors if one fails."""
+    urls = [c.get("final_url") or c["url"]] + [u for u in c.get("alt_urls", []) if u != c["url"]]
+    last = None
+    for i, u in enumerate(urls):
+        try:
+            if i:
+                job.note(f"Trying mirror {i + 1}: {u.split('/')[2]}")
+            return _download_one(job, c, u)
+        except Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            last = e
+            job.note(f"Mirror failed ({u.split('/')[2]}): {e}")
+    raise last or RuntimeError("Download failed")
+
+
+def _download_one(job: Job, c: dict, url: str) -> str:
     safe = re.sub(r"[^\w.\-+]", "_", c["filename"]) or "image.iso"
     if not safe.lower().endswith(".iso"):
         safe += ".iso"
@@ -123,7 +139,7 @@ def download(job: Job, c: dict) -> str:
         return dest
     have = os.path.getsize(part) if os.path.exists(part) else 0
     job.set_phase("download", "Downloading " + c["filename"], expected or 0)
-    headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
+    headers = {"User-Agent": _ua_for(url), "Accept-Encoding": "identity"}
     if have:
         headers["Range"] = f"bytes={have}-"
     req = urllib.request.Request(url, headers=headers)

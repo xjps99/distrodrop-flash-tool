@@ -39,8 +39,14 @@ def iso_dir() -> str:
     return path
 
 
+def _ua_for(url: str) -> str:
+    # SourceForge serves a countdown web page to browsers but a direct redirect to download tools
+    return "Wget/1.21.4" if "sourceforge.net" in url else UA
+
+
 def _open(url: str, method: str = "GET", headers: dict | None = None, timeout: float = 20):
-    h = {"User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "gzip"}
+    h = {"User-Agent": _ua_for(url), "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+         "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip"}
     if headers:
         h.update(headers)
     req = urllib.request.Request(url, headers=h, method=method)
