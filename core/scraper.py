@@ -15,7 +15,9 @@ import re
 import threading
 import time
 
-from .util import Cache, http_text, links_in, log, strip_tags
+import os
+
+from .util import Cache, _open, app_dir, http_text, links_in, log, strip_tags
 
 BASE = "https://distrowatch.com/"
 cache = Cache("distrowatch")
@@ -223,6 +225,44 @@ def details(slug: str, force: bool = False) -> dict:
             if f["slug"] == slug:
                 return {**f, "description": "", "mirrors": [], "releases": [], "offline": True}
         return {"slug": slug, "name": slug, "mirrors": [], "releases": [], "offline": True}
+
+
+# --------------------------------------------------------------------------- logos
+_logo_sem = threading.Semaphore(4)       # be polite: at most 4 concurrent fetches
+SLUG_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
+
+
+def logo(slug: str) -> bytes | None:
+    """Distro logo PNG from DistroWatch, cached on disk for 30 days (misses cached for 7)."""
+    if not SLUG_RE.match(slug or ""):
+        return None
+    d = os.path.join(app_dir(), "logos")
+    os.makedirs(d, exist_ok=True)
+    path, miss = os.path.join(d, slug + ".png"), os.path.join(d, slug + ".none")
+    now = time.time()
+    if os.path.exists(path) and now - os.path.getmtime(path) < 30 * DAY:
+        with open(path, "rb") as f:
+            return f.read()
+    if os.path.exists(miss) and now - os.path.getmtime(miss) < 7 * DAY:
+        return None
+    with _logo_sem:
+        try:
+            with _open(BASE + f"images/icon-large/{slug}.png",
+                       headers={"Referer": BASE, "Accept": "image/png,image/*", "Accept-Encoding": "identity"},
+                       timeout=10) as r:
+                data = r.read(512 * 1024)
+                if r.headers.get("Content-Type", "").startswith("image/") and data[:4] == b"\x89PNG":
+                    with open(path, "wb") as f:
+                        f.write(data)
+                    return data
+        except Exception as e:  # noqa: BLE001
+            log("logo fetch failed", slug, e)
+            if os.path.exists(path):          # stale copy is better than nothing
+                with open(path, "rb") as f:
+                    return f.read()
+            return None
+    open(miss, "w").close()
+    return None
 
 
 # --------------------------------------------------------------------------- indexer
