@@ -273,13 +273,45 @@ def r_pages(*urls):
     return f
 
 
+# Bazzite builds its download link in JavaScript (bazzite.gg image picker), so the
+# crawler sees nothing. Mirror the picker: device type x GPU x desktop -> image name.
+BAZZITE_IMAGES = [
+    # (image name, desktop, target, gpu)
+    ("bazzite", "KDE", "desktop", None),
+    ("bazzite-gnome", "GNOME", "desktop", None),
+    ("bazzite-nvidia-open", "KDE", "desktop", "nvidia-open"),
+    ("bazzite-gnome-nvidia-open", "GNOME", "desktop", "nvidia-open"),
+    ("bazzite-nvidia", "KDE", "desktop", "nvidia-legacy"),
+    ("bazzite-gnome-nvidia", "GNOME", "desktop", "nvidia-legacy"),
+    ("bazzite-deck", "KDE", "deck", None),
+    ("bazzite-deck-gnome", "GNOME", "deck", None),
+    ("bazzite-deck-nvidia", "KDE", "deck", "nvidia-open"),
+    ("bazzite-deck-nvidia-gnome", "GNOME", "deck", "nvidia-open"),
+]
+
+
+def r_bazzite(_d):
+    out = []
+    for name, de, target, gpu in BAZZITE_IMAGES:
+        parts = [de, "Desktop/Laptop" if target == "desktop" else "Handheld/HTPC (Steam Gaming Mode)"]
+        if gpu == "nvidia-open":
+            parts.append("NVIDIA (RTX / GTX 16xx and newer)")
+        elif gpu == "nvidia-legacy":
+            parts.append("NVIDIA (GTX 10xx and older)")
+        url = f"https://download.bazzite.gg/{name}-stable-live-amd64.iso"
+        out.append(cand(url, "download.bazzite.gg", version="stable", arch="x86_64",
+                        edition=" · ".join(parts), checksum_url=url + "-CHECKSUM",
+                        target=target, gpu=gpu or "any"))
+    return out
+
+
 CURATED = {
     "ubuntu": r_ubuntu,
     "kubuntu": r_flavor("kubuntu"), "xubuntu": r_flavor("xubuntu"), "lubuntu": r_flavor("lubuntu"),
     "ubuntumate": r_flavor("ubuntu-mate"), "ubuntubudgie": r_flavor("ubuntu-budgie"),
     "ubuntustudio": r_flavor("ubuntustudio"), "edubuntu": r_flavor("edubuntu"),
     "fedora": r_fedora, "debian": r_debian, "mint": r_mint, "arch": r_arch, "popos": r_popos,
-    "opensuse": r_opensuse, "kali": r_kali,
+    "opensuse": r_opensuse, "kali": r_kali, "bazzite": r_bazzite,
     "alma": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
     "rocky": r_rhel_like("https://download.rockylinux.org/pub/rocky/{v}/isos/{arch}/", "rockylinux.org"),
     # SourceForge-hosted
@@ -450,6 +482,7 @@ def resolve(slug: str) -> dict:
 
     cands: list[dict] = []
     method, error = "none", None
+    unverified: tuple[str, list[dict]] | None = None
     for i, (name, fn) in enumerate(attempts):
         try:
             found = _dedupe(fn())[:60]
@@ -462,10 +495,17 @@ def resolve(slug: str) -> dict:
         _sizes(found)
         live = [c for c in found if c.get("size")]
         last = i == len(attempts) - 1
-        if live or last:
-            cands, method = (live or found), name
+        if live:
+            cands, method = live, name
+            break
+        if unverified is None:
+            unverified = (name, found)
+        if last:
+            method, cands = unverified
             break
         log(f"{name}: {len(found)} links for {slug} but none reachable; trying next source")
+    if not cands and unverified:  # sizes couldn't be checked anywhere; show the best guess rather than nothing
+        method, cands = unverified
     cands.sort(key=lambda c: (vkey(c["version"]), c["edition"]), reverse=True)
     return {"slug": slug, "name": d.get("name", slug), "method": method, "candidates": cands,
             "error": None if cands else (error or "No ISO images found automatically."),
@@ -482,6 +522,25 @@ def resolve_url(url: str) -> dict:
     _sizes(cands)
     return {"slug": "custom", "name": "Custom image", "method": "manual", "candidates": cands,
             "error": None if cands else "No .iso links found at that address."}
+
+
+HANDHELD_RE = re.compile(r"jupiter|galileo|steam deck|rog ally|rc7[12]l|legion go|83e1|claw|ayaneo|onexplayer|gpd win|zotac zone", re.I)
+
+
+def _is_handheld(hw: dict) -> bool:
+    return bool(HANDHELD_RE.search(hw.get("product") or ""))
+
+
+def _nvidia_legacy(hw: dict) -> bool:
+    """True for GeForce GTX 10xx and older (no GSP firmware -> needs the proprietary driver image)."""
+    for g in hw.get("gpus") or []:
+        if "nvidia" not in g.lower() and "geforce" not in g.lower():
+            continue
+        if re.search(r"\bRTX\b|GTX\s*16\d\d|\bTU1\d\d|\bGA1\d\d|\bAD1\d\d|\bGB2\d\d", g, re.I):
+            return False
+        if re.search(r"GTX\s*\d{3,4}|GT\s*\d{3,4}|Quadro|\bGP1\d\d|\bGM\d|\bGK\d", g, re.I):
+            return True
+    return False
 
 
 def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> None:
@@ -508,6 +567,21 @@ def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> No
             why.append("Lightweight desktop suits your RAM")
         if ram_gb < 4 and any(k in ed for k in ("kde", "plasma", "gnome", "cosmic")):
             s -= 10
+        if c.get("gpu") in ("nvidia-open", "nvidia-legacy"):
+            legacy = _nvidia_legacy(hw)
+            if nvidia and (c["gpu"] == "nvidia-legacy") == legacy:
+                s += 10
+                why.append("Matches your NVIDIA card generation")
+            elif nvidia:
+                s -= 10
+        if c.get("target") == "deck":
+            if _is_handheld(hw):
+                s += 25
+                why.append("Handheld detected: boots into Steam Gaming Mode")
+            else:
+                s -= 12
+        elif c.get("target") == "desktop" and _is_handheld(hw):
+            s -= 12
         if c.get("min_ram") and hw.get("ram") and hw["ram"] < c["min_ram"]:
             s -= 40
             why.append(f"Needs at least {c['min_ram'] / 2**30:.0f} GB RAM; this PC has {hw['ram'] / 2**30:.0f} GB")
