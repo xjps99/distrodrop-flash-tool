@@ -393,6 +393,52 @@ DOWNLOAD_PAGES = {
 
 # --------------------------------------------------------------------------- generic crawler
 DL_HINT = re.compile(r"download|iso|release|mirror|get|stable|current|latest|edition|\d+\.\d+", re.I)
+# Pages that list many different distros' downloads: following them pollutes every result.
+AGGREGATORS = re.compile(r"distrowatch\.com|fosstorrents|linuxtracker|osdn\.net/(?:top|directory)|"
+                         r"sourceforge\.net/(?:directory|top|$)|sourceforge\.net/projects/[^/]+/(?:reviews|support)|"
+                         r"/torrents?/?$|archive\.org/(?:search|details/(?:linux|iso))", re.I)
+STOPWORDS = {"linux", "gnu", "os", "the", "project", "edition", "desktop", "live", "server", "distro",
+             "distribution", "system", "platform", "lts", "community", "official"}
+GENERIC_HOSTS = re.compile(r"sourceforge\.net|github\.com|githubusercontent|gitlab\.com|archive\.org|"
+                           r"mega\.nz|drive\.google|mediafire|osdn\.net|codeberg\.org", re.I)
+
+
+def _reg_domain(url: str) -> str:
+    host = urllib.parse.urlparse(url).netloc.lower().split(":")[0]
+    parts = host.split(".")
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in ("co", "com", "org", "net", "gov", "edu", "ac"):
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def _name_tokens(d: dict) -> set[str]:
+    raw = [d.get("slug", ""), d.get("name", "")]
+    toks = set()
+    for r in raw:
+        r = r.lower()
+        words = [w for w in re.split(r"[^a-z0-9]+", r) if w]
+        joined = "".join(words)
+        if joined:
+            toks.add(joined)
+        toks.update(w for w in words if len(w) >= 3 and w not in STOPWORDS)
+    return {t for t in toks if t and t not in STOPWORDS}
+
+
+def relevant(url: str, d: dict, own_domains: set[str]) -> bool:
+    """Does this ISO plausibly belong to distro d? (name in the URL, or hosted on the project's own site)"""
+    if _reg_domain(url) in own_domains:
+        return True
+    norm = re.sub(r"[^a-z0-9]+", "", urllib.parse.unquote(url).lower())
+    words = set(re.split(r"[^a-z0-9]+", urllib.parse.unquote(url).lower()))
+    for t in _name_tokens(d):
+        if len(t) <= 2:
+            if t in words:
+                return True
+        elif t in norm:
+            return True
+    return False
+
+
 SKIP = re.compile(r"\.(png|jpe?g|gif|svg|webp|css|js|pdf|zip|xz|gz|torrent|sig|asc|md5|sha\d*|txt|exe|dmg|deb|rpm)(\?|$)"
                   r"|forum|wiki|blog|news|donat|twitter|facebook|reddit|youtube|github\.com/[^/]+/[^/]+/issues"
                   r"|login|signup|privacy|cookie|\?C=|\?O=|^magnet:", re.I)
@@ -422,6 +468,8 @@ def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dic
         if m:
             for c in r_sourceforge(m.group(1))(d):
                 found.setdefault(c["url"], c)
+    seeds = [u for u in seeds if not AGGREGATORS.search(u)]
+    own = {_reg_domain(u) for u in seeds + [d.get("homepage") or ""] if u and not GENERIC_HOSTS.search(u)}
     seen: set[str] = set()
     frontier = [(u, 0) for u in dict.fromkeys(seeds)][:10]
     pages = 0
@@ -444,7 +492,7 @@ def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dic
         if depth >= 2:
             continue
         for u, text in links_in(html, final):
-            if ISO_RE.search(u) or SKIP.search(u) or u in seen:
+            if ISO_RE.search(u) or SKIP.search(u) or AGGREGATORS.search(u) or u in seen:
                 continue
             if DL_HINT.search(u.split(host, 1)[-1]) or DL_HINT.search(text or ""):
                 uh = urllib.parse.urlparse(u).netloc
@@ -452,7 +500,10 @@ def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dic
                     frontier.append((u.split("#")[0], depth + 1))
         if len(found) >= 120:
             break
-    return list(found.values())
+    kept = [c for c in found.values() if relevant(c["url"], d, own)]
+    if len(kept) < len(found):
+        log(f"crawl {slug}: dropped {len(found) - len(kept)} ISO links that don't belong to this distro")
+    return kept
 
 
 # --------------------------------------------------------------------------- public

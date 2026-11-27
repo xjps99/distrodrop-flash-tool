@@ -271,6 +271,8 @@ def parse_details(slug: str, html: str) -> dict:
     dl2 = _row(html, "Download")
     if dl2:
         d["mirrors"] += [u for u, _ in links_in(dl2, BASE) if u not in d["mirrors"]]
+    # DistroWatch's own pages (torrent archive, search...) list *every* distro's releases: never a mirror
+    d["mirrors"] = [u for u in d["mirrors"] if "distrowatch.com" not in u.lower()]
 
     # Release table: header row "Feature" followed by version columns; then "Release Date"
     feat = re.search(r">\s*Feature\s*</t[hd]>(.*?)</tr>", html, re.I | re.S)
