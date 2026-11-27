@@ -16,7 +16,7 @@ python3 tools/build_osinfo.py || echo "warning: could not refresh osinfo-db snap
 
 # 1. freeze the app with PyInstaller (bundles its own Python)
 python3 -m venv "$BUILD/venv"
-"$BUILD/venv/bin/pip" install -q --upgrade pip pyinstaller
+"$BUILD/venv/bin/pip" install -q --upgrade pip pyinstaller zstandard
 "$BUILD/venv/bin/pyinstaller" --noconfirm --clean --distpath "$BUILD/pyi" --workpath "$BUILD/work" packaging/distrodrop.spec
 
 # 2. lay out the AppDir

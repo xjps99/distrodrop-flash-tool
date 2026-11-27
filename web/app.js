@@ -51,6 +51,7 @@ function toast(msg, bad = false, ms = null) {
 function modal(html) { $("#modal").innerHTML = html; $("#modalBack").classList.remove("hidden"); }
 function closeModal() { $("#modalBack").classList.add("hidden"); }
 const imgSize = () => (S.local ? S.local.size : S.cand && S.cand.size) || null;
+const imgCompressed = () => (S.local ? S.local.compression : S.cand && S.cand.compression) || null;
 const imgName = () => (S.local ? S.local.name : S.cand && S.cand.filename) || "";
 
 /* ---------------------------------------------------------------- steps */
@@ -344,6 +345,7 @@ function renderImages() {
         <div class="f">${esc(c.filename)}</div>
         ${c.why && c.why.length ? `<div class="why">${c.why.map(esc).join(" · ")}</div>` : ""}
       </div>
+      ${c.compression ? `<span class="tag" title="Compressed download (${esc(c.compression)}); DistroDrop unpacks it before writing">${esc(c.compression)}</span>` : ""}
       <span class="tag ${c.arch === h.arch ? "a" : "w"}">${esc(c.arch)}</span>
       <div class="size">${human(c.size)}<small>${esc(c.source)}${c.sha256 || c.checksum_url ? " · SHA-256" : ""}</small></div>
     </div>`).join("")}</div>
@@ -352,7 +354,9 @@ function renderImages() {
 }
 function updateImgFoot() {
   const c = S.cand;
-  $("#imgPick").innerHTML = c ? `Selected <b style="color:var(--text)">${esc(c.filename)}</b> · needs a <b style="color:var(--text)">${c.size ? nextUsb(c.size) + " GB" : "suitably sized"}</b> drive or larger` : "Select an image";
+  $("#imgPick").innerHTML = !c ? "Select an image"
+    : c.compression ? `Selected <b style="color:var(--text)">${esc(c.filename)}</b> · compressed download${c.size ? ` (${human(c.size)})` : ""}; it's unpacked first and the drive size is checked before writing`
+    : `Selected <b style="color:var(--text)">${esc(c.filename)}</b> · needs a <b style="color:var(--text)">${c.size ? nextUsb(c.size) + " GB" : "suitably sized"}</b> drive or larger`;
   $("#btnToDrive").disabled = !c;
   updateRail();
 }
@@ -361,7 +365,7 @@ const nextUsb = (b) => [1, 2, 4, 8, 16, 32, 64, 128].find((g) => g * 1e9 * 0.93 
 /* ---------------------------------------------------------------- local / url */
 function localModal(tab = "url") {
   const cached = (S.sys && S.sys.cached_isos) || [];
-  modal(`<h3>Use your own image</h3><p>Paste a direct .iso link (or a download page to scan), or flash an ISO that's already on this computer.</p>
+  modal(`<h3>Use your own image</h3><p>Paste a direct image link (.iso, .img, or compressed .img.xz / .gz / .bz2 / .zst / .zip) or a download page to scan, or flash an image that's already on this computer.</p>
     <div class="tabs"><button data-tab="url" class="${tab === "url" ? "on" : ""}">From a URL</button><button data-tab="file" class="${tab === "file" ? "on" : ""}">Local file</button></div>
     <div id="tabUrl" class="${tab === "url" ? "" : "hidden"}"><input class="text" id="inUrl" placeholder="https://example.org/distro-1.0-amd64.iso"></div>
     <div id="tabFile" class="${tab === "file" ? "" : "hidden"}"><input class="text" id="inPath" placeholder="${S.sys && S.sys.hardware.os === "windows" ? "C:\\Users\\you\\Downloads\\distro.iso" : "~/Downloads/distro.iso"}">
@@ -411,7 +415,7 @@ function renderDrives(err) {
       return `<div class="drive ${small ? "small" : ""} ${S.drive && S.drive.id === d.id ? "sel" : ""}" data-id="${esc(d.id)}">
         <div class="row"><div class="usb-ico">${usb}</div><div style="min-width:0"><div class="n">${esc(d.name)}</div><div class="d">${esc(d.id)} · ${esc(d.bus)}</div></div><div class="cap">${human(d.size)}</div></div>
         <div class="capbar"><i style="width:${pct}%"></i></div>
-        <div class="note">${small ? `Too small — needs ${human(need)}, drive is ${human(d.size)}` : need ? `Image uses ${pct.toFixed(0)}% of the drive` : "Image size unknown"}${d.mounts && d.mounts.length ? ` · mounted at ${esc(d.mounts.join(", "))}` : ""}${d.labels && d.labels.length ? ` · “${esc(d.labels.join(", "))}”` : ""}</div>
+        <div class="note">${small ? `Too small — needs ${human(need)}, drive is ${human(d.size)}` : need && imgCompressed() ? `Compressed download is ${pct.toFixed(0)}% of the drive · unpacked size is checked before writing` : need ? `Image uses ${pct.toFixed(0)}% of the drive` : "Image size unknown"}${d.mounts && d.mounts.length ? ` · mounted at ${esc(d.mounts.join(", "))}` : ""}${d.labels && d.labels.length ? ` · “${esc(d.labels.join(", "))}”` : ""}</div>
       </div>`;
     }).join("") + `<div class="foot-bar" style="grid-column:1/-1;position:static"><div></div><button class="btn" id="btnToFlash" ${S.drive ? "" : "disabled"}>Review &amp; flash →</button></div>`;
   }
@@ -468,7 +472,7 @@ async function pollJob() {
     else $("#back4").classList.remove("hidden");
   } catch (e) { S.jobPoll = setTimeout(pollJob, 1500); }
 }
-const PH = { download: "Download", verify: "Verify", write: "Write" };
+const PH = { download: "Download", verify: "Verify", extract: "Unpack", write: "Write" };
 function renderJob(j) {
   if (j.phase === "done") return renderDone(j);
   const order = j.phases, curIdx = order.indexOf(["unmount", "sync", "eject"].includes(j.phase) ? "write" : j.phase);

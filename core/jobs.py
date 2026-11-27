@@ -14,7 +14,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from . import drives
+from . import compress, drives
 from .hardware import is_admin
 from .util import OS_NAME, _ua_for, app_dir, http_text, iso_dir, log
 
@@ -130,7 +130,7 @@ def download(job: Job, c: dict) -> str:
 
 def _download_one(job: Job, c: dict, url: str) -> str:
     safe = re.sub(r"[^\w.\-+]", "_", c["filename"]) or "image.iso"
-    if not safe.lower().endswith((".iso", ".img")):
+    if not (safe.lower().endswith((".iso", ".img")) or compress.compression_of(safe)):
         safe += ".iso"
     dest = os.path.join(iso_dir(), safe)
     part = dest + ".part"
@@ -333,7 +333,8 @@ public static class DFRaw {{
 def flash(job: Job, iso: str, drive: dict):
     size = os.path.getsize(iso)
     if drive["size"] and size > drive["size"]:
-        raise RuntimeError("The image is larger than the drive.")
+        raise RuntimeError(f"The image is {size / 1e9:.1f} GB, larger than the {drive['size'] / 1e9:.1f} GB drive. "
+                           "Use a bigger USB drive.")
     logf = os.path.join(app_dir(), f"flash-{job.id}.log")
     open(logf, "w").close()
     script, cmd = _build_script(iso, drive, logf)
@@ -392,20 +393,62 @@ def flash(job: Job, iso: str, drive: dict):
     job.done_bytes = size
 
 
+# --------------------------------------------------------------------------- unpacking
+def unpack(job: Job, path: str) -> str:
+    """Decompress a compressed image next to it (then drop the compressed copy to save space)."""
+    dest = os.path.join(iso_dir(), os.path.basename(compress.image_name(path)))
+    size = os.path.getsize(path)
+    job.set_phase("extract", f"Unpacking {os.path.basename(path)} ({compress.compression_of(path)})", size)
+    m = Meter(job)
+    compress.extract(path, dest, progress=lambda n: m.update(min(n, size)), check=job.check)
+    with open(dest + ".from", "w") as f:  # remember where it came from, so a re-run can skip the download
+        f.write(os.path.basename(path))
+    if path.startswith(iso_dir()):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    job.note(f"Unpacked to {os.path.basename(dest)} ({os.path.getsize(dest) / 1e9:.2f} GB)")
+    return dest
+
+
+def _already_unpacked(c: dict) -> str | None:
+    safe = re.sub(r"[^\w.\-+]", "_", c["filename"])
+    dest = os.path.join(iso_dir(), compress.image_name(safe))
+    try:
+        with open(dest + ".from") as f:
+            if f.read().strip() == safe and os.path.isfile(dest):
+                # "...-latest.img.bz2" style names change content without changing name: re-fetch weekly
+                if "latest" in safe.lower() and time.time() - os.path.getmtime(dest) > 7 * 86400:
+                    return None
+                return dest
+    except OSError:
+        pass
+    return None
+
+
 # --------------------------------------------------------------------------- pipeline
 def start_pipeline(candidate: dict | None, local_path: str | None, drive_id: str | None) -> Job:
     job = Job("flash" if drive_id else "download")
-    job.phases = (["download", "verify"] if candidate else []) + (["write"] if drive_id else [])
+    compressed = compress.compression_of((candidate or {}).get("filename", "") or (local_path or ""))
+    job.phases = ((["download", "verify"] if candidate else []) + (["extract"] if compressed else [])
+                  + (["write"] if drive_id else []))
 
     def run():
         try:
             if local_path:
                 if not os.path.isfile(local_path):
                     raise RuntimeError("Local image not found: " + local_path)
-                iso = local_path
+                iso = unpack(job, local_path) if compressed else local_path
+            elif compressed and _already_unpacked(candidate):
+                iso = _already_unpacked(candidate)
+                job.note("Using previously unpacked image " + iso)
+                job.result["verified"] = True
             else:
                 iso = download(job, candidate)
                 verify(job, iso, candidate)
+                if compressed:
+                    iso = unpack(job, iso)
             job.result["path"] = iso
             job.result["size"] = os.path.getsize(iso)
             if drive_id:
@@ -431,7 +474,8 @@ def cached_isos() -> list[dict]:
     out = []
     for n in sorted(os.listdir(iso_dir())):
         p = os.path.join(iso_dir(), n)
-        if n.lower().endswith((".iso", ".img")) and os.path.isfile(p):
+        if (n.lower().endswith((".iso", ".img", ".bin", ".raw")) or compress.compression_of(n)) \
+                and not n.endswith(".part") and os.path.isfile(p):
             out.append({"path": p, "name": n, "size": os.path.getsize(p)})
     return out
 
@@ -441,4 +485,5 @@ def local_info(path: str) -> dict:
     if not os.path.isfile(p):
         return {"ok": False, "error": "File not found"}
     return {"ok": True, "path": os.path.abspath(p), "name": os.path.basename(p), "size": os.path.getsize(p),
+            "compression": compress.compression_of(p),
             "url": "file://" + urllib.parse.quote(os.path.abspath(p))}

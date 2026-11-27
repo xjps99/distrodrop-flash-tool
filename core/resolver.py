@@ -20,7 +20,7 @@ from . import osinfo, scraper
 from .hardware import norm_arch
 from .util import http_json, http_text, links_in, log, remote_size
 
-ISO_RE = re.compile(r"\.iso(?:$|[?/])", re.I)
+from .compress import IMAGE_RE as ISO_RE, compression_of  # disk images, plain or compressed  # noqa: E402
 DESKTOPS = ["cosmic", "plasma", "kde", "gnome", "xfce", "cinnamon", "mate", "lxqt", "lxde", "budgie",
             "pantheon", "i3", "sway", "hyprland", "fluxbox", "icewm", "jwm", "enlightenment", "deepin"]
 KINDS = ["netinst", "netinstall", "server", "live-server", "minimal", "dvd", "everything", "boot",
@@ -30,7 +30,7 @@ KINDS = ["netinst", "netinstall", "server", "live-server", "minimal", "dvd", "ev
 # --------------------------------------------------------------------------- helpers
 def guess_arch(name: str) -> str:
     n = name.lower()
-    if re.search(r"aarch64|arm64|asahi", n):
+    if re.search(r"aarch64|arm64|asahi|rpi\d?|raspi|raspberry|odroid|orangepi|rockpi|rock-?\d|pinebook|pinephone|radxa|bananapi", n):
         return "aarch64"
     if re.search(r"x86[_-]64|amd64|\bx64\b|64bit|64-bit|-64\.iso|_64\.iso", n):
         return "x86_64"
@@ -78,6 +78,7 @@ def cand(url: str, source: str, **kw) -> dict:
     c = {"url": url, "filename": fn, "version": guess_version(fn), "edition": guess_edition(fn),
          "arch": guess_arch(fn), "size": None, "sha256": None, "checksum_url": None, "source": source}
     c.update({k: v for k, v in kw.items() if v is not None})
+    c.setdefault("compression", compression_of(c["filename"]))
     return c
 
 
@@ -356,6 +357,31 @@ def r_tails(_d):
     return out
 
 
+def r_steamos(_d):
+    """Valve's official SteamOS recovery image (bzip2-compressed raw disk image)."""
+    url = "https://steamdeck-images.steamos.cloud/recovery/steamdeck-repair-latest.img.bz2"
+    return [cand(url, "steamdeck-images.steamos.cloud", version="latest", arch="x86_64",
+                 edition="Steam Deck recovery image", target="deck", featured=True,
+                 note="Valve's SteamOS licence (EULA) applies to this image")]
+
+
+def r_chromeos_flex(_d):
+    """ChromeOS Flex: Google's recovery manifest lists the zipped installer image."""
+    data = http_json("https://dl.google.com/dl/edgedl/chromeos/recovery/cloudready_recovery2.json", timeout=15)
+    entries = data if isinstance(data, list) else data.get("images") or data.get("entries") or []
+    out = []
+    for e in entries:
+        url = e.get("url") or ""
+        if not re.search(r"\.zip$", url):
+            continue
+        chan = (e.get("channel") or "").lower()
+        out.append(cand(url, "dl.google.com", version=str(e.get("version") or ""), arch="x86_64",
+                        edition="ChromeOS Flex installer" + (f" · {chan.replace('-channel', '')}" if chan else ""),
+                        size=int(e["zipfilesize"]) if str(e.get("zipfilesize", "")).isdigit() else None,
+                        featured="stable" in chan or not chan))
+    return out
+
+
 CURATED = {
     "ubuntu": r_ubuntu,
     "kubuntu": r_flavor("kubuntu"), "xubuntu": r_flavor("xubuntu"), "lubuntu": r_flavor("lubuntu"),
@@ -364,6 +390,7 @@ CURATED = {
     "fedora": r_fedora, "debian": r_debian, "mint": r_mint, "arch": r_arch, "popos": r_popos,
     "opensuse": r_opensuse, "kali": r_kali, "bazzite": r_bazzite,
     "garuda": r_garuda, "gentoo": r_gentoo, "tails": r_tails,
+    "steamos": r_steamos, "chromeos": r_chromeos_flex,
     "alma": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
     "rocky": r_rhel_like("https://download.rockylinux.org/pub/rocky/{v}/isos/{arch}/", "rockylinux.org"),
     # SourceForge-hosted
@@ -442,7 +469,7 @@ def relevant(url: str, d: dict, own_domains: set[str]) -> bool:
 SKIP = re.compile(r"\.(png|jpe?g|gif|svg|webp|css|js|pdf|zip|xz|gz|torrent|sig|asc|md5|sha\d*|txt|exe|dmg|deb|rpm)(\?|$)"
                   r"|forum|wiki|blog|news|donat|twitter|facebook|reddit|youtube|github\.com/[^/]+/[^/]+/issues"
                   r"|login|signup|privacy|cookie|\?C=|\?O=|^magnet:", re.I)
-RAW_ISO = re.compile(r"""https?://[^\s"'<>\\]+?\.iso(?:/download)?(?=[\s"'<>&?\\]|$)""", re.I)
+RAW_ISO = re.compile(r"""https?://[^\s"'<>\\]+?\.(?:iso|img|bin|raw)(?:\.(?:xz|gz|bz2|zst|zip))?(?:/download)?(?=[\s"'<>&?\\]|$)""", re.I)
 
 
 def isos_in_page(html: str, base: str) -> list[str]:
@@ -697,11 +724,15 @@ def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> No
             why.append("Pre-release build")
         if "recommended" in ed:
             s += 8
+        if c.get("compression"):
+            s -= 3  # needs unpacking first; prefer a plain image when both exist
         if c.get("featured"):  # the project's own flagship/default edition
             s += 30
             why.append("The project's main edition")
         if "dvd" in ed or "everything" in ed:
             s -= 2
+        if c.get("note"):
+            why.append(c["note"])
         c["score"], c["why"], c["compatible"] = s, why, c["arch"] == arch
         c["recommended"] = False
     best = max((c for c in cands if c["compatible"]), key=lambda c: c["score"], default=None)

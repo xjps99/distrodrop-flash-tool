@@ -39,7 +39,7 @@ jobs:
           python-version: "3.12"
       - run: python tools/build_osinfo.py
         continue-on-error: true
-      - run: pip install pyinstaller
+      - run: pip install pyinstaller zstandard
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - name: Add version to file name
         shell: bash
@@ -67,7 +67,7 @@ jobs:
           python-version: "3.12"
       - run: python tools/build_osinfo.py
         continue-on-error: true
-      - run: pip install pyinstaller
+      - run: pip install pyinstaller zstandard
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - name: Zip app (version in file name)
         run: |

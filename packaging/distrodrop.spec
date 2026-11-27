@@ -13,7 +13,7 @@ a = Analysis(
     [str(ROOT / "distrodrop.py")],
     pathex=[str(ROOT)],
     datas=[(str(ROOT / "web"), "web")] + ([(str(ROOT / "data"), "data")] if (ROOT / "data").is_dir() else []),
-    hiddenimports=["core.scraper", "core.resolver", "core.hardware", "core.drives", "core.jobs", "core.util", "core.osinfo"],
+    hiddenimports=["core.scraper", "core.resolver", "core.hardware", "core.drives", "core.jobs", "core.util", "core.osinfo", "core.compress", "zstandard"],
     excludes=["tkinter", "unittest", "pydoc", "test", "lib2to3"],
 )
 pyz = PYZ(a.pure)

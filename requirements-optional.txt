@@ -1,2 +1,5 @@
 # Optional: native window instead of a browser tab
 pywebview>=5.0
+
+# Optional: unpack .zst-compressed images without the zstd command-line tool
+zstandard>=0.22
