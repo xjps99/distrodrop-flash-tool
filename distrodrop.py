@@ -32,7 +32,7 @@ if getattr(sys, "frozen", False):
         else:
             os.environ.pop(var, None)
 
-from core import drives, hardware, jobs, resolver, scraper  # noqa: E402
+from core import drives, hardware, jobs, osinfo, resolver, scraper  # noqa: E402
 from core.util import OS_NAME, iso_dir, log, log_path  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
     def api_get(self, path, q):
         if path == "/api/system":
             hw = hardware.probe()
-            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(),
+            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), "osinfo": osinfo.info(),
                     "version": VERSION, "cached_isos": jobs.cached_isos()}
         if path == "/api/distros":
             items, online = scraper.all_distros()

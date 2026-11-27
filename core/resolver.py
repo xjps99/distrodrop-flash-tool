@@ -16,7 +16,7 @@ import re
 import time
 import urllib.parse
 
-from . import scraper
+from . import osinfo, scraper
 from .hardware import norm_arch
 from .util import http_json, http_text, links_in, log, remote_size
 
@@ -419,25 +419,53 @@ def _sizes(cands: list[dict]):
                 c["final_url"] = final
 
 
+def _osinfo_cands(slug: str) -> list[dict]:
+    out = []
+    for m in osinfo.media_for(slug):
+        c = cand(m["url"], "osinfo-db", version=m["version"] or None, arch=m["arch"])
+        ed = m["edition"] or c["edition"]
+        if m["edition"]:
+            # "Ubuntu Desktop 26.04 LTS" -> "Desktop" style: drop distro name and version noise
+            short = re.sub(r"\b(" + re.escape(m["version"]) + r"|LTS)\b", "", ed).strip()
+            words = short.split()
+            if len(words) > 1 and m["os_name"] and words[0].lower() in m["os_name"].lower():
+                short = " ".join(words[1:])
+            ed = (short or ed) + (" · LTS" if "LTS" in m["edition"] else "")
+        c["edition"] = ed
+        c["min_ram"] = m["min_ram"]
+        c["eol"] = m["eol"]
+        out.append(c)
+    return out
+
+
 def resolve(slug: str) -> dict:
+    """Try osinfo-db, then official sources, then the mirror crawler; drop dead links."""
     d = scraper.details(slug)
-    method = "curated" if slug in CURATED else "crawler"
-    cands: list[dict] = []
-    error = None
+    attempts = []
+    if osinfo.has(slug):
+        attempts.append(("osinfo-db community database", lambda: _osinfo_cands(slug)))
     if slug in CURATED:
+        attempts.append(("official release source", lambda: CURATED[slug](d)))
+    attempts.append(("mirror crawl", lambda: generic(d)))
+
+    cands: list[dict] = []
+    method, error = "none", None
+    for i, (name, fn) in enumerate(attempts):
         try:
-            cands = CURATED[slug](d)
+            found = _dedupe(fn())[:60]
         except Exception as e:  # noqa: BLE001
-            log("curated resolver failed", slug, e)
+            log("resolver step failed", name, slug, e)
             error = str(e)
-    if not cands:
-        method = "crawler"
-        try:
-            cands = generic(d)
-        except Exception as e:  # noqa: BLE001
-            error = str(e)
-    cands = _dedupe(cands)[:60]
-    _sizes(cands)
+            continue
+        if not found:
+            continue
+        _sizes(found)
+        live = [c for c in found if c.get("size")]
+        last = i == len(attempts) - 1
+        if live or last:
+            cands, method = (live or found), name
+            break
+        log(f"{name}: {len(found)} links for {slug} but none reachable; trying next source")
     cands.sort(key=lambda c: (vkey(c["version"]), c["edition"]), reverse=True)
     return {"slug": slug, "name": d.get("name", slug), "method": method, "candidates": cands,
             "error": None if cands else (error or "No ISO images found automatically."),
@@ -480,6 +508,9 @@ def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> No
             why.append("Lightweight desktop suits your RAM")
         if ram_gb < 4 and any(k in ed for k in ("kde", "plasma", "gnome", "cosmic")):
             s -= 10
+        if c.get("min_ram") and hw.get("ram") and hw["ram"] < c["min_ram"]:
+            s -= 40
+            why.append(f"Needs at least {c['min_ram'] / 2**30:.0f} GB RAM; this PC has {hw['ram'] / 2**30:.0f} GB")
         if any(k in ed for k in ("server", "net installer", "minimal", "boot")):
             s -= 8
         if any(k in ed for k in ("desktop", "live", "workstation", "cinnamon")):

@@ -12,8 +12,8 @@ ICON = {"win32": "icon.ico", "darwin": "icon.icns"}.get(sys.platform, "icon.png"
 a = Analysis(
     [str(ROOT / "distrodrop.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ROOT / "web"), "web")],
-    hiddenimports=["core.scraper", "core.resolver", "core.hardware", "core.drives", "core.jobs", "core.util"],
+    datas=[(str(ROOT / "web"), "web")] + ([(str(ROOT / "data"), "data")] if (ROOT / "data").is_dir() else []),
+    hiddenimports=["core.scraper", "core.resolver", "core.hardware", "core.drives", "core.jobs", "core.util", "core.osinfo"],
     excludes=["tkinter", "unittest", "pydoc", "test", "lib2to3"],
 )
 pyz = PYZ(a.pure)
