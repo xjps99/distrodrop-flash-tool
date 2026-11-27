@@ -6,7 +6,7 @@ Writes docs/download-audit.md (human report) and docs/download-audit.json (raw r
 import argparse, concurrent.futures as cf, json, os, sys, time
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from core import resolver  # noqa: E402
+from core import resolver, scraper  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--workers", type=int, default=8)
@@ -14,6 +14,7 @@ ap.add_argument("--limit", type=int, default=0)
 a = ap.parse_args()
 
 items = json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))["items"]
+items = [i for i in items if not scraper.is_mobile_only(i)]
 if a.limit:
     items = items[:a.limit]
 
