@@ -205,17 +205,50 @@ async function openDrawer(slug) {
   } catch (e) { /* keep basic info */ }
   const b = $("#btnFind"); if (b) b.onclick = () => chooseDistro({ ...base });
 }
+/* Short, readable summaries for the detail card (DistroWatch lists can be very long). */
+const DE_ORDER = ["GNOME", "KDE Plasma", "Cinnamon", "Xfce", "MATE", "Budgie", "LXQt", "COSMIC", "Pantheon", "LXDE", "Deepin", "Enlightenment", "i3", "Sway", "Hyprland", "Openbox", "Fluxbox"];
+const ARCH_MAP = [
+  [/^(x86[_-]?64|amd64|x64)$/i, "x86-64"], [/^(i[3-6]86|x86|ia32)$/i, "x86 32-bit"],
+  [/^(aarch64|arm64|armv8)$/i, "ARM64"], [/^(armhf|armel|arm|armv[5-7]\w*)$/i, "ARM 32-bit"],
+  [/^riscv/i, "RISC-V"], [/^(ppc|powerpc)/i, "PowerPC"], [/^s390/i, "IBM Z"],
+  [/^mips/i, "MIPS"], [/^loong/i, "LoongArch"], [/^sparc/i, "SPARC"],
+];
+function summarize(kind, v) {
+  let list = (Array.isArray(v) ? v : String(v || "").split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean);
+  if (kind === "based") list = list.map((x) => x.replace(/\s*\(.*?\)\s*/g, "").trim());
+  if (kind === "arch") list = list.map((x) => { const m = ARCH_MAP.find(([re]) => re.test(x)); return m ? m[1] : x; });
+  if (kind === "de") {
+    const rank = (x) => { const i = DE_ORDER.findIndex((d) => x.toLowerCase().startsWith(d.toLowerCase())); return i < 0 ? 99 : i; };
+    list = list.filter((x) => !/^(no desktop|none)$/i.test(x)).sort((a, b) => rank(a) - rank(b));
+  }
+  if (kind === "arch") { const order = ["x86-64", "ARM64", "x86 32-bit", "ARM 32-bit", "RISC-V"]; const r = (x) => { const i = order.indexOf(x); return i < 0 ? 9 : i; }; list.sort((a, b) => r(a) - r(b)); }
+  list = [...new Set(list)];
+  const max = kind === "cat" ? 3 : kind === "based" ? 2 : 3;
+  return { shown: list.slice(0, max), rest: list.slice(max) };
+}
+function factRow(label, v, kind) {
+  if (!v || (Array.isArray(v) && !v.length)) return "";
+  if (!kind) return `<dt>${label}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v)}</dd>`;
+  const { shown, rest } = summarize(kind, v);
+  if (!shown.length) return "";
+  const more = rest.length ? `<button class="more-link" data-more="${esc(rest.join(", "))}" title="${esc(rest.join(", "))}">+${rest.length} more</button>` : "";
+  return `<dt>${label}</dt><dd>${esc(shown.join(", "))}${more}</dd>`;
+}
 function drawerHTML(d, loading) {
-  const row = (k, v) => v && (Array.isArray(v) ? v.length : true) ? `<dt>${k}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v)}</dd>` : "";
+  const row = (k, v) => factRow(k, v);
   return `
     <div class="d-head">${tile(d.name, "mono-tile", d.slug)}<div><h2>${esc(d.name)}</h2><div class="muted">${d.rank ? `#${d.rank} on DistroWatch` : "DistroWatch listing"}${d.hits ? ` · ${d.hits.toLocaleString()} hits/day` : ""}</div></div></div>
     ${loading ? `<div class="skel" style="height:90px"></div><div class="skel" style="height:140px;margin-top:12px"></div>` : `
     <div class="desc">${esc(d.description || "No description available.")}</div>
-    <dl class="facts">${row("Based on", d.based_on)}${row("Desktop", d.desktop)}${row("Architecture", d.architecture)}${row("Category", d.category)}${row("Origin", d.origin)}${row("Status", d.status)}</dl>
+    <dl class="facts">${factRow("Based on", d.based_on, "based")}${factRow("Desktop", d.desktop, "de")}${factRow("Architecture", d.architecture, "arch")}${factRow("Category", d.category, "cat")}${row("Origin", d.origin)}${row("Status", d.status)}</dl>
     ${d.releases && d.releases.length ? `<h4>Recent releases</h4><div class="rels">${d.releases.map((r) => `<span title="${esc(r.date || "")}">${esc(r.version)}</span>`).join("")}</div>` : ""}
     ${d.homepage ? `<h4>Links</h4><div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><a href="${esc(d.homepage)}" target="_blank" rel="noopener">${esc(d.homepage)}</a><a href="https://distrowatch.com/table.php?distribution=${encodeURIComponent(d.slug)}" target="_blank" rel="noopener">View on DistroWatch</a></div>` : ""}`}
     <div class="d-actions"><button class="btn" id="btnFind" ${loading ? "disabled" : ""}>Find ISO images →</button></div>`;
 }
+$("#drawerBody").addEventListener("click", (e) => {
+  const b = e.target.closest(".more-link"); if (!b) return;
+  b.replaceWith(document.createTextNode(", " + b.dataset.more));
+});
 function closeDrawer() { const d = $("#drawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); }
 
 /* ---------------------------------------------------------------- images */
