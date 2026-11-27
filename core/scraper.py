@@ -155,7 +155,7 @@ def all_distros() -> tuple[list[dict], bool]:
         for k, v in snap.get(slug, {}).items():
             if k in SUMMARY_KEYS and v:
                 item[k] = v
-        d = cache.get_any("d:" + slug)
+        d = cache.get_any("d2:" + slug)
         if d:
             for k in ("based_on", "desktop", "category", "status", "architecture", "origin", "latest"):
                 if d.get(k):
@@ -195,7 +195,7 @@ def summaries(slugs: list[str]) -> dict:
     for slug in slugs[:24]:
         if not SLUG_RE.match(slug or ""):
             continue
-        hit = cache.get("d:" + slug, 14 * DAY)
+        hit = cache.get("d2:" + slug, 14 * DAY)
         if hit:
             out[slug] = summary(hit)
         else:
@@ -209,7 +209,9 @@ def summaries(slugs: list[str]) -> dict:
 
 # --------------------------------------------------------------------------- details
 def _field(html: str, label: str) -> str | None:
-    m = re.search(r"<b>\s*" + re.escape(label) + r"\s*:?\s*</b>\s*:?(.*?)</li>", html, re.I | re.S)
+    # DistroWatch ends each fact with <br /> (no </li>), so stop at the first line/list boundary
+    m = re.search(r"<b>\s*" + re.escape(label) + r"\s*:?\s*</b>\s*:?(.*?)(?=<br\s*/?>|<li\b|</li>|</ul>|<!--)",
+                  html, re.I | re.S)
     return strip_tags(m.group(1)) if m else None
 
 
@@ -270,17 +272,17 @@ def parse_details(slug: str, html: str) -> dict:
 
 def details(slug: str, force: bool = False) -> dict:
     if not force:
-        hit = cache.get("d:" + slug, 3 * DAY)
+        hit = cache.get("d2:" + slug, 3 * DAY)
         if hit:
             return hit
     try:
         html, _ = http_text(BASE + "table.php?distribution=" + slug)
         d = parse_details(slug, html)
-        cache.set("d:" + slug, d)
+        cache.set("d2:" + slug, d)
         return d
     except Exception as e:  # noqa: BLE001
         log("details failed:", slug, e)
-        old = cache.get_any("d:" + slug)
+        old = cache.get_any("d2:" + slug)
         if old:
             return old
         for f in _fallback_list():
@@ -362,7 +364,7 @@ class Indexer:
             items, online = all_distros()
             if not online:
                 return
-            todo = [i["slug"] for i in items[:limit] if not cache.get("d:" + i["slug"], 7 * DAY)]
+            todo = [i["slug"] for i in items[:limit] if not cache.get("d2:" + i["slug"], 7 * DAY)]
             self.total, self.done = len(todo), 0
             for slug in todo:
                 details(slug, force=True)
