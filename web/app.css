@@ -273,3 +273,9 @@ details.log pre{max-height:200px;overflow:auto;font:11.5px/1.6 var(--mono);color
 .mono-tile.has-logo span{visibility:hidden}
 .mono-tile.has-logo img{opacity:1}
 .d-head .mono-tile img{padding:7px}
+
+.card .sum{font-size:12.5px;color:var(--text);opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sum.muted{color:var(--muted);opacity:1}
+.card .skel-line{height:10px;width:70%;border-radius:5px;margin-top:7px;background:linear-gradient(90deg,var(--line) 0%,var(--line2) 50%,var(--line) 100%);background-size:200% 100%;animation:shimmer 1.4s infinite linear}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.card .meta .ver{color:var(--a1)}

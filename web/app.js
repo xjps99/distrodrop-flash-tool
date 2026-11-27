@@ -159,27 +159,80 @@ function filtered() {
   if (S.sort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
   return list;
 }
+function hasSummary(i) { return Boolean((i.based_on && i.based_on.length) || (i.desktop && i.desktop.length) || i.latest); }
+function summaryLine(i) {
+  const base = summarize("based", i.based_on || []).shown;
+  const b = !base.length ? "" : base[0] === "Independent" ? "Independent" : base.join(" / ") + "-based";
+  const de = summarize("de", i.desktop || []).shown.slice(0, 2).join(", ");
+  return [b, de].filter(Boolean).join(" · ");
+}
+function cardHTML(i, maxHits) {
+  const line = summaryLine(i);
+  const cat = summarize("cat", i.category || []).shown[0];
+  const inactive = i.status && !/active/i.test(i.status);
+  const loading = !hasSummary(i) && !i._tried;
+  return `
+    <div class="card ${S.distro && S.distro.slug === i.slug ? "sel" : ""}" data-slug="${esc(i.slug)}" tabindex="0">
+      ${tile(i.name, "mono-tile", i.slug)}
+      <div class="body">
+        <div class="name">${esc(i.name)}</div>
+        ${line ? `<div class="sum" title="${esc(line)}">${esc(line)}</div>` : loading ? `<div class="sum skel-line"></div>` : `<div class="sum muted">No details listed</div>`}
+        <div class="meta">${i.latest ? `<span class="mono ver">${esc(i.latest)}</span>` : ""}${cat ? `<span>${esc(cat)}</span>` : ""}${inactive ? `<span class="tag w">${esc(i.status)}</span>` : ""}</div>
+        ${i.hits ? `<div class="heat" title="${i.hits.toLocaleString()} page hits/day on DistroWatch"><i style="width:${Math.max(3, Math.sqrt(i.hits / maxHits) * 100)}%"></i></div>` : ""}
+      </div>
+      ${i.rank ? `<span class="rank" title="DistroWatch popularity rank">#${i.rank}</span>` : ""}
+    </div>`;
+}
 function renderGrid() {
   const list = filtered();
   const maxHits = Math.max(1, ...S.items.map((i) => i.hits || 0));
   $("#countLine").textContent = `${list.length} of ${S.items.length} distributions${S.online ? " · live from DistroWatch" : " · offline catalog"}`;
   $("#emptyGrid").classList.toggle("hidden", list.length > 0);
-  $("#grid").innerHTML = list.slice(0, 400).map((i) => `
-    <div class="card ${S.distro && S.distro.slug === i.slug ? "sel" : ""}" data-slug="${esc(i.slug)}" tabindex="0">
-      ${tile(i.name, "mono-tile", i.slug)}
-      <div class="body">
-        <div class="name">${esc(i.name)}</div>
-        <div class="meta">${i.latest ? `<span class="mono">${esc(i.latest)}</span>` : ""}${i.hits ? `<span>${i.hits.toLocaleString()} hits/day</span>` : ""}${!i.hits && !i.latest && !i.rank ? "<span>Not ranked</span>" : ""}</div>
-        <div class="tags">${(i.based_on || []).slice(0, 2).map((b) => `<span class="tag b">${esc(b)}</span>`).join("")}${(i.desktop || []).slice(0, 2).map((d) => `<span class="tag">${esc(d)}</span>`).join("")}${i.status && !/active/i.test(i.status) ? `<span class="tag w">${esc(i.status)}</span>` : ""}</div>
-        ${i.hits ? `<div class="heat"><i style="width:${Math.max(3, Math.sqrt(i.hits / maxHits) * 100)}%"></i></div>` : ""}
-      </div>
-      ${i.rank ? `<span class="rank">#${i.rank}</span>` : ""}
-    </div>`).join("");
+  $("#grid").innerHTML = list.slice(0, 400).map((i) => cardHTML(i, maxHits)).join("");
+  observeCards();
+}
+
+/* Fill in card details lazily as cards scroll into view (cached on disk by the app). */
+const sumQueue = new Set();
+let sumTimer = null, sumBusy = false;
+const cardObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    cardObserver.unobserve(e.target);
+    sumQueue.add(e.target.dataset.slug);
+  }
+  clearTimeout(sumTimer); sumTimer = setTimeout(flushSummaries, 250);
+}, { rootMargin: "300px 0px" }) : null;
+function observeCards() {
+  if (!cardObserver || !S.online) return;
+  cardObserver.disconnect();
+  document.querySelectorAll("#grid .card").forEach((el) => {
+    const it = S.items.find((i) => i.slug === el.dataset.slug);
+    if (it && !hasSummary(it) && !it._tried) cardObserver.observe(el);
+  });
+}
+async function flushSummaries() {
+  if (sumBusy || !sumQueue.size) return;
+  sumBusy = true;
+  const slugs = [...sumQueue].slice(0, 12); slugs.forEach((s) => sumQueue.delete(s));
+  try {
+    const r = await api("/api/summaries", { slugs });
+    const maxHits = Math.max(1, ...S.items.map((i) => i.hits || 0));
+    for (const slug of slugs) {
+      const it = S.items.find((i) => i.slug === slug); if (!it) continue;
+      Object.assign(it, r[slug] || {}); it._tried = true;
+      const el = document.querySelector(`#grid .card[data-slug="${CSS.escape(slug)}"]`);
+      if (el) el.outerHTML = cardHTML(it, maxHits);
+    }
+  } catch (e) { slugs.forEach((s) => { const it = S.items.find((i) => i.slug === s); if (it) it._tried = true; }); }
+  sumBusy = false;
+  if (!$("#indexBanner").classList.contains("hidden") && !$("#indexBanner").querySelector(".bar")) renderIndex();
+  if (sumQueue.size) setTimeout(flushSummaries, 150);
 }
 let idxTimer = null;
 function renderIndex(st) {
   const b = $("#indexBanner");
-  const withDetails = S.items.filter((i) => i.based_on).length;
+  const withDetails = S.items.filter(hasSummary).length;
   if (!S.online) { b.classList.add("hidden"); return; }
   b.classList.remove("hidden");
   if (st && st.running) {

@@ -16,13 +16,21 @@ SYSTEM = {"hardware": {"os": "linux", "os_label": "Linux Mint 22.2", "arch": "x8
           "cpu": "AMD Ryzen 7 7700X 8-Core Processor", "cores": 16, "ram": 32e9, "firmware": "UEFI",
           "secure_boot": "Off", "gpus": ["NVIDIA GeForce RTX 4070"], "gpu_vendors": ["NVIDIA"],
           "admin": False, "apple_silicon": False},
-          "flasher": "dd (coreutils) via pkexec/sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.1.0-alpha",
+          "flasher": "dd (coreutils) via pkexec/sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.1.3-alpha",
           "cached_isos": []}
 ITEMS = _fallback_list()
-for i in ITEMS:
+LATEST = {"cachyos": "261123", "mint": "22.3", "mx": "25.3", "endeavour": "2026.08.15", "debian": "13.4",
+          "popos": "24.04", "ubuntu": "26.04", "fedora": "44", "manjaro": "26.1.0", "zorin": "18.1",
+          "opensuse": "16.0", "elementary": "8.1", "nixos": "26.05", "arch": "2026.11.01", "kali": "2026.3",
+          "bazzite": "stable", "kubuntu": "26.04", "xubuntu": "26.04", "lubuntu": "26.04", "ubuntumate": "26.04",
+          "alma": "10.1", "rocky": "10.1", "garuda": "260819", "antix": "26.1", "solus": "4.8",
+          "void": "20250202", "alpine": "3.24.1", "tails": "7.18", "gentoo": "20261122", "slackware": "15.0"}
+for n, i in enumerate(ITEMS):
     i.pop("fallback", None)
-DETAIL = {"slug": "popos", "name": "Pop!_OS", "based_on": ["Ubuntu"], "desktop": ["COSMIC"],
-          "architecture": ["aarch64", "x86_64"], "category": ["Desktop", "Gaming"], "origin": "USA",
+    i["hits"] = int(4800 / (1 + n * 0.35))
+    i["latest"] = LATEST.get(i["slug"])
+DETAIL = {"slug": "popos", "name": "Pop!_OS", "based_on": ["Ubuntu (LTS)"], "desktop": ["COSMIC"],
+          "architecture": ["aarch64", "x86_64"], "category": ["Desktop", "Gaming", "Beginners", "Developers"], "origin": "USA",
           "status": "Active", "homepage": "https://system76.com/pop/",
           "description": "Pop!_OS is an Ubuntu-based distribution developed by System76. It ships with the "
                          "COSMIC desktop, offers dedicated ISO images with NVIDIA drivers, and focuses on "
@@ -33,7 +41,7 @@ def c(fn, ver, ed, arch, size, rec=False, why=None):
     return {"url": "https://iso.pop-os.org/" + fn, "filename": fn, "version": ver, "edition": ed, "arch": arch,
             "size": size, "sha256": "x", "source": "api.pop-os.org", "recommended": rec,
             "compatible": arch == "x86_64", "why": why or []}
-RESOLVE = {"slug": "popos", "name": "Pop!_OS", "method": "curated", "error": None, "candidates": [
+RESOLVE = {"slug": "popos", "name": "Pop!_OS", "method": "official release source", "error": None, "candidates": [
     c("pop-os_24.04_amd64_nvidia_29.iso", "24.04", "NVIDIA", "x86_64", 3674210304, True, ["Includes NVIDIA drivers for your GPU"]),
     c("pop-os_24.04_amd64_intel_29.iso", "24.04", "Intel / AMD", "x86_64", 3471862784),
     c("pop-os_22.04_amd64_nvidia_51.iso", "22.04", "NVIDIA", "x86_64", 3112960000),
@@ -61,7 +69,7 @@ async def main():
         job = {"v": JOB_WRITE}
         routes = {"**/api/system": SYSTEM, "**/api/distros": {"items": ITEMS, "online": True, "index": {"running": False}},
                   "**/api/distro?*": DETAIL, "**/api/resolve?*": RESOLVE, "**/api/drives": DRIVES,
-                  "**/api/start": {"id": "demo"}}
+                  "**/api/start": {"id": "demo"}, "**/api/summaries": {}}
         def reply(body):
             async def handler(route):
                 await route.fulfill(json=body)

@@ -37,7 +37,7 @@ from core.util import OS_NAME, iso_dir, log, log_path  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
 TOKEN = secrets.token_urlsafe(24)
-VERSION = "0.1.2-alpha"
+VERSION = "0.1.3-alpha"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -151,6 +151,8 @@ class Handler(BaseHTTPRequestHandler):
         raise ValueError("unknown endpoint " + path)
 
     def api_post(self, path, b):
+        if path == "/api/summaries":
+            return scraper.summaries(list(b.get("slugs") or []))
         if path == "/api/index/start":
             scraper.indexer.start(int(b.get("limit", 300)))
             return scraper.indexer.status()
