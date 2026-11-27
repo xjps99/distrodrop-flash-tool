@@ -95,12 +95,12 @@ Downloaded ISOs and caches are stored in:
 
 | Platform | File | How it's built |
 |---|---|---|
-| Linux (x86_64 / aarch64) | `DistroDrop-x86_64.AppImage` | `./packaging/build-appimage.sh` |
-| Windows | `DistroDrop.exe` | `pyinstaller packaging/distrodrop.spec` on Windows |
+| Linux (x86_64 / aarch64) | `DistroDrop-<version>-x86_64.AppImage` | `./packaging/build-appimage.sh` |
+| Windows | `DistroDrop-<version>-windows-x64.exe` | `pyinstaller packaging/distrodrop.spec` on Windows |
 | macOS (Apple Silicon / Intel) | `DistroDrop.app` | `pyinstaller packaging/distrodrop.spec` on macOS |
 
 An AppImage is a Linux-only format, and PyInstaller can't cross-compile, so each OS's build has to run on that OS. The GitHub Actions workflow in `.github/workflows/build.yml` builds all five targets. Run it from the **Actions** tab ("Run workflow") or push a tag like `v0.1.0-alpha`. A tag also attaches every build to a GitHub Release.
 
-**Running the AppImage:** `chmod +x DistroDrop-x86_64.AppImage && ./DistroDrop-x86_64.AppImage`. It opens in your browser. Use **Quit DistroDrop** in the sidebar to stop it. The bundle includes its own Python and needs glibc 2.17 or newer, which covers practically every distro from 2014 on. If your system has no FUSE, run it with `--appimage-extract-and-run`.
+**Running the AppImage:** `chmod +x DistroDrop-*-x86_64.AppImage && ./DistroDrop-*-x86_64.AppImage`. It opens in your browser. Use **Quit DistroDrop** in the sidebar to stop it. The bundle includes its own Python and needs glibc 2.17 or newer, which covers practically every distro from 2014 on. If your system has no FUSE, run it with `--appimage-extract-and-run`.
 
 **macOS:** the app isn't signed, so the first time you open it, right-click it and choose **Open**.
