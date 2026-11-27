@@ -30,7 +30,7 @@ KINDS = ["netinst", "netinstall", "server", "live-server", "minimal", "dvd", "ev
 # --------------------------------------------------------------------------- helpers
 def guess_arch(name: str) -> str:
     n = name.lower()
-    if re.search(r"aarch64|arm64|asahi|rpi\d?|raspi|raspberry|odroid|orangepi|rockpi|rock-?\d|pinebook|pinephone|radxa|bananapi", n):
+    if re.search(r"aarch64|arm64|asahi|rpi\d?|raspi|raspberry|odroid|orangepi|rockpi|rock-?\d|pinebook|pinephone|radxa|bananapi|rk3[0-9]{3}|bcm27[0-9]{2}|amlogic|meson|allwinner|sun[0-9]+i|odin|gameforce|anbernic|rg[0-9]{2,3}|s9[0-9]{2}|h[67]00|jh71[0-9]{2}", n):
         return "aarch64"
     if re.search(r"x86[_-]64|amd64|\bx64\b|64bit|64-bit|-64\.iso|_64\.iso", n):
         return "x86_64"
