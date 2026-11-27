@@ -149,6 +149,28 @@ def is_admin() -> bool:
 _cached: dict | None = None
 
 
+def _product() -> str:
+    """Machine model (used to spot handhelds like the Steam Deck or ROG Ally)."""
+    try:
+        if OS_NAME == "linux":
+            parts = []
+            for f in ("sys_vendor", "product_name", "board_name"):
+                try:
+                    with open(f"/sys/class/dmi/id/{f}") as fh:
+                        parts.append(fh.read().strip())
+                except OSError:
+                    pass
+            return " ".join(p for p in parts if p)
+        if OS_NAME == "windows":
+            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                  "(Get-CimInstance Win32_ComputerSystem | % { $_.Manufacturer + ' ' + $_.Model })"],
+                                 capture_output=True, text=True, timeout=10, creationflags=0x08000000).stdout
+            return out.strip()
+    except Exception:
+        pass
+    return ""
+
+
 def probe(refresh: bool = False) -> dict:
     global _cached
     if _cached and not refresh:
@@ -182,6 +204,7 @@ def probe(refresh: bool = False) -> dict:
         "firmware": _firmware(),
         "secure_boot": _secure_boot(),
         "gpus": gpus,
+        "product": _product(),
         "gpu_vendors": list(dict.fromkeys(vendors)),
         "admin": is_admin(),
         "apple_silicon": OS_NAME == "macos" and arch == "aarch64",
