@@ -102,10 +102,11 @@ def find_sha256(c: dict) -> str | None:
             m = re.search(r"\b([a-fA-F0-9]{64})\b", line)
             if m:
                 return m.group(1).lower()
-        # single-hash files (file.iso.sha256 containing only the hash)
-        m = re.fullmatch(r"\s*([a-fA-F0-9]{64})\s*", text)
-        if m:
-            return m.group(1).lower()
+        # single-hash files: just the hash, or one "hash  some-other-name.iso" line
+        # (e.g. Garuda's latest.iso.sha256 names the dated file, not "latest.iso")
+        hashes = set(re.findall(r"\b([a-fA-F0-9]{64})\b", text))
+        if len(hashes) == 1 and (t == c.get("checksum_url") or t.startswith(url)):
+            return hashes.pop().lower()
     return None
 
 
@@ -129,7 +130,7 @@ def download(job: Job, c: dict) -> str:
 
 def _download_one(job: Job, c: dict, url: str) -> str:
     safe = re.sub(r"[^\w.\-+]", "_", c["filename"]) or "image.iso"
-    if not safe.lower().endswith(".iso"):
+    if not safe.lower().endswith((".iso", ".img")):
         safe += ".iso"
     dest = os.path.join(iso_dir(), safe)
     part = dest + ".part"
@@ -430,7 +431,7 @@ def cached_isos() -> list[dict]:
     out = []
     for n in sorted(os.listdir(iso_dir())):
         p = os.path.join(iso_dir(), n)
-        if n.lower().endswith(".iso") and os.path.isfile(p):
+        if n.lower().endswith((".iso", ".img")) and os.path.isfile(p):
             out.append({"path": p, "name": n, "size": os.path.getsize(p)})
     return out
 

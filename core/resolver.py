@@ -30,7 +30,7 @@ KINDS = ["netinst", "netinstall", "server", "live-server", "minimal", "dvd", "ev
 # --------------------------------------------------------------------------- helpers
 def guess_arch(name: str) -> str:
     n = name.lower()
-    if re.search(r"aarch64|arm64", n):
+    if re.search(r"aarch64|arm64|asahi", n):
         return "aarch64"
     if re.search(r"x86[_-]64|amd64|\bx64\b|64bit|64-bit|-64\.iso|_64\.iso", n):
         return "x86_64"
@@ -305,6 +305,57 @@ def r_bazzite(_d):
     return out
 
 
+GARUDA_EDITIONS = [  # codeName from garudalinux.org/editions (the site builds links in JS)
+    ("dr460nized", "Dr460nized · KDE Plasma"), ("dr460nized-gaming", "Dr460nized Gaming · KDE Plasma"),
+    ("mokka", "Mokka · KDE Plasma"), ("kde-lite", "KDE Lite"), ("gnome", "GNOME"), ("cinnamon", "Cinnamon"),
+    ("xfce", "Xfce"), ("hyprland", "Hyprland"), ("sway", "Sway"), ("i3", "i3"),
+]
+
+
+def r_garuda(_d):
+    out = []
+    for code, ed in GARUDA_EDITIONS:
+        url = f"https://iso.builds.garudalinux.org/iso/latest/garuda/{code}/latest.iso"
+        out.append(cand(url, "iso.builds.garudalinux.org", filename=f"garuda-{code}-latest.iso",
+                        version="Rolling", edition=ed, arch="x86_64", checksum_url=url + ".sha256",
+                        featured=code == "dr460nized"))
+    return out
+
+
+def r_gentoo(_d):
+    """Gentoo publishes its current ISOs in a signed latest-iso.txt per architecture."""
+    out = []
+    for arch in ("amd64", "arm64"):
+        base = f"https://distfiles.gentoo.org/releases/{arch}/autobuilds/"
+        try:
+            txt, _ = http_text(base + "latest-iso.txt", timeout=12)
+        except Exception as e:  # noqa: BLE001
+            log("gentoo latest-iso failed", arch, e)
+            continue
+        for path, size in re.findall(r"^(\S+\.iso)\s+(\d+)", txt, re.M):
+            fn = path.rsplit("/", 1)[-1]
+            ed = "Live GUI (KDE Plasma)" if "livegui" in fn else "Minimal installer"
+            m = re.search(r"(\d{8})T", fn)
+            out.append(cand(base + path, "distfiles.gentoo.org", size=int(size), edition=ed,
+                            version=m.group(1) if m else "", checksum_url=base + path + ".sha256",
+                            featured="livegui" in fn))
+    return out
+
+
+def r_tails(_d):
+    """Tails' own installer metadata; the .img is the officially recommended file for USB sticks."""
+    j = http_json("https://tails.net/install/v2/Tails/amd64/stable/latest.json", timeout=12)
+    out = []
+    for inst in j.get("installations", []):
+        for path in inst.get("installation-paths", []):
+            for f in path.get("target-files", []):
+                kind = path.get("type", "")
+                out.append(cand(f["url"], "tails.net", version=inst.get("version", ""), arch="x86_64",
+                                edition="USB image (recommended)" if kind == "img" else "ISO (DVD / virtual machine)",
+                                size=f.get("size"), sha256=f.get("sha256")))
+    return out
+
+
 CURATED = {
     "ubuntu": r_ubuntu,
     "kubuntu": r_flavor("kubuntu"), "xubuntu": r_flavor("xubuntu"), "lubuntu": r_flavor("lubuntu"),
@@ -312,6 +363,7 @@ CURATED = {
     "ubuntustudio": r_flavor("ubuntustudio"), "edubuntu": r_flavor("edubuntu"),
     "fedora": r_fedora, "debian": r_debian, "mint": r_mint, "arch": r_arch, "popos": r_popos,
     "opensuse": r_opensuse, "kali": r_kali, "bazzite": r_bazzite,
+    "garuda": r_garuda, "gentoo": r_gentoo, "tails": r_tails,
     "alma": r_rhel_like("https://repo.almalinux.org/almalinux/{v}/isos/{arch}/", "repo.almalinux.org"),
     "rocky": r_rhel_like("https://download.rockylinux.org/pub/rocky/{v}/isos/{arch}/", "rockylinux.org"),
     # SourceForge-hosted
@@ -592,6 +644,11 @@ def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> No
         if re.search(r"pre-release|beta|\brc\d*\b|alpha|daily|testing", ed + " " + c["filename"].lower()):
             s -= 25
             why.append("Pre-release build")
+        if "recommended" in ed:
+            s += 8
+        if c.get("featured"):  # the project's own flagship/default edition
+            s += 30
+            why.append("The project's main edition")
         if "dvd" in ed or "everything" in ed:
             s -= 2
         c["score"], c["why"], c["compatible"] = s, why, c["arch"] == arch
