@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build DistroDrop-x86_64.AppImage (or -aarch64) on Linux.
+# Build DistroDrop-<version>-x86_64.AppImage (or -aarch64) on Linux.
 # Requires: python3 with venv, curl. Run from anywhere:  ./packaging/build-appimage.sh
 # Build on the OLDEST distro you want to support – the AppImage needs a glibc at least
 # as new as the build machine's.
@@ -47,5 +47,8 @@ chmod +x "$APPDIR/AppRun"
 TOOL=$BUILD/appimagetool-$ARCH.AppImage
 [ -x "$TOOL" ] || { curl -fsSL -o "$TOOL" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"; chmod +x "$TOOL"; }
 mkdir -p dist
-ARCH=$ARCH APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream "$APPDIR" "dist/DistroDrop-$ARCH.AppImage"
-echo "Built dist/DistroDrop-$ARCH.AppImage"
+VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' distrodrop.py)
+OUT="dist/DistroDrop-$VERSION-$ARCH.AppImage"
+rm -f dist/DistroDrop-*"$ARCH".AppImage
+ARCH=$ARCH APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream "$APPDIR" "$OUT"
+echo "Built $OUT"

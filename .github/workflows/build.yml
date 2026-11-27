@@ -41,10 +41,15 @@ jobs:
         continue-on-error: true
       - run: pip install pyinstaller
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
+      - name: Add version to file name
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' distrodrop.py)
+          mv dist/DistroDrop.exe "dist/DistroDrop-$VERSION-windows-x64.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: DistroDrop-windows-x64
-          path: dist/DistroDrop.exe
+          path: dist/DistroDrop-*-windows-x64.exe
 
   macos:
     strategy:
@@ -64,7 +69,10 @@ jobs:
         continue-on-error: true
       - run: pip install pyinstaller
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
-      - run: cd dist && ditto -c -k --keepParent DistroDrop.app DistroDrop-macos-${{ matrix.arch }}.zip
+      - name: Zip app (version in file name)
+        run: |
+          VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' distrodrop.py)
+          cd dist && ditto -c -k --keepParent DistroDrop.app "DistroDrop-$VERSION-macos-${{ matrix.arch }}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: DistroDrop-macos-${{ matrix.arch }}
@@ -75,6 +83,11 @@ jobs:
     needs: [linux, windows, macos]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match the app version
+        run: |
+          VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' distrodrop.py)
+          [ "${{ github.ref_name }}" = "v$VERSION" ] || { echo "::error::Tag ${{ github.ref_name }} does not match VERSION $VERSION in distrodrop.py"; exit 1; }
       - uses: actions/download-artifact@v4
         with:
           path: out
