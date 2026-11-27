@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python tools/build_osinfo.py
+        continue-on-error: true
       - run: pip install pyinstaller
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - uses: actions/upload-artifact@v4
@@ -58,6 +60,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python tools/build_osinfo.py
+        continue-on-error: true
       - run: pip install pyinstaller
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - run: cd dist && ditto -c -k --keepParent DistroDrop.app DistroDrop-macos-${{ matrix.arch }}.zip

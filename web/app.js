@@ -241,7 +241,7 @@ function renderImages() {
   const list = r.candidates.filter((c) => archs.length <= 1 || c.arch === S.arch);
   if (!S.cand) S.cand = list.find((c) => c.recommended) || (list[0] && list[0].compatible !== false ? list[0] : null);
   $("#imgSub").innerHTML = r.candidates.length
-    ? `${r.candidates.length} image${r.candidates.length > 1 ? "s" : ""} found via ${r.method === "curated" ? "official release index" : "mirror crawl"} · this PC is <b>${esc(h.arch)}</b>, ${human(h.ram)} RAM, ${esc(h.firmware)}`
+    ? `${r.candidates.length} image${r.candidates.length > 1 ? "s" : ""} found via ${esc(r.method)} · this PC is <b>${esc(h.arch)}</b>, ${human(h.ram)} RAM, ${esc(h.firmware)}`
     : "";
   if (!r.candidates.length) {
     $("#imgBody").innerHTML = `<div class="callout bad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
