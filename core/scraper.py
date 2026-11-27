@@ -142,7 +142,7 @@ def all_distros() -> tuple[list[dict], bool]:
     snap = catalog()
     if not ranked and not sel:
         if snap:  # offline, but the bundled catalog has every distro
-            items = [dict(i) for i in snap.values()]
+            items = [dict(i) for i in snap.values() if not is_mobile_only(i)]
             return sorted(items, key=lambda x: (x.get("rank") is None, x.get("rank") or 0, x["name"].lower())), False
         return _fallback_list(), False
     by_slug: dict[str, dict] = {}
@@ -160,7 +160,8 @@ def all_distros() -> tuple[list[dict], bool]:
             for k in ("based_on", "desktop", "category", "status", "architecture", "origin", "latest"):
                 if d.get(k):
                     item[k] = d[k]
-    items = sorted(by_slug.values(), key=lambda x: (x["rank"] is None, x["rank"] or 0, x["name"].lower()))
+    items = sorted((i for i in by_slug.values() if not is_mobile_only(i)),
+                   key=lambda x: (x["rank"] is None, x["rank"] or 0, x["name"].lower()))
     return items, True
 
 
@@ -183,6 +184,18 @@ def catalog() -> dict:
         except Exception:
             _catalog_cache = {}
     return _catalog_cache
+
+
+# Phone/tablet operating systems can't be installed from a USB stick, so they're left out of the list.
+# Rule: DistroWatch category "Mobile" without "Live Medium" (desktop distros that merely also run on
+# phones, e.g. PureOS, keep their live ISOs), plus known phone OSes in case the category is missing.
+MOBILE_ONLY = {"murena", "grapheneos", "iode", "calyxos", "ubports", "mobian", "maemoleste",
+               "postmarketos", "lineageos", "sailfish", "droidian"}
+
+
+def is_mobile_only(item: dict) -> bool:
+    cats = [c.lower() for c in item.get("category") or []]
+    return item.get("slug") in MOBILE_ONLY or ("mobile" in cats and "live medium" not in cats)
 
 
 def summary(d: dict) -> dict:

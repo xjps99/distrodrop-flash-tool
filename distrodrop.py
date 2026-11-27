@@ -37,7 +37,7 @@ from core.util import OS_NAME, iso_dir, log, log_path  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
 TOKEN = secrets.token_urlsafe(24)
-VERSION = "0.1.3-alpha"
+VERSION = "0.1.4-alpha"
 
 
 class Handler(BaseHTTPRequestHandler):
