@@ -81,6 +81,16 @@ Downloaded ISOs and caches are stored in:
 - macOS: `~/Library/Application Support/DistroDrop`
 - Windows: `%LOCALAPPDATA%\DistroDrop`
 
+### Verifying a download
+
+Every release includes `DistroDrop-<version>-SHA256SUMS.txt`. Put it in the same folder as the file you downloaded, then:
+
+- **Linux:** `sha256sum -c --ignore-missing DistroDrop-*-SHA256SUMS.txt`
+- **macOS:** `shasum -a 256 -c --ignore-missing DistroDrop-*-SHA256SUMS.txt`
+- **Windows (PowerShell):** `Get-FileHash .\DistroDrop-*-windows-x64.exe` and compare with the line in the file
+
+GitHub also shows each file's SHA-256 next to it on the release page.
+
 ## Safety notes
 
 - The server listens only on `127.0.0.1`, and every API call needs a random per-session token. Other websites can't trigger a flash.
