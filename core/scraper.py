@@ -11,7 +11,10 @@ built-in catalog of popular distributions so the app keeps working.
 """
 from __future__ import annotations
 
+import concurrent.futures as cf
+import json
 import re
+import sys
 import threading
 import time
 
@@ -136,7 +139,11 @@ def all_distros() -> tuple[list[dict], bool]:
     """Merged list. Returns (items, online)."""
     ranked = ranking()
     sel = selector_list()
+    snap = catalog()
     if not ranked and not sel:
+        if snap:  # offline, but the bundled catalog has every distro
+            items = [dict(i) for i in snap.values()]
+            return sorted(items, key=lambda x: (x.get("rank") is None, x.get("rank") or 0, x["name"].lower())), False
         return _fallback_list(), False
     by_slug: dict[str, dict] = {}
     for r in ranked:
@@ -145,6 +152,9 @@ def all_distros() -> tuple[list[dict], bool]:
         by_slug.setdefault(s["slug"], {"slug": s["slug"], "name": s["name"], "rank": None, "hits": None})
     # merge cached details so the UI can filter
     for slug, item in by_slug.items():
+        for k, v in snap.get(slug, {}).items():
+            if k in SUMMARY_KEYS and v:
+                item[k] = v
         d = cache.get_any("d:" + slug)
         if d:
             for k in ("based_on", "desktop", "category", "status", "architecture", "origin", "latest"):
@@ -152,6 +162,49 @@ def all_distros() -> tuple[list[dict], bool]:
                     item[k] = d[k]
     items = sorted(by_slug.values(), key=lambda x: (x["rank"] is None, x["rank"] or 0, x["name"].lower()))
     return items, True
+
+
+# --------------------------------------------------------------------------- bundled catalog
+# data/catalog.json is rebuilt weekly by CI (tools/build_catalog.py): name, rank and the card
+# summary for every DistroWatch distro, so cards are informative instantly and offline.
+SUMMARY_KEYS = ("based_on", "desktop", "category", "status", "latest", "architecture", "origin")
+_BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CATALOG = os.path.join(_BASE, "data", "catalog.json")
+_catalog_cache: dict | None = None
+
+
+def catalog() -> dict:
+    """{slug: item} from the bundled snapshot (empty if not bundled)."""
+    global _catalog_cache
+    if _catalog_cache is None:
+        try:
+            with open(CATALOG, encoding="utf-8") as f:
+                _catalog_cache = {i["slug"]: i for i in json.load(f).get("items", [])}
+        except Exception:
+            _catalog_cache = {}
+    return _catalog_cache
+
+
+def summary(d: dict) -> dict:
+    return {k: d[k] for k in SUMMARY_KEYS if d.get(k)}
+
+
+def summaries(slugs: list[str]) -> dict:
+    """Card summaries for the given distros: cache first, then fetch the rest politely (3 at a time)."""
+    out, todo = {}, []
+    for slug in slugs[:24]:
+        if not SLUG_RE.match(slug or ""):
+            continue
+        hit = cache.get("d:" + slug, 14 * DAY)
+        if hit:
+            out[slug] = summary(hit)
+        else:
+            todo.append(slug)
+    if todo:
+        with cf.ThreadPoolExecutor(max_workers=3) as ex:
+            for slug, d in zip(todo, ex.map(details, todo)):
+                out[slug] = summary(d) if not d.get("offline") else summary(catalog().get(slug, {}))
+    return out
 
 
 # --------------------------------------------------------------------------- details
