@@ -1,0 +1,46 @@
+name: Refresh logos
+
+# Fetch logos for distros that don't have one yet (DistroWatch > fatduck.org > the project's own site icon),
+# commit them to data/logos and publish them to the public data repo.
+on:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Re-fetch every logo, not just missing ones"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python tools/fetch_logos.py ${{ inputs.all && ' ' || '--missing-only' }}
+      - name: Commit to data/logos
+        run: |
+          mkdir -p data/logos && cp out/logos/*.png data/logos/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/logos
+          git diff --cached --quiet || (git commit -m "Refresh logos" && git pull --rebase && git push)
+      - name: Publish to xjps99/distrodrop-data
+        env:
+          DATA_DEPLOY_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          python3 tools/write_ssh_key.py DATA_DEPLOY_KEY ~/.ssh/data_key
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:xjps99/distrodrop-data.git pub
+          mkdir -p pub/logos && cp data/logos/*.png pub/logos/
+          cd pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Logos $(date +%F)" && git push)
