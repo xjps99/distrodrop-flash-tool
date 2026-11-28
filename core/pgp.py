@@ -254,7 +254,9 @@ class Signature:
         for k in cands:
             try:
                 if isinstance(k.key, rsa.RSAPublicKey):
-                    k.key.verify(self.sig[0], digest, padding.PKCS1v15(), utils.Prehashed(alg))
+                    # OpenPGP stores the signature as an MPI with leading zero bytes stripped; RSA needs the full width
+                    k.key.verify(self.sig[0].rjust((k.key.key_size + 7) // 8, b"\0"), digest,
+                                 padding.PKCS1v15(), utils.Prehashed(alg))
                 elif isinstance(k.key, ed25519.Ed25519PublicKey):
                     raw = self.sig[0] if len(self.sig) == 1 else (self.sig[0].rjust(32, b"\0") + self.sig[1].rjust(32, b"\0"))
                     k.key.verify(raw, digest)
