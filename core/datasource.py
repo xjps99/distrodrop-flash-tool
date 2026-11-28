@@ -109,7 +109,7 @@ def _refresh(stamp: str):
 
 
 def logo(slug: str) -> bytes | None:
-    """Logo bundled with the app, else from the data repo (cached on disk for 30 days, misses for 7)."""
+    """Logo bundled with the app, else from the data repo (cached on disk for 30 days, misses for 1)."""
     bundled = os.path.join(BUNDLED, "logos", slug + ".png")
     if os.path.isfile(bundled):
         with open(bundled, "rb") as fh:
@@ -117,7 +117,7 @@ def logo(slug: str) -> bytes | None:
     d = os.path.join(_cache_dir(), "logos")
     os.makedirs(d, exist_ok=True)
     p, miss = os.path.join(d, slug + ".png"), os.path.join(d, slug + ".none")
-    for f, ttl in ((p, 30 * 86400), (miss, 7 * 86400)):
+    for f, ttl in ((p, 30 * 86400), (miss, 86400)):
         try:
             if time.time() - os.path.getmtime(f) < ttl:
                 if f == miss:
