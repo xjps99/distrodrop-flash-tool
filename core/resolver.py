@@ -910,7 +910,7 @@ def resolve(slug: str) -> dict:
         attempts.append(("your saved download page", lambda: rule_cands(d, mine), False))
     verified, built = ([], "") if FRESH_SEARCH else _verified_cands(slug)
     if verified:
-        attempts.append((f"verified by DistroDrop's weekly check ({built})", lambda: verified, True))
+        attempts.append((f"links verified by DistroDrop's weekly check ({built})", lambda: verified, True))
     manual = (datasource.get("manual-sources.json").get("distros") or {}).get(slug)
     if manual:
         attempts.append(("reviewed download source", lambda: rule_cands(d, manual), False))
