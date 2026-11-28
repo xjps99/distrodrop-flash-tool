@@ -12,12 +12,13 @@ Each candidate: {url, filename, version, edition, arch, size, sha256?, checksum_
 from __future__ import annotations
 
 import concurrent.futures as cf
+import json
 import os
 import re
 import time
 import urllib.parse
 
-from . import osinfo, scraper
+from . import datasource, osinfo, scraper
 from .hardware import norm_arch
 from .util import http_json, http_text, links_in, log, remote_size, strip_tags
 
@@ -728,37 +729,137 @@ def _osinfo_cands(slug: str) -> list[dict]:
     return out
 
 
+# --------------------------------------------------------------------------- sources: saved, verified, reviewed
+USER_SOURCES = "user-sources.json"
+FRESH_SEARCH = False   # the weekly check sets this: search from scratch instead of re-checking saved links
+RULE_KEYS = ("page", "folder", "github", "sourceforge", "direct")
+CAND_KEYS = ("url", "filename", "version", "edition", "arch", "size", "sha256", "checksum_url", "source",
+             "compression", "alt_urls", "prerelease", "featured", "target", "gpu", "note", "min_ram", "eol")
+
+
+def _user_sources_path() -> str:
+    from .util import app_dir
+    return os.path.join(app_dir(), USER_SOURCES)
+
+
+def user_sources() -> dict:
+    try:
+        with open(_user_sources_path(), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_user_source(slug: str, rule: dict):
+    """Remember where this user found a working image for slug (tried first next time)."""
+    data = user_sources()
+    data[slug] = {**rule, "saved": time.strftime("%Y-%m-%d")}
+    tmp = _user_sources_path() + ".part"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1)
+    os.replace(tmp, _user_sources_path())
+
+
+def rule_for_url(url: str) -> dict:
+    """Turn a pasted address into the most durable rule we can (a page outlives a versioned file link)."""
+    sf = sf_projects([url])
+    if sf and not ISO_RE.search(url):
+        return {"sourceforge": sf[0]}
+    gh = gh_repos([url])
+    if gh and not ISO_RE.search(url):
+        return {"github": gh[0]}
+    if ISO_RE.search(url):
+        return {"direct": url}
+    return {"page": url}
+
+
+def rule_cands(d: dict, rule: dict) -> list[dict]:
+    if rule.get("direct"):
+        return [cand(rule["direct"], urllib.parse.urlparse(rule["direct"]).netloc)]
+    if rule.get("github"):
+        return r_github(rule["github"])(d)
+    if rule.get("sourceforge"):
+        return r_sourceforge(rule["sourceforge"], rule.get("path", "/"))(d)
+    url = rule.get("page") or rule.get("folder")
+    if url:
+        return generic({**d, "mirrors": [url]}, budget=25, seeds_only=True)
+    return []
+
+
+def _verified_cands(slug: str) -> tuple[list[dict], str]:
+    """Links the weekly check found working, re-checked now (a new release may have replaced them)."""
+    links = datasource.get("links.json")
+    entry = (links.get("distros") or {}).get(slug)
+    if not entry or not entry.get("candidates"):
+        return [], ""
+    cands = [{k: c[k] for k in CAND_KEYS if k in c} for c in entry["candidates"]]
+    for c in cands:
+        c.setdefault("edition", "Standard")
+        c.setdefault("version", "")
+        c.setdefault("arch", guess_arch(c.get("filename", "")))
+        c["expected_size"] = c.pop("size", None)
+    return cands, links.get("built", "")
+
+
+def _recheck(cands: list[dict]) -> list[dict]:
+    """HEAD-check saved links. SourceForge's redirect chain is flaky, so its files are trusted for a week."""
+    _sizes(cands)
+    live = []
+    for c in cands:
+        exp = c.pop("expected_size", None)
+        if c.get("size"):
+            live.append(c)
+        elif exp and "sourceforge.net" in c["url"]:
+            c["size"] = exp
+            live.append(c)
+    return live
+
+
 def resolve(slug: str) -> dict:
-    """Try osinfo-db, then official sources, then the mirror crawler; drop dead links."""
+    """Find images for slug. Order: this user's saved fix, links verified by the weekly check (re-checked),
+    reviewed manual sources, osinfo-db, built-in official sources, then a live search of the distro's own
+    sites. Dead links are dropped at every step."""
     d = scraper.details(slug)
     attempts = []
+    mine = None if FRESH_SEARCH else user_sources().get(slug)
+    if mine:
+        attempts.append(("your saved download page", lambda: rule_cands(d, mine), False))
+    verified, built = ([], "") if FRESH_SEARCH else _verified_cands(slug)
+    if verified:
+        attempts.append((f"verified by DistroDrop's weekly check ({built})", lambda: verified, True))
+    manual = (datasource.get("manual-sources.json").get("distros") or {}).get(slug)
+    if manual:
+        attempts.append(("reviewed download source", lambda: rule_cands(d, manual), False))
     if osinfo.has(slug):
-        attempts.append(("osinfo-db community database", lambda: _osinfo_cands(slug)))
+        attempts.append(("osinfo-db community database", lambda: _osinfo_cands(slug), False))
     if slug in CURATED:
-        attempts.append(("official release source", lambda: CURATED[slug](d)))
-    attempts.append(("mirror crawl", lambda: generic(d)))
+        attempts.append(("official release source", lambda: CURATED[slug](d), False))
+    attempts.append(("search of the distro's download pages", lambda: generic(d), False))
 
     cands: list[dict] = []
     method, error = "none", None
     unverified: tuple[str, list[dict]] | None = None
-    for i, (name, fn) in enumerate(attempts):
+    for i, (name, fn, saved) in enumerate(attempts):
         try:
-            found = _dedupe(fn())[:60]
+            found = fn() if saved else _dedupe(fn())[:60]
         except Exception as e:  # noqa: BLE001
             log("resolver step failed", name, slug, e)
             error = str(e)
             continue
         if not found:
             continue
-        _sizes(found)
-        live = [c for c in found if c.get("size")]
+        if saved:
+            live = _recheck(found)
+        else:
+            _sizes(found)
+            live = [c for c in found if c.get("size")]
         last = i == len(attempts) - 1
         if live:
             cands, method = live, name
             break
-        if unverified is None:
+        if unverified is None and not saved:
             unverified = (name, found)
-        if last:
+        if last and unverified:
             method, cands = unverified
             break
         log(f"{name}: {len(found)} links for {slug} but none reachable; trying next source")
@@ -766,20 +867,43 @@ def resolve(slug: str) -> dict:
         method, cands = unverified
     cands.sort(key=lambda c: (vkey(c["version"]), c["edition"]), reverse=True)
     return {"slug": slug, "name": d.get("name", slug), "method": method, "candidates": cands,
-            "error": None if cands else (error or "No ISO images found automatically."),
-            "homepage": d.get("homepage"), "mirrors": d.get("mirrors", []) or DOWNLOAD_PAGES.get(slug, [])}
+            "error": None if cands else (error or "No images found automatically."),
+            "homepage": d.get("homepage"), "mirrors": d.get("mirrors", []) or DOWNLOAD_PAGES.get(slug, []),
+            "saved": bool(mine)}
 
 
-def resolve_url(url: str) -> dict:
-    """User pasted a direct ISO link or a download page."""
-    if ISO_RE.search(url):
-        cands = [cand(url, urllib.parse.urlparse(url).netloc)]
-    else:
-        cands = generic({"mirrors": [url]}, budget=20, seeds_only=True)
+def resolve_url(url: str, slug: str | None = None) -> dict:
+    """User pasted a direct image link or a download page. With slug, a working result is remembered
+    for that distro and a share link is returned."""
+    d = scraper.details(slug) if slug else {"slug": "", "name": ""}
+    rule = rule_for_url(url)
+    try:
+        cands = rule_cands(d if slug else {}, rule) if not rule.get("direct") else [cand(url, urllib.parse.urlparse(url).netloc)]
+    except Exception as e:  # noqa: BLE001
+        log("resolve_url failed", url, e)
+        cands = []
+    if slug and cands and not rule.get("direct"):
+        own = {_reg_domain(url)}
+        cands = [c for c in cands if relevant(c["url"], d, own)] or cands
     cands = _dedupe(cands)
     _sizes(cands)
-    return {"slug": "custom", "name": "Custom image", "method": "manual", "candidates": cands,
-            "error": None if cands else "No .iso links found at that address."}
+    out = {"slug": slug or "custom", "name": d.get("name") or "Custom image", "method": "the address you entered",
+           "candidates": cands, "error": None if cands else "No disk images found at that address."}
+    if slug and any(c.get("size") for c in cands):
+        save_user_source(slug, rule)
+        out["saved_rule"] = rule
+        out["share_url"] = share_url(slug, d.get("name") or slug, url, rule)
+    return out
+
+
+def share_url(slug: str, name: str, url: str, rule: dict) -> str:
+    """Pre-filled 'share this fix' issue on the public data repo."""
+    kind = next((k for k in RULE_KEYS if k in rule), "page")
+    q = urllib.parse.urlencode({
+        "template": "link-fix.yml", "title": f"Download source for {name} ({slug})", "labels": "link-fix",
+        "slug": slug, "url": url, "kind": kind,
+    })
+    return datasource.DATA_REPO + "/issues/new?" + q
 
 
 HANDHELD_RE = re.compile(r"jupiter|galileo|steam deck|rog ally|rc7[12]l|legion go|83e1|claw|ayaneo|onexplayer|gpd win|zotac zone", re.I)

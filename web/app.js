@@ -121,12 +121,8 @@ async function loadDistros(refresh = false) {
   $("#btnRefresh").classList.add("spin");
   try {
     const r = refresh ? await api("/api/refresh", {}) : await api("/api/distros");
-    S.items = r.items; S.online = r.online;
-    buildFilters(); renderGrid(); renderIndex(r.index);
-    if (!r.online) {
-      const msg = `Couldn't reach DistroWatch – showing the built-in catalog.${r.net_error ? "\nReason: " + r.net_error : ""}\nLog: ${r.log || ""}`;
-      toast(msg, true, 15000);
-    }
+    S.items = r.items; S.online = r.online; S.catalogDate = r.catalog_date || "";
+    buildFilters(); renderGrid();
   } catch (e) { toast("Could not load catalog: " + e.message, true); }
   $("#btnRefresh").classList.remove("spin");
 }
@@ -187,7 +183,7 @@ function cardHTML(i, maxHits) {
 function renderGrid() {
   const list = filtered();
   const maxHits = Math.max(1, ...S.items.map((i) => i.hits || 0));
-  $("#countLine").textContent = `${list.length} of ${S.items.length} distributions${S.online ? " · live from DistroWatch" : " · offline catalog"}`;
+  $("#countLine").textContent = `${list.length} of ${S.items.length} distributions${S.catalogDate ? ` · catalog updated ${S.catalogDate}` : ""}`;
   $("#emptyGrid").classList.toggle("hidden", list.length > 0);
   $("#grid").innerHTML = list.slice(0, 400).map((i) => cardHTML(i, maxHits)).join("");
   observeCards();
@@ -205,7 +201,7 @@ const cardObserver = "IntersectionObserver" in window ? new IntersectionObserver
   clearTimeout(sumTimer); sumTimer = setTimeout(flushSummaries, 250);
 }, { rootMargin: "300px 0px" }) : null;
 function observeCards() {
-  if (!cardObserver || !S.online) return;
+  if (!cardObserver) return;
   cardObserver.disconnect();
   document.querySelectorAll("#grid .card").forEach((el) => {
     const it = S.items.find((i) => i.slug === el.dataset.slug);
@@ -227,26 +223,9 @@ async function flushSummaries() {
     }
   } catch (e) { slugs.forEach((s) => { const it = S.items.find((i) => i.slug === s); if (it) it._tried = true; }); }
   sumBusy = false;
-  if (!$("#indexBanner").classList.contains("hidden") && !$("#indexBanner").querySelector(".bar")) renderIndex();
   if (sumQueue.size) setTimeout(flushSummaries, 150);
 }
 let idxTimer = null;
-function renderIndex(st) {
-  const b = $("#indexBanner");
-  const withDetails = S.items.filter(hasSummary).length;
-  if (!S.online) { b.classList.add("hidden"); return; }
-  b.classList.remove("hidden");
-  if (st && st.running) {
-    const pct = st.total ? (st.done / st.total) * 100 : 0;
-    b.innerHTML = `<span>Indexing distro details for filters… ${st.done}/${st.total}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
-    clearTimeout(idxTimer);
-    idxTimer = setTimeout(async () => { const s = await api("/api/index").catch(() => null); if (s && !s.running) { loadDistros(); } else renderIndex(s); }, 5000);
-  } else if (withDetails < Math.min(150, S.items.filter((i) => i.rank).length)) {
-    b.innerHTML = `<span>Filters use details from <b>${withDetails}</b> distributions. Index the ranked list to filter by base, desktop and category (runs politely in the background).</span><button class="ghost sm" id="btnIndex">Index now</button>`;
-    $("#btnIndex").onclick = async () => renderIndex(await api("/api/index/start", { limit: 300 }));
-  } else b.classList.add("hidden");
-}
-
 /* ---------------------------------------------------------------- drawer */
 async function openDrawer(slug) {
   const base = S.items.find((i) => i.slug === slug) || { slug, name: slug };
@@ -318,7 +297,15 @@ async function chooseDistro(d) {
     const r = await api("/api/resolve?slug=" + encodeURIComponent(d.slug));
     if (S.distro !== d) return;
     S.res = r; renderImages();
-  } catch (e) { S.res = { candidates: [], error: e.message }; renderImages(); }
+  } catch (e) {
+    // "nothing found" arrives as an error; keep the distro's name and download pages for the guided box
+    let info = {};
+    try { info = await api("/api/distro?slug=" + encodeURIComponent(d.slug)); } catch (_) { /* offline */ }
+    if (S.distro !== d) return;
+    S.res = { slug: d.slug, name: info.name || d.name, candidates: [], error: e.message,
+              homepage: info.homepage || null, mirrors: info.mirrors || [] };
+    renderImages();
+  }
 }
 function renderImages() {
   const r = S.res, h = S.sys ? S.sys.hardware : { arch: "x86_64" };
@@ -331,10 +318,8 @@ function renderImages() {
     ? `${r.candidates.length} image${r.candidates.length > 1 ? "s" : ""} found via ${esc(r.method)} · this PC is <b>${esc(h.arch)}</b>, ${human(h.ram)} RAM, ${esc(h.firmware)}`
     : "";
   if (!r.candidates.length) {
-    $("#imgBody").innerHTML = `<div class="callout bad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
-      <div><b>No ISO images could be found automatically.</b> ${esc(r.error || "")}<br>Many projects hide downloads behind a web page. Open their download page, copy the direct .iso link, and paste it here.
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${r.homepage ? `<a class="ghost sm" href="${esc(r.homepage)}" target="_blank" rel="noopener">Open homepage ↗</a>` : ""}${(r.mirrors || []).slice(0, 2).map((m) => `<a class="ghost sm" href="${esc(m)}" target="_blank" rel="noopener">Download page ↗</a>`).join("")}<button class="ghost sm" id="btnPaste">Paste ISO link…</button></div></div></div>`;
-    $("#btnPaste").onclick = () => localModal("url");
+    $("#imgBody").innerHTML = guidedHTML(r, true);
+    wireGuided(r);
     return;
   }
   $("#imgBody").innerHTML = `<div class="img-list">${list.map((c, i) => `
@@ -349,8 +334,49 @@ function renderImages() {
       <span class="tag ${c.arch === h.arch ? "a" : "w"}">${esc(c.arch)}</span>
       <div class="size">${human(c.size)}<small>${esc(c.source)}${c.sha256 || c.checksum_url ? " · SHA-256" : ""}</small></div>
     </div>`).join("")}</div>
+    ${r.share_url ? `<div class="callout ok saved-note"><div><b>Saved.</b> Next time DistroDrop looks here first for ${esc(r.name)}.
+        Help other users by sharing it; shared fixes are checked and reviewed before anyone else gets them.
+        <div style="margin-top:8px"><button class="ghost sm" id="btnShare">Share this fix ↗</button></div></div></div>` : ""}
+    ${r.saved ? `<div class="muted small-note">Found using the download page you saved earlier. <a href="#" id="lnkForget">Forget it</a></div>` : ""}
+    ${S.distro && S.distro.slug !== "custom" ? `<div class="muted small-note">Not the release you expected? <a href="#" id="lnkGuided">Find it on ${esc(r.name || "the project")}'s download page</a></div><div id="guidedSlot"></div>` : ""}
     <div class="foot-bar"><div class="muted" id="imgPick"></div><button class="btn" id="btnToDrive">Choose USB drive →</button></div>`;
+  if ($("#btnShare")) $("#btnShare").onclick = () => openExternal(r.share_url);
+  if ($("#lnkForget")) $("#lnkForget").onclick = async (e) => { e.preventDefault(); await api("/api/forget_source", { slug: r.slug }); toast("Forgotten. DistroDrop will search automatically next time."); };
+  if ($("#lnkGuided")) $("#lnkGuided").onclick = (e) => { e.preventDefault(); $("#guidedSlot").innerHTML = guidedHTML(r, false); wireGuided(r); $("#guidedSlot").scrollIntoView({ behavior: "smooth", block: "center" }); };
   updateImgFoot();
+}
+/* Guided "find the download page" flow: shown when nothing was found (or the user wants another release). */
+function guidedHTML(r, empty) {
+  const pages = [...new Set((r.mirrors || []).filter(Boolean))].slice(0, 3);
+  const btns = pages.map((m, i) => `<button class="ghost sm" data-open="${esc(m)}">${i ? "Mirror " + (i + 1) : "Download page"} ↗</button>`).join("")
+    + (r.homepage && !pages.includes(r.homepage) ? `<button class="ghost sm" data-open="${esc(r.homepage)}">Homepage ↗</button>` : "");
+  return `<div class="guided callout ${empty ? "info" : "plain"}"><div style="width:100%">
+    ${empty ? `<b>Couldn't find a current download for ${esc(r.name || "this distro")} automatically.</b> ${esc(r.error && !/^No (ISO )?images found/.test(r.error) ? r.error : "")}` : `<b>Find another release</b>`}
+    <ol class="guided-steps">
+      <li><b>Open the project's download page.</b> ${btns ? `<div class="btnrow">${btns}</div>` : `<span class="muted">No download page is listed. Search the web for "${esc(r.name || "")} download".</span>`}</li>
+      <li><b>Copy the page's address, or the download link itself</b>, and paste it here. A page is better: DistroDrop re-checks it for new releases.
+        <div class="btnrow"><input class="text" id="inGuided" placeholder="https://… (download page, mirror folder, GitHub/SourceForge project, or .iso link)"><button class="btn sm" id="btnGuided">Find images</button></div></li>
+      <li class="muted">DistroDrop checks that the images belong to ${esc(r.name || "this distro")}, remembers the address for next time, and lets you share it.</li>
+    </ol></div></div>`;
+}
+function wireGuided(r) {
+  $$("[data-open]").forEach((b) => b.onclick = () => openExternal(b.dataset.open));
+  const go2 = async () => {
+    const url = $("#inGuided").value.trim();
+    if (!/^https?:\/\//i.test(url)) return toast("Paste a web address starting with http:// or https://", true);
+    const btn = $("#btnGuided"); btn.disabled = true; btn.textContent = "Looking…";
+    try {
+      const res = await api("/api/resolve_url", { url, slug: S.distro && S.distro.slug !== "custom" ? S.distro.slug : null, arch: S.arch });
+      if (!res.candidates.length) throw new Error(res.error || "No disk images found at that address.");
+      res.homepage = res.homepage || r.homepage; res.mirrors = res.mirrors || r.mirrors;
+      S.res = res; S.cand = null; renderImages();
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = "Find images"; }
+  };
+  $("#btnGuided").onclick = go2;
+  $("#inGuided").onkeydown = (e) => { if (e.key === "Enter") go2(); };
+}
+async function openExternal(url) {
+  try { await api("/api/open", { url }); } catch (e) { window.open(url, "_blank", "noopener"); }
 }
 function updateImgFoot() {
   const c = S.cand;

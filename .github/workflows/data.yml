@@ -1,0 +1,74 @@
+name: Refresh public data
+
+# Weekly: crawl DistroWatch politely (1 page/s) for the catalog, fetch logos, run the download
+# check (which never touches DistroWatch), test shared fixes, and publish everything to the public
+# data repo xjps99/distrodrop-data. Publishing needs the DATA_DEPLOY_KEY secret (a write deploy key
+# for the data repo); without it the results are kept as a workflow artifact.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      crawl:
+        description: "Crawl DistroWatch for a fresh catalog"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install zstandard
+      - name: Catalog (DistroWatch, 1 page/s)
+        if: github.event_name == 'schedule' || inputs.crawl
+        continue-on-error: true   # if DistroWatch is unreachable, keep last week's catalog
+        run: python tools/build_catalog.py --delay 1.0
+      - name: osinfo-db
+        continue-on-error: true
+        run: python tools/build_osinfo.py
+      - name: Download check (no DistroWatch)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/audit_downloads.py --workers 6
+      - name: Logos
+        continue-on-error: true
+        run: python tools/fetch_logos.py
+      - name: Test shared fixes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/review_fixes.py --out out/fix-report.json
+      - name: Commit catalog + audit report to this repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json docs/download-audit.md docs/download-audit.json
+          git diff --cached --quiet || (git commit -m "Weekly data refresh" && git pull --rebase && git push)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-data
+          path: |
+            data/catalog.json
+            out/
+      - name: Publish to xjps99/distrodrop-data
+        env:
+          DATA_DEPLOY_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          if [ -z "$DATA_DEPLOY_KEY" ]; then echo "::notice::DATA_DEPLOY_KEY not set; results kept as the 'public-data' artifact"; exit 0; fi
+          mkdir -p ~/.ssh && echo "$DATA_DEPLOY_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:xjps99/distrodrop-data.git pub
+          python tools/publish_data.py pub
+          cd pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Weekly refresh $(date +%F)" && git push)

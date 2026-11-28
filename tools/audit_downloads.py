@@ -19,6 +19,7 @@ if a.limit:
     items = items[:a.limit]
 
 
+resolver.FRESH_SEARCH = True
 # Never hit DistroWatch from the audit: use the catalog's homepage + mirror links instead
 scraper.details = lambda slug, force=False: scraper.offline_details(slug)
 resolver.scraper.details = scraper.details
@@ -31,6 +32,7 @@ def check(it):
         c = r["candidates"]
         live = [x for x in c if x.get("size")]
         res = {"method": r["method"], "found": len(c), "live": len(live), "error": r["error"],
+               "candidates": [{k: x[k] for k in resolver.CAND_KEYS if x.get(k) not in (None, "", [])} for x in live[:30]],
                "sample": [x["url"] for x in (live or c)[:2]],
                "archs": sorted({x["arch"] for x in live or c})}
     except Exception as e:  # noqa: BLE001
@@ -52,6 +54,14 @@ with cf.ThreadPoolExecutor(max_workers=a.workers) as ex:
 
 results.sort(key=lambda r: (r["rank"] is None, r["rank"] or 0, r["name"].lower()))
 os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
+# links.json for the public data repo: every distro with working images, and how they were found
+links = {"built": time.strftime("%Y-%m-%d"), "distros": {
+    r["slug"]: {"method": r["method"], "candidates": r["candidates"]} for r in results if r["result"] == "ok"}}
+os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
+with open(os.path.join(ROOT, "out", "links.json"), "w", encoding="utf-8") as f:
+    json.dump(links, f, separators=(",", ":"), ensure_ascii=False)
+for r in results:
+    r.pop("candidates", None)
 with open(os.path.join(ROOT, "docs", "download-audit.json"), "w", encoding="utf-8") as f:
     json.dump({"date": time.strftime("%Y-%m-%d"), "results": results}, f, indent=1, ensure_ascii=False)
 

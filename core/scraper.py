@@ -21,6 +21,7 @@ import time
 import os
 import urllib.error
 
+from . import datasource
 from .util import Cache, _open, app_dir, http_text, links_in, log, strip_tags
 
 BASE = "https://distrowatch.com/"
@@ -136,14 +137,30 @@ def selector_list(force: bool = False) -> list[dict]:
 
 
 def all_distros() -> tuple[list[dict], bool]:
-    """Merged list. Returns (items, online)."""
+    """The distro list from DistroDrop's own catalog (bundled, refreshed daily from the data repo).
+
+    Returns (items, current) where current means the catalog is less than 3 weeks old.
+    DistroWatch is only contacted if no catalog is available at all.
+    """
+    snap = catalog()
+    if snap:
+        items = [dict(i) for i in snap.values() if not is_mobile_only(i)]
+        items.sort(key=lambda x: (x.get("rank") is None, x.get("rank") or 0, x["name"].lower()))
+        built = datasource.get("catalog.json").get("built", "")
+        try:
+            current = time.time() - time.mktime(time.strptime(built, "%Y-%m-%d")) < 21 * DAY
+        except ValueError:
+            current = False
+        return items, current
+    return _all_distros_live()
+
+
+def _all_distros_live() -> tuple[list[dict], bool]:
+    """Last resort when no catalog exists: scrape DistroWatch's lists."""
     ranked = ranking()
     sel = selector_list()
-    snap = catalog()
+    snap: dict = {}
     if not ranked and not sel:
-        if snap:  # offline, but the bundled catalog has every distro
-            items = [dict(i) for i in snap.values() if not is_mobile_only(i)]
-            return sorted(items, key=lambda x: (x.get("rank") is None, x.get("rank") or 0, x["name"].lower())), False
         return _fallback_list(), False
     by_slug: dict[str, dict] = {}
     for r in ranked:
@@ -169,21 +186,17 @@ def all_distros() -> tuple[list[dict], bool]:
 # data/catalog.json is rebuilt weekly by CI (tools/build_catalog.py): name, rank and the card
 # summary for every DistroWatch distro, so cards are informative instantly and offline.
 SUMMARY_KEYS = ("based_on", "desktop", "category", "status", "latest", "architecture", "origin")
-_BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CATALOG = os.path.join(_BASE, "data", "catalog.json")
-_catalog_cache: dict | None = None
+_catalog_cache: tuple[str, dict] = ("", {})
 
 
 def catalog() -> dict:
-    """{slug: item} from the bundled snapshot (empty if not bundled)."""
+    """{slug: item} from the newest catalog (downloaded from the data repo, else bundled)."""
     global _catalog_cache
-    if _catalog_cache is None:
-        try:
-            with open(CATALOG, encoding="utf-8") as f:
-                _catalog_cache = {i["slug"]: i for i in json.load(f).get("items", [])}
-        except Exception:
-            _catalog_cache = {}
-    return _catalog_cache
+    d = datasource.get("catalog.json")
+    key = d.get("built", "") + str(len(d.get("items", [])))
+    if key != _catalog_cache[0]:
+        _catalog_cache = (key, {i["slug"]: i for i in d.get("items", []) if i.get("slug")})
+    return _catalog_cache[1]
 
 
 # Phone/tablet operating systems can't be installed from a USB stick, so they're left out of the list.
@@ -203,24 +216,11 @@ def summary(d: dict) -> dict:
 
 
 def summaries(slugs: list[str]) -> dict:
-    """Card summaries for the given distros: cache first, then fetch the rest politely (3 at a time)."""
-    out, todo = {}, []
-    for slug in slugs[:24]:
-        if not SLUG_RE.match(slug or ""):
-            continue
-        hit = cache.get("d2:" + slug, 14 * DAY)
-        if hit:
-            out[slug] = summary(hit)
-        else:
-            todo.append(slug)
-    if todo:
-        with cf.ThreadPoolExecutor(max_workers=3) as ex:
-            for slug, d in zip(todo, ex.map(details, todo)):
-                out[slug] = summary(d) if not d.get("offline") else summary(catalog().get(slug, {}))
-    return out
+    """Card summaries from the catalog (no network)."""
+    snap = catalog()
+    return {slug: summary(snap.get(slug, {})) for slug in slugs[:50]}
 
 
-# --------------------------------------------------------------------------- details
 def _field(html: str, label: str) -> str | None:
     # DistroWatch ends each fact with <br /> (no </li>), so stop at the first line/list boundary
     m = re.search(r"<b>\s*" + re.escape(label) + r"\s*:?\s*</b>\s*:?(.*?)(?=<br\s*/?>|<li\b|</li>|</ul>|<!--)",
@@ -285,7 +285,13 @@ def parse_details(slug: str, html: str) -> dict:
     return d
 
 
-def details(slug: str, force: bool = False) -> dict:
+def details(slug: str, force: bool = False, live: bool = False) -> dict:
+    """Distro details. From the catalog unless live=True (used by the weekly catalog builder)
+    or the distro isn't in the catalog yet."""
+    if not live and not force:
+        snap = catalog().get(slug)
+        if snap:
+            return {"description": "", "releases": [], **snap, "mirrors": list(snap.get("mirrors") or [])}
     if not force:
         hit = cache.get("d2:" + slug, 3 * DAY)
         if hit:
@@ -320,7 +326,14 @@ SLUG_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 
 
 def logo(slug: str) -> bytes | None:
-    """Distro logo PNG from DistroWatch, cached on disk for 30 days (misses cached for 7)."""
+    """Distro logo from DistroDrop's data repo (cached). DistroWatch itself is not contacted."""
+    if not SLUG_RE.match(slug or ""):
+        return None
+    return datasource.logo(slug)
+
+
+def logo_from_source(slug: str) -> bytes | None:
+    """Fetch a logo from DistroWatch / fatduck.org (used only by the weekly data builder)."""
     if not SLUG_RE.match(slug or ""):
         return None
     d = os.path.join(app_dir(), "logos")

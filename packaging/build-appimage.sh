@@ -12,7 +12,7 @@ rm -rf "$BUILD/AppDir" "$BUILD/pyi" dist
 mkdir -p "$BUILD"
 
 # 0. refresh the bundled osinfo-db snapshot (keeps the existing one if offline)
-python3 tools/build_osinfo.py || echo "warning: could not refresh osinfo-db snapshot; using existing data/"
+python3 tools/build_osinfo.py; python3 tools/pull_data.py || echo "warning: could not refresh osinfo-db snapshot; using existing data/"
 
 # 1. freeze the app with PyInstaller (bundles its own Python)
 python3 -m venv "$BUILD/venv"

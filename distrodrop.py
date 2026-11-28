@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import re
 import os
 import secrets
 import socket
@@ -32,7 +33,7 @@ if getattr(sys, "frozen", False):
         else:
             os.environ.pop(var, None)
 
-from core import drives, hardware, jobs, osinfo, resolver, scraper  # noqa: E402
+from core import datasource, drives, hardware, jobs, osinfo, resolver, scraper  # noqa: E402
 from core.util import OS_NAME, iso_dir, log, log_path  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
@@ -129,12 +130,11 @@ class Handler(BaseHTTPRequestHandler):
     def api_get(self, path, q):
         if path == "/api/system":
             hw = hardware.probe()
-            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), "osinfo": osinfo.info(),
+            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), "osinfo": osinfo.info(), "data": datasource.info(),
                     "version": VERSION, "cached_isos": jobs.cached_isos()}
         if path == "/api/distros":
             items, online = scraper.all_distros()
-            return {"items": items, "online": online, "index": scraper.indexer.status(),
-                    "net_error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
+            return {"items": items, "online": online, "catalog_date": datasource.info()["catalog"], "log": log_path()}
         if path == "/api/distro":
             return scraper.details(q["slug"])
         if path == "/api/resolve":
@@ -146,20 +146,32 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/job":
             j = jobs.JOBS.get(q.get("id", ""))
             return j.to_dict() if j else {"error": "no such job"}
-        if path == "/api/index":
-            return scraper.indexer.status()
         raise ValueError("unknown endpoint " + path)
 
     def api_post(self, path, b):
         if path == "/api/summaries":
             return scraper.summaries(list(b.get("slugs") or []))
-        if path == "/api/index/start":
-            scraper.indexer.start(int(b.get("limit", 300)))
-            return scraper.indexer.status()
         if path == "/api/resolve_url":
-            res = resolver.resolve_url(b["url"].strip())
+            slug = b.get("slug") or None
+            if slug and not scraper.SLUG_RE.match(slug):
+                raise ValueError("bad distro id")
+            res = resolver.resolve_url(b["url"].strip(), slug)
             resolver.recommend(res["candidates"], hardware.probe(), b.get("arch"))
             return res
+        if path == "/api/open":
+            # open a web page in the user's real browser (download pages, share-a-fix form)
+            u = (b.get("url") or "").strip()
+            if not re.match(r"^https?://[^\s]+$", u):
+                raise ValueError("Only web addresses can be opened.")
+            webbrowser.open(u)
+            return {"ok": True}
+        if path == "/api/forget_source":
+            slug = b.get("slug") or ""
+            data = resolver.user_sources()
+            if data.pop(slug, None) is not None:
+                with open(resolver._user_sources_path(), "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=1)
+            return {"ok": True}
         if path == "/api/local_iso":
             return jobs.local_info(b["path"])
         if path == "/api/start":
@@ -181,10 +193,9 @@ class Handler(BaseHTTPRequestHandler):
             threading.Timer(0.3, lambda: os._exit(0)).start()
             return {"ok": True}
         if path == "/api/refresh":
-            scraper.ranking(force=True)
+            datasource.refresh_soon(force=True)
             items, online = scraper.all_distros()
-            return {"items": items, "online": online, "index": scraper.indexer.status(),
-                    "net_error": None if online else scraper.LAST_ERROR["msg"], "log": log_path()}
+            return {"items": items, "online": online, "catalog_date": datasource.info()["catalog"], "log": log_path()}
         raise ValueError("unknown endpoint " + path)
 
 
