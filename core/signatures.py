@@ -22,8 +22,12 @@ import re
 import sys
 import urllib.parse
 
-from . import pgp
 from .util import http_get, log
+
+try:                     # signature checks need the 'cryptography' package (bundled in release builds)
+    from . import pgp
+except ImportError:      # running from source without it: fall back to checksum verification
+    pgp = None
 
 _BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KEY_DIR = os.path.join(_BASE, "data", "keys")
@@ -81,11 +85,13 @@ SCHEMES: dict[str, tuple[str, tuple]] = {
     "tails": ("tails", ("image", "https://tails.net/torrents/files/{name}.sig")),
 }
 
-_keys_cache: dict[str, list[pgp.PublicKey]] = {}
+_keys_cache: dict[str, list] = {}
 
 
-def keys_for(name: str) -> list[pgp.PublicKey]:
+def keys_for(name: str) -> list:
     """Bundled keys for name, limited to the pinned fingerprints (and their subkeys)."""
+    if pgp is None:
+        return []
     if name not in _keys_cache:
         pinned = set(KEYS[name][1])
         try:
@@ -99,6 +105,8 @@ def keys_for(name: str) -> list[pgp.PublicKey]:
 
 
 def scheme_for(slug: str | None, url: str) -> tuple[str, tuple] | None:
+    if pgp is None:
+        return None
     s = SCHEMES.get(slug or "")
     if not s:
         return None

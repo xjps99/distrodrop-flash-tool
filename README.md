@@ -43,7 +43,7 @@ chmod +x DistroDrop-*-x86_64.AppImage && ./DistroDrop-*-x86_64.AppImage
 
 ## Run from source
 
-You need **Python 3.9+**. The app uses only the standard library, so there's nothing else to install.
+You need **Python 3.9+**. For publisher signature checks also install `cryptography` (`pip install cryptography`); without it DistroDrop still verifies SHA-256 checksums. Release builds include everything.
 
 ```bash
 # Linux / macOS
