@@ -1,0 +1,5 @@
+{
+  "built": "2026-11-28T12:00",
+  "donate_url": "",
+  "comment": "Settings the app reads at startup. Bump 'built' when changing anything so installs pick it up."
+}

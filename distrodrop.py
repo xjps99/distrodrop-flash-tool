@@ -131,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/system":
             hw = hardware.probe()
             return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), "osinfo": osinfo.info(), "data": datasource.info(),
-                    "version": VERSION, "cached_isos": jobs.cached_isos()}
+                    "version": VERSION, "cached_isos": jobs.cached_isos(), "donate_url": datasource.donate_url()}
         if path == "/api/distros":
             items, online = scraper.all_distros()
             return {"items": items, "online": online, "catalog_date": datasource.info()["catalog"], "log": log_path()}
