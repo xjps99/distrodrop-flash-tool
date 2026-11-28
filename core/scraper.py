@@ -300,10 +300,18 @@ def details(slug: str, force: bool = False) -> dict:
         old = cache.get_any("d2:" + slug)
         if old:
             return old
-        for f in _fallback_list():
-            if f["slug"] == slug:
-                return {**f, "description": "", "mirrors": [], "releases": [], "offline": True}
-        return {"slug": slug, "name": slug, "mirrors": [], "releases": [], "offline": True}
+        return offline_details(slug)
+
+
+def offline_details(slug: str) -> dict:
+    """What we know without DistroWatch: the bundled catalog (incl. homepage + mirror links), else the fallback list."""
+    snap = catalog().get(slug)
+    if snap:
+        return {"description": "", "releases": [], **snap, "mirrors": list(snap.get("mirrors") or []), "offline": True}
+    for f in _fallback_list():
+        if f["slug"] == slug:
+            return {**f, "description": "", "mirrors": [], "releases": [], "offline": True}
+    return {"slug": slug, "name": slug, "mirrors": [], "releases": [], "offline": True}
 
 
 # --------------------------------------------------------------------------- logos

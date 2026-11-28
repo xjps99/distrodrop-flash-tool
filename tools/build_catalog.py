@@ -23,6 +23,11 @@ for n, it in enumerate(items, 1):
         failed += 1
     row = {"slug": it["slug"], "name": d.get("name") or it["name"], "rank": it.get("rank"), "hits": it.get("hits")}
     row.update(scraper.summary(d))
+    # where to look for downloads, so the app and the download audit work without DistroWatch
+    if d.get("homepage"):
+        row["homepage"] = d["homepage"]
+    if d.get("mirrors"):
+        row["mirrors"] = d["mirrors"][:8]
     out.append(row)
     if n % 25 == 0:
         print(f"{n}/{len(items)} ({failed} failed)", flush=True)

@@ -19,6 +19,11 @@ if a.limit:
     items = items[:a.limit]
 
 
+# Never hit DistroWatch from the audit: use the catalog's homepage + mirror links instead
+scraper.details = lambda slug, force=False: scraper.offline_details(slug)
+resolver.scraper.details = scraper.details
+
+
 def check(it):
     t0 = time.time()
     try:
