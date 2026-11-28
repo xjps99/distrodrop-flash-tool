@@ -1034,7 +1034,7 @@ def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> No
             s -= 8
         if any(k in ed for k in ("desktop", "live", "workstation", "cinnamon")):
             s += 6
-        if c.get("prerelease") or re.search(r"pre-release|beta|\brc\d*\b|alpha|daily|testing", ed + " " + c["filename"].lower()):
+        if c.get("prerelease") or re.search(r"pre-release|beta|\brc\d*\b|alpha|daily|testing|ghtest|nightly|snapshot", ed + " " + c["filename"].lower()):
             s -= 25
             why.append("Pre-release build")
         if "recommended" in ed:
