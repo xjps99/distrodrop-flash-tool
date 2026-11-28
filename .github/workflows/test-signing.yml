@@ -1,0 +1,21 @@
+name: Test release signing
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign and verify a test file with RELEASE_SIGNING_KEY
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          [ -n "$RELEASE_SIGNING_KEY" ] || { echo "::error::RELEASE_SIGNING_KEY is not set"; exit 1; }
+          python3 tools/write_ssh_key.py RELEASE_SIGNING_KEY ~/.ssh/release_key
+          echo "Key fingerprint:"; ssh-keygen -lf ~/.ssh/release_key
+          echo "test $(date)" > t.txt
+          ssh-keygen -Y sign -f ~/.ssh/release_key -n file t.txt
+          ssh-keygen -Y verify -f packaging/allowed_signers -I releases@distrodrop -n file -s t.txt.sig < t.txt
+          rm -f ~/.ssh/release_key
