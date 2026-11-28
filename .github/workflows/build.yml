@@ -41,7 +41,7 @@ jobs:
         continue-on-error: true
       - run: python tools/pull_data.py
         continue-on-error: true
-      - run: pip install pyinstaller zstandard
+      - run: pip install pyinstaller zstandard cryptography
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - name: Add version to file name
         shell: bash
@@ -71,7 +71,7 @@ jobs:
         continue-on-error: true
       - run: python tools/pull_data.py
         continue-on-error: true
-      - run: pip install pyinstaller zstandard
+      - run: pip install pyinstaller zstandard cryptography
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
       - name: Zip app (version in file name)
         run: |
