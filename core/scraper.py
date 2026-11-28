@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """DistroWatch scraper.
 
 * ranking()      – the popularity table (rank, slug, name, hits/day)

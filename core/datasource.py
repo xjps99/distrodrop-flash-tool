@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """DistroDrop's own data: the distro catalog, verified download links and reviewed manual sources.
 
 Nothing here talks to DistroWatch. A copy of every file ships inside the app (data/), and a newer

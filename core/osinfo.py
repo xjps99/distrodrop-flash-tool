@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """ISO download links from osinfo-db, the libosinfo community OS database.
 
 osinfo-db (https://gitlab.com/libosinfo/osinfo-db) powers GNOME Boxes and virt-manager.

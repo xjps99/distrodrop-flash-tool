@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Mirror handling: known alternate mirrors, speed probes, a quick race before each download,
 and a per-computer memory of servers that were slow or failed.
 

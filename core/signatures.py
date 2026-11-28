@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Which distros sign their releases, with which keys, and where the signatures live.
 
 Fingerprints are pinned here; they were taken from each project's official verification page:
