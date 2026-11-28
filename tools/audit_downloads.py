@@ -38,16 +38,16 @@ def gentle_probe(url, size):
     """One sample at a time per site (SourceForge rate-limits bursts), 2 MB, and a pause after."""
     h = "sourceforge" if "sourceforge" in url else mirrors.host(url)
     with _hl:
-        sem = _host_locks.setdefault(h, threading.Semaphore(1))
+        sem = _host_locks.setdefault(h, threading.Semaphore(2 if h == "sourceforge" else 1))
     with sem:
         s_ = mirrors.probe(url, size, nbytes=2 << 20, timeout=12, deadline=8)
-        time.sleep(1.0 if h == "sourceforge" else 0.2)
+        time.sleep(0.5 if h == "sourceforge" else 0.1)
         return s_
 
 
 def rank_mirrors(x):
     """Sample every mirror of a file, drop broken ones and crawlers, fastest first."""
-    urls = list(dict.fromkeys([x["url"]] + list(x.get("alt_urls") or [])))[:6]
+    urls = list(dict.fromkeys([x["url"]] + list(x.get("alt_urls") or [])))[:4 if "sourceforge" in x["url"] else 6]
     speeds = [gentle_probe(u, x.get("size")) for u in urls]
     good = sorted([(s, u) for s, u in zip(speeds, urls) if s], key=lambda t: -t[0])
     if not good:
@@ -102,7 +102,7 @@ print("ranking mirrors…", flush=True)
 
 def rank_all(r):
     live = r.pop("_live", None) or []
-    for x in live[:3]:
+    for x in live[:1 if live and "sourceforge" in live[0]["url"] else 2]:
         try:
             rank_mirrors(x)
         except Exception:  # noqa: BLE001
@@ -115,8 +115,10 @@ def rank_all(r):
         r["sample"] = [x["url"] for x in live[:2]]
 
 
-with cf.ThreadPoolExecutor(max_workers=4) as ex:
+t_rank = time.time()
+with cf.ThreadPoolExecutor(max_workers=8) as ex:
     list(ex.map(rank_all, results))
+print(f"mirrors ranked in {int(time.time() - t_rank)}s", flush=True)
 
 results.sort(key=lambda r: (r["rank"] is None, r["rank"] or 0, r["name"].lower()))
 os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
