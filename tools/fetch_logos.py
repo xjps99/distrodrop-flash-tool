@@ -22,8 +22,19 @@ items = json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf
 missing_only = "--missing-only" in sys.argv
 
 
+def svg_to_png(data: bytes) -> bytes | None:
+    try:
+        import cairosvg
+        return to_png(cairosvg.svg2png(bytestring=data, output_width=256), min_side=16)
+    except Exception:
+        return None
+
+
 def to_png(data: bytes, min_side: int = 32) -> bytes | None:
-    """Normalise any raster icon (PNG/ICO/JPEG/WebP/GIF) to a square 128x128 PNG."""
+    """Normalise any raster icon (PNG/ICO/JPEG/WebP/GIF) or SVG to a square 128x128 PNG."""
+    head = data[:400].lstrip().lower()
+    if head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in data[:2000].lower()):
+        return svg_to_png(data)
     if not Image:
         return data if data[:8] == b"\x89PNG\r\n\x1a\n" else None
     try:
@@ -61,9 +72,11 @@ def site_icon(homepage: str) -> bytes | None:
     for tag in re.findall(r"<link\b[^>]+>", html, re.I):
         rel = (re.search(r'rel=["\']([^"\']+)', tag, re.I) or [None, ""])[1].lower()
         href = (re.search(r'href=["\']([^"\']+)', tag, re.I) or [None, ""])[1]
-        if not href or "icon" not in rel or href.lower().endswith(".svg"):
+        if not href or "icon" not in rel or "mask-icon" in rel:
             continue
         size = max([int(x) for x in re.findall(r"(\d+)x\d+", tag)] or [0])
+        if href.lower().split("?")[0].endswith(".svg"):
+            size = 120                                   # scalable: better than small favicons
         score = size + (500 if "apple-touch" in rel else 0)
         cands.append((score, urllib.parse.urljoin(final, href)))
     og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html, re.I)
