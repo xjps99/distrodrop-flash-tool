@@ -6,7 +6,7 @@ Writes docs/download-audit.md (human report) and docs/download-audit.json (raw r
 import argparse, concurrent.futures as cf, json, os, sys, time
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from core import jobs, resolver, scraper  # noqa: E402
+from core import jobs, mirrors, resolver, scraper  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--workers", type=int, default=8)
@@ -25,6 +25,26 @@ scraper.details = lambda slug, force=False: scraper.offline_details(slug)
 resolver.scraper.details = scraper.details
 
 
+MIN_SPEED = 100 * 1024   # a mirror slower than this from a GitHub runner is dropped if a faster one exists
+
+
+def rank_mirrors(x):
+    """Sample every mirror of a file, drop broken ones and crawlers, fastest first."""
+    urls = list(dict.fromkeys([x["url"]] + list(x.get("alt_urls") or [])))[:8]
+    with cf.ThreadPoolExecutor(max_workers=len(urls)) as ex:
+        speeds = list(ex.map(lambda u: mirrors.probe(u, x.get("size"), nbytes=4 << 20, timeout=12, deadline=10), urls))
+    good = sorted([(s, u) for s, u in zip(speeds, urls) if s], key=lambda t: -t[0])
+    if not good:
+        return
+    best = good[0][0]
+    keep = [u for s_, u in good if s_ >= MIN_SPEED or s_ == best]
+    if keep[0] != x["url"]:
+        x.pop("final_url", None)
+    x["url"], x["alt_urls"] = keep[0], keep[1:6]
+    x["mirror_kbps"] = int(best / 1024)
+    x["mirrors_checked"] = True
+
+
 def check(it):
     t0 = time.time()
     try:
@@ -36,10 +56,18 @@ def check(it):
                 x["published_sha256"] = jobs.find_sha256(x)
             except Exception:  # noqa: BLE001
                 pass
+        for x in live[:6]:
+            try:
+                rank_mirrors(x)
+            except Exception:  # noqa: BLE001
+                pass
+        top = live[0] if live else {}
         res = {"method": r["method"], "found": len(c), "live": len(live), "error": r["error"],
                "candidates": [{k: x[k] for k in resolver.CAND_KEYS if x.get(k) not in (None, "", [])} for x in live[:30]],
                "sample": [x["url"] for x in (live or c)[:2]],
-               "archs": sorted({x["arch"] for x in live or c})}
+               "archs": sorted({x["arch"] for x in live or c}),
+               "mirrors": 1 + len(top.get("alt_urls") or []) if top else 0,
+               "kbps": top.get("mirror_kbps")}
     except Exception as e:  # noqa: BLE001
         res = {"method": "crash", "found": 0, "live": 0, "error": f"{type(e).__name__}: {e}", "sample": [], "archs": []}
     res.update(slug=it["slug"], name=it["name"], rank=it.get("rank"), status=it.get("status") or "",
@@ -96,6 +124,15 @@ md = [f"# Download audit — {time.strftime('%Y-%m-%d')}", "",
 md += table([r for r in results if r["result"] == "none" and active(r)], "Error")
 md += ["", "## Links found but none reachable — active distros", ""]
 md += table([r for r in results if r["result"] == "unverified" and active(r)], "Source")
+single = [r for r in results if r["result"] == "ok" and r.get("mirrors") == 1]
+slow = sorted([r for r in results if r["result"] == "ok" and r.get("kbps") is not None and r["kbps"] < 1024],
+              key=lambda r: r["kbps"])
+md += ["", f"## Single-source downloads ({len(single)}) — no backup mirror if this server stalls", ""]
+md += [f'- {r["name"]} (`{r["slug"]}`): {r["sample"][0].split("/")[2] if r["sample"] else ""}'
+       f'{" — " + str(r["kbps"]) + " KB/s" if r.get("kbps") else ""}' for r in single]
+md += ["", f"## Slowest fastest-mirror (under 1 MB/s from GitHub's US runners) ({len(slow)})", ""]
+md += [f'- {r["name"]} (`{r["slug"]}`): {r["kbps"]} KB/s via {r["sample"][0].split("/")[2] if r["sample"] else ""}'
+       for r in slow]
 md += ["", "## Nothing found — discontinued / dormant distros", ""]
 md += table([r for r in results if r["result"] == "none" and not active(r)], "Error")
 with open(os.path.join(ROOT, "docs", "download-audit.md"), "w", encoding="utf-8") as f:
