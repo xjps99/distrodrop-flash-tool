@@ -11,14 +11,14 @@ ap.add_argument("--delay", type=float, default=1.0, help="seconds between page r
 ap.add_argument("--limit", type=int, default=0)
 a = ap.parse_args()
 
-items, online = scraper.all_distros()
+items, online = scraper._all_distros_live()
 if not online or len(items) < 300:
     sys.exit(f"DistroWatch list unavailable or too short ({len(items)} items, online={online})")
 if a.limit:
     items = items[:a.limit]
 out, failed = [], 0
 for n, it in enumerate(items, 1):
-    d = scraper.details(it["slug"], force=True)
+    d = scraper.details(it["slug"], force=True, live=True)
     if d.get("offline"):
         failed += 1
     row = {"slug": it["slug"], "name": d.get("name") or it["name"], "rank": it.get("rank"), "hits": it.get("hits")}
@@ -28,6 +28,8 @@ for n, it in enumerate(items, 1):
         row["homepage"] = d["homepage"]
     if d.get("mirrors"):
         row["mirrors"] = d["mirrors"][:8]
+    if d.get("description"):
+        row["description"] = d["description"][:700]
     out.append(row)
     if n % 25 == 0:
         print(f"{n}/{len(items)} ({failed} failed)", flush=True)

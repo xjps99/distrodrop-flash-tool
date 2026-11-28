@@ -279,3 +279,15 @@ details.log pre{max-height:200px;overflow:auto;font:11.5px/1.6 var(--mono);color
 .card .skel-line{height:10px;width:70%;border-radius:5px;margin-top:7px;background:linear-gradient(90deg,var(--line) 0%,var(--line2) 50%,var(--line) 100%);background-size:200% 100%;animation:shimmer 1.4s infinite linear}
 @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 .card .meta .ver{color:var(--a1)}
+
+.guided{margin-top:4px}.guided b{color:var(--text)}
+.guided-steps{margin:10px 0 0;padding-left:20px;display:grid;gap:10px}
+.guided-steps li{line-height:1.5}
+.btnrow{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.btnrow .text{flex:1;min-width:260px}
+.small-note{font-size:12.5px;margin-top:10px}.small-note a{color:var(--a1)}
+.saved-note{margin-top:12px}
+.callout.ok{border-color:rgba(80,220,170,.35);background:rgba(80,220,170,.07)}
+.callout.plain{border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.btn.sm{height:34px;padding:0 14px;font-size:12.5px}
+.guided ol{color:inherit}

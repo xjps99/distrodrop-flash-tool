@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 *.spec.bak
 data/osinfo-index.json
+out/

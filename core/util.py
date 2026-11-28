@@ -41,9 +41,17 @@ def iso_dir() -> str:
     return path
 
 
+APP_UA = "DistroDrop (+https://github.com/xjps99/distrodrop-data)"
+
+
 def _ua_for(url: str) -> str:
     # SourceForge serves a countdown web page to browsers but a direct redirect to download tools
-    return "Wget/1.21.4" if "sourceforge.net" in url else UA
+    if "sourceforge.net" in url:
+        return "Wget/1.21.4"
+    # Our own data, GitHub's API and DistroWatch get an honest app name
+    if any(h in url for h in ("raw.githubusercontent.com/xjps99", "api.github.com", "distrowatch.com")):
+        return APP_UA
+    return UA
 
 
 def _open(url: str, method: str = "GET", headers: dict | None = None, timeout: float = 20):
