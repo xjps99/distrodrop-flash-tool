@@ -80,7 +80,24 @@ jobs:
           DATA_DEPLOY_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
         run: |
           if [ -z "$DATA_DEPLOY_KEY" ]; then echo "::notice::DATA_DEPLOY_KEY not set; results kept as the 'public-data' artifact"; exit 0; fi
-          mkdir -p ~/.ssh && printf '%s\n' "$DATA_DEPLOY_KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import os, re
+          raw = os.environ["DATA_DEPLOY_KEY"].replace("\r", "").strip()
+          lines = raw.split("\n")
+          print(f"secret shape: {len(raw)} chars, {len(lines)} line(s); "
+                f"starts with BEGIN marker: {raw.startswith('-----BEGIN OPENSSH PRIVATE KEY-----')}; "
+                f"ends with END marker: {raw.endswith('-----END OPENSSH PRIVATE KEY-----')}; "
+                f"looks like a PUBLIC key: {raw.startswith('ssh-')}")
+          m = re.search(r"-----BEGIN OPENSSH PRIVATE KEY-----(.*?)-----END OPENSSH PRIVATE KEY-----", raw, re.S)
+          if m:  # rebuild cleanly even if newlines were squashed into spaces
+              body = "".join(m.group(1).split())
+              raw = "-----BEGIN OPENSSH PRIVATE KEY-----\n" + "\n".join(body[i:i + 70] for i in range(0, len(body), 70)) + "\n-----END OPENSSH PRIVATE KEY-----"
+          path = os.path.expanduser("~/.ssh/data_key")
+          with open(path, "w") as f:
+              f.write(raw + "\n")
+          os.chmod(path, 0o600)
+          PY
           echo "Key fingerprint (public, safe to show):"; ssh-keygen -lf ~/.ssh/data_key || { echo "::error::DATA_DEPLOY_KEY is not a valid private key (check it was pasted whole, from -----BEGIN to -----END)"; exit 1; }
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key -o StrictHostKeyChecking=accept-new"
           git clone --depth 1 git@github.com:xjps99/distrodrop-data.git pub
