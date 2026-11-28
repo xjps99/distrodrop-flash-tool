@@ -29,6 +29,10 @@ Browse 550+ Linux and BSD distributions, pick one, and DistroDrop finds the righ
 
 <sub>The screenshots use sample hardware and drive data. To regenerate them, run <code>docs/screenshots/make_screenshots.py</code>.</sub>
 
+## Support DistroDrop
+
+DistroDrop is free. If it saved you some time and you'd like to help keep it going, you can [buy me a coffee on Ko-fi](https://ko-fi.com/xjps99). The app also has a **Donate** button at the bottom of the sidebar.
+
 ## Download and verify
 
 Get the build for your system from the [latest release](../../releases), then check it's genuine before running it (details in [Verifying a DistroDrop download](#verifying-a-distrodrop-download)):
