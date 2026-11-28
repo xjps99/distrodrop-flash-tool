@@ -879,6 +879,25 @@ def _recheck(cands: list[dict]) -> list[dict]:
     return live
 
 
+# Official primaries that are often slow or overloaded -> well-connected mirrors of the same tree.
+# Used as fallbacks when the first server stalls (the download switches automatically).
+MIRROR_ALTS = {
+    "https://download.artixlinux.org/iso/": ["https://mirrors.dotsrc.org/artix-linux/iso/",
+                                            "https://mirrors.ocf.berkeley.edu/artix-iso/",
+                                            "https://artix.unixpeople.org/iso/"],
+}
+MIRROR_ALTS["https://mirror3.artixlinux.org/iso/"] = MIRROR_ALTS["https://download.artixlinux.org/iso/"]
+
+
+def _add_mirror_alts(c: dict):
+    for prefix, alts in MIRROR_ALTS.items():
+        if c.get("url", "").startswith(prefix):
+            rest = c["url"][len(prefix):]
+            extra = [a + rest for a in alts if a + rest not in c.get("alt_urls", [])]
+            c["alt_urls"] = extra + [u for u in c.get("alt_urls", []) if u != c["url"]]
+            return
+
+
 def _annotate(slug: str, d: dict, cands: list[dict]):
     """slug + download page for verification/compare links, and the checksum recorded by the weekly check."""
     page = (d.get("mirrors") or [None])[0] or d.get("homepage")
@@ -892,6 +911,7 @@ def _annotate(slug: str, d: dict, cands: list[dict]):
     signer = signatures.KEYS[sch[0]][0] if sch and signatures.keys_for(sch[0]) else None
     for c in cands:
         c["slug"] = slug
+        _add_mirror_alts(c)
         c.setdefault("download_page", page)
         if signer:
             c["signed_by"] = signer

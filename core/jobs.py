@@ -133,16 +133,27 @@ def download(job: Job, c: dict) -> str:
         try:
             if i:
                 job.note(f"Trying mirror {i + 1}: {u.split('/')[2]}")
-            return _download_one(job, c, u)
+            return _download_one(job, c, u, has_fallback=i < len(urls) - 1)
         except Cancelled:
             raise
+        except SlowMirror as e:
+            last = e
+            job.note(f"{u.split('/')[2]} is too slow ({e}); switching mirror, keeping what's downloaded")
         except Exception as e:  # noqa: BLE001
             last = e
             job.note(f"Mirror failed ({u.split('/')[2]}): {e}")
     raise last or RuntimeError("Download failed")
 
 
-def _download_one(job: Job, c: dict, url: str) -> str:
+class SlowMirror(RuntimeError):
+    pass
+
+
+SLOW_WINDOW = 60          # seconds
+SLOW_MIN_BYTES = 3 << 20  # under ~50 KB/s for a whole minute counts as stalled
+
+
+def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> str:
     safe = re.sub(r"[^\w.\-+]", "_", c["filename"]) or "image.iso"
     if not (safe.lower().endswith((".iso", ".img")) or compress.compression_of(safe)):
         safe += ".iso"
@@ -174,15 +185,22 @@ def _download_one(job: Job, c: dict, url: str) -> str:
         job.total_bytes = total or expected or 0
         job.done_bytes = have
         m = Meter(job)
+        win_t, win_b = time.time(), have
         with open(part, "ab" if have else "wb") as f:
             while True:
                 job.check()
-                chunk = r.read(1024 * 1024)
+                # read1 returns whatever has arrived, so progress shows even on a slow server
+                chunk = r.read1(256 * 1024) if hasattr(r, "read1") else r.read(256 * 1024)
                 if not chunk:
                     break
                 f.write(chunk)
                 have += len(chunk)
                 m.update(have)
+                now = time.time()
+                if now - win_t >= SLOW_WINDOW:
+                    if has_fallback and have - win_b < SLOW_MIN_BYTES:
+                        raise SlowMirror(f"only {(have - win_b) // 1024} KB in the last minute")
+                    win_t, win_b = now, have
     if job.total_bytes and have != job.total_bytes:
         raise RuntimeError(f"Download incomplete ({have} of {job.total_bytes} bytes). Try again to resume.")
     os.replace(part, dest)
