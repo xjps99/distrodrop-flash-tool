@@ -1,0 +1,33 @@
+name: Signing keys
+
+# Refresh distro release-signing keys (pinned fingerprints only) and test signature checks on real releases.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 5 1 * *"
+  push:
+    paths: ["core/signatures.py", "core/pgp.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - run: python tests/test_pgp.py
+      - run: python tools/fetch_keys.py
+      - name: Commit keys
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/keys
+          git diff --cached --quiet || (git commit -m "Refresh distro signing keys" && git pull --rebase && git push)
+      - name: Test signatures on real releases
+        run: python tools/test_signatures.py
