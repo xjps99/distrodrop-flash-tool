@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install zstandard pillow
+      - run: pip install zstandard pillow cairosvg
       - name: Catalog (DistroWatch, 1 page/s)
         if: (github.event_name == 'schedule' || inputs.crawl) && !inputs.publish_only
         continue-on-error: true   # if DistroWatch is unreachable, keep last week's catalog
