@@ -2,7 +2,7 @@
 
 Browse 550+ Linux and BSD distributions, pick one, and DistroDrop finds the right image for your hardware, downloads it, **checks the publisher's signature or checksum**, and writes it to a USB drive. All of that happens in one window.
 
-> **Alpha:** flashing erases the selected drive. Try it with a spare USB stick first.
+> **Beta:** flashing erases the selected drive. Try it with a spare USB stick first.
 
 ![Browsing the distribution catalog](docs/screenshots/1-browse.png)
 
