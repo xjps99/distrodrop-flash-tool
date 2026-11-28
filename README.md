@@ -87,15 +87,37 @@ Downloaded ISOs and caches are stored in:
 - macOS: `~/Library/Application Support/DistroDrop`
 - Windows: `%LOCALAPPDATA%\DistroDrop`
 
-### Verifying a download
+### Verifying a DistroDrop download
 
-Every release includes `DistroDrop-<version>-SHA256SUMS.txt`. Put it in the same folder as the file you downloaded, then:
+Every release includes `DistroDrop-<version>-SHA256SUMS.txt` and, once release signing is set up, its signature `DistroDrop-<version>-SHA256SUMS.txt.sig`.
 
-- **Linux:** `sha256sum -c --ignore-missing DistroDrop-*-SHA256SUMS.txt`
+**1. Check the signature** (proves the checksums came from this project's release workflow). Save [`packaging/allowed_signers`](packaging/allowed_signers) next to the downloads, then:
+
+```
+ssh-keygen -Y verify -f allowed_signers -I releases@distrodrop -n file \
+  -s DistroDrop-<version>-SHA256SUMS.txt.sig < DistroDrop-<version>-SHA256SUMS.txt
+```
+
+It must print `Good "file" signature for releases@distrodrop`. `ssh-keygen` ships with Linux, macOS and Windows 10/11.
+
+**2. Check the hash** of the file you downloaded against that list:
+
+- **Linux:** `sha256sum -c --ignore-missing DistroDrop-*-SHA256SUMS.txt`, or in Dolphin: right-click → Properties → **Checksums**, paste the hash
 - **macOS:** `shasum -a 256 -c --ignore-missing DistroDrop-*-SHA256SUMS.txt`
-- **Windows (PowerShell):** `Get-FileHash .\DistroDrop-*-windows-x64.exe` and compare with the line in the file
+- **Windows:** `Get-FileHash .\DistroDrop-*-windows-x64.exe` (PowerShell), or 7-Zip: right-click → CRC SHA → SHA-256
 
-GitHub also shows each file's SHA-256 next to it on the release page.
+GitHub also shows each file's SHA-256 on the release page.
+
+### How DistroDrop verifies the images it downloads
+
+| Badge | Meaning |
+|---|---|
+| **Signed** | The publisher's OpenPGP signature checks out. Keys are bundled in the app with fingerprints pinned from each project's official verification page: Ubuntu and its flavours, Debian, Fedora, Linux Mint, Kali, openSUSE, Arch, Tails, AlmaLinux and Rocky. A hacked website can't fake this. |
+| **Verified** | Matches the SHA-256 the publisher lists next to the download (or the one DistroDrop's weekly check recorded, if the publisher no longer lists it). |
+| **Checksum changed** | The publisher's checksum for the same file differs from the one recorded by the weekly check. You're asked before anything is written. |
+| **Not verified** | The project publishes nothing to check against. You're asked before anything is written. |
+
+A bad signature or a checksum mismatch deletes the download and stops. Every image's full SHA-256 is shown with a Copy button and a link to compare it on the project's site.
 
 ## Safety notes
 

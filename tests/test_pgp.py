@@ -41,6 +41,13 @@ def sign(priv, keybody, data, sigtype=0, algo=1):
         s = priv.sign(d); sig = mpi(s[:32]) + mpi(s[32:])
     return P(2, trailer + struct.pack(">H", len(unhashed)) + unhashed + d[:2] + sig)
 
+def sign_v3(priv, keybody, data):
+    created = struct.pack(">I", int(time.time()))
+    h = hashlib.sha256(data); h.update(b"\x00" + created); d = h.digest()
+    s = priv.sign(d, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))
+    body = bytes([3, 5, 0]) + created + bytes.fromhex(fpr(keybody))[-8:] + bytes([1, 8]) + d[:2] + mpi(s)
+    return P(2, body)
+
 ok = 0
 for name, (priv, kb, algo) in {"RSA": (*rsa_key(), 1), "Ed25519": (*ed_key(), 22)}.items():
     keyfile = armor("PUBLIC KEY BLOCK", P(6, kb) + P(13, b"Test <t@example.org>"))
@@ -71,5 +78,10 @@ for name, (priv, kb, algo) in {"RSA": (*rsa_key(), 1), "Ed25519": (*ed_key(), 22
     sv = pgp.StreamVerifier(armor("SIGNATURE", sign(priv, kb, big, 0, algo)), keys); sv.feed(big[:-1] + b"\0")
     try: sv.result(); raise SystemExit("tampered stream accepted!")
     except pgp.PGPError: ok += 1
+    if algo == 1:   # v3 signature (RSA only, as used by openSUSE)
+        v3 = armor("SIGNATURE", sign_v3(priv, kb, data))
+        assert pgp.verify_detached(data, v3, keys).fingerprint == fpr(kb); ok += 1
+        try: pgp.verify_detached(data + b"!", v3, keys); raise SystemExit("tampered v3 accepted!")
+        except pgp.PGPError: ok += 1
     print(f"{name}: all checks passed")
 print(f"{ok} assertions OK")
