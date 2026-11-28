@@ -1,6 +1,6 @@
 # Distros without automatic downloads
 
-From the download check of 2026-11-28: 133 of 556 distros (phone-only OSes excluded), most popular first.
+From the download check of 2026-11-28: 129 of 556 distros (phone-only OSes excluded), most popular first.
 
 How to fix one: open the download page, find where the images really are, and either
 - use **Find it on the project's download page** in the app and click **Share this fix**, or
@@ -8,9 +8,6 @@ How to fix one: open the download page, find where the images really are, and ei
 
 | Rank | Distro | Download page (from DistroWatch) | Problem |
 |---:|---|---|---|
-| 25 | pearOS (`pearos`) | https://pearos.xyz/#get | No images found |
-| 36 | Puppy Linux (`puppy`) | https://puppylinux-woof-ce.github.io/index.html#download | No images found |
-| 38 | Mageia (`mageia`) | https://mageia.org/en/downloads/ | 1 link(s) found, none responded |
 | 47 | HackerOS (`hackeros`) | https://hackeros-linux-system.github.io/HackerOS-Website/download.html | No images found |
 | 49 | KDE Linux (`kdelinux`) | https://files.kde.org/kde-linux/ | No images found |
 | 69 | Red Hat Enterprise Linux (`redhat`) | https://access.redhat.com/site/downloads/ | No images found |
