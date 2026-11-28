@@ -121,17 +121,18 @@ def _force_ipv4():
     socket.getaddrinfo = v4_first
 
 
-def http_get(url: str, timeout: float = 20, max_bytes: int = 8 * 1024 * 1024) -> tuple[bytes, str]:
+def http_get(url: str, timeout: float = 20, max_bytes: int = 8 * 1024 * 1024,
+             headers: dict | None = None) -> tuple[bytes, str]:
     """GET a (small) resource. Returns (body, final_url)."""
-    with _open(url, timeout=timeout) as r:
+    with _open(url, timeout=timeout, headers=headers) as r:
         data = r.read(max_bytes)
         if r.headers.get("Content-Encoding") == "gzip":
             data = gzip.decompress(data)
         return data, r.geturl()
 
 
-def http_text(url: str, timeout: float = 20) -> tuple[str, str]:
-    data, final = http_get(url, timeout=timeout)
+def http_text(url: str, timeout: float = 20, headers: dict | None = None) -> tuple[str, str]:
+    data, final = http_get(url, timeout=timeout, headers=headers)
     for enc in ("utf-8", "latin-1"):
         try:
             return data.decode(enc), final
@@ -140,8 +141,8 @@ def http_text(url: str, timeout: float = 20) -> tuple[str, str]:
     return data.decode("utf-8", "replace"), final
 
 
-def http_json(url: str, timeout: float = 20):
-    text, _ = http_text(url, timeout=timeout)
+def http_json(url: str, timeout: float = 20, headers: dict | None = None):
+    text, _ = http_text(url, timeout=timeout, headers=headers)
     return json.loads(text)
 
 
