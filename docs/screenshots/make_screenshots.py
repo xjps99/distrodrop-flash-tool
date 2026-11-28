@@ -16,7 +16,7 @@ SYSTEM = {"hardware": {"os": "linux", "os_label": "Linux Mint 22.2", "arch": "x8
           "cpu": "AMD Ryzen 7 7700X 8-Core Processor", "cores": 16, "ram": 32e9, "firmware": "UEFI",
           "secure_boot": "Off", "gpus": ["NVIDIA GeForce RTX 4070"], "gpu_vendors": ["NVIDIA"],
           "admin": False, "apple_silicon": False},
-          "flasher": "dd (coreutils) via pkexec/sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.1.3-alpha",
+          "flasher": "dd (coreutils) via pkexec/sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.1.6-alpha",
           "cached_isos": []}
 ITEMS = _fallback_list()
 LATEST = {"cachyos": "261123", "mint": "22.3", "mx": "25.3", "endeavour": "2026.08.15", "debian": "13.4",
@@ -29,38 +29,54 @@ for n, i in enumerate(ITEMS):
     i.pop("fallback", None)
     i["hits"] = int(4800 / (1 + n * 0.35))
     i["latest"] = LATEST.get(i["slug"])
-DETAIL = {"slug": "popos", "name": "Pop!_OS", "based_on": ["Ubuntu (LTS)"], "desktop": ["COSMIC"],
-          "architecture": ["aarch64", "x86_64"], "category": ["Desktop", "Gaming", "Beginners", "Developers"], "origin": "USA",
-          "status": "Active", "homepage": "https://system76.com/pop/",
-          "description": "Pop!_OS is an Ubuntu-based distribution developed by System76. It ships with the "
-                         "COSMIC desktop, offers dedicated ISO images with NVIDIA drivers, and focuses on "
-                         "creators, developers and gamers.",
-          "releases": [{"version": "24.04", "date": None}, {"version": "22.04", "date": None}],
-          "mirrors": [], "latest": "24.04"}
-def c(fn, ver, ed, arch, size, rec=False, why=None):
-    return {"url": "https://iso.pop-os.org/" + fn, "filename": fn, "version": ver, "edition": ed, "arch": arch,
-            "size": size, "sha256": "x", "source": "api.pop-os.org", "recommended": rec,
-            "compatible": arch == "x86_64", "why": why or []}
-RESOLVE = {"slug": "popos", "name": "Pop!_OS", "method": "official release source", "error": None, "candidates": [
-    c("pop-os_24.04_amd64_nvidia_29.iso", "24.04", "NVIDIA", "x86_64", 3674210304, True, ["Includes NVIDIA drivers for your GPU"]),
-    c("pop-os_24.04_amd64_intel_29.iso", "24.04", "Intel / AMD", "x86_64", 3471862784),
-    c("pop-os_22.04_amd64_nvidia_51.iso", "22.04", "NVIDIA", "x86_64", 3112960000),
-    c("pop-os_22.04_amd64_intel_51.iso", "22.04", "Intel / AMD", "x86_64", 2873098240),
-    c("pop-os_24.04_arm64_intel_4.iso", "24.04", "Intel / AMD", "aarch64", 3045064704)]}
+PAGE = "https://www.linuxmint.com/download.php"
+DETAIL = {"slug": "mint", "name": "Linux Mint", "based_on": ["Ubuntu (LTS)", "Debian (Stable)"],
+          "desktop": ["Cinnamon", "MATE", "Xfce"], "architecture": ["x86_64"],
+          "category": ["Desktop", "Beginners", "Live Medium"], "origin": "Ireland", "status": "Active",
+          "homepage": "https://linuxmint.com/", "mirrors": [PAGE], "latest": "22.3",
+          "description": "Linux Mint is an Ubuntu-based distribution focused on being easy to use, with the "
+                         "Cinnamon, MATE and Xfce desktops, full multimedia support and its own tools.",
+          "releases": [{"version": "22.3", "date": None}, {"version": "22.2", "date": None}]}
+SHA = "a081ab202cfd6a2e0c5c7c4c6d1ac0d4d6e8f9b3c2a1f0e9d8c7b6a5f4e3d2c1"
+def c(fn, ver, ed, size, rec=False, why=None):
+    return {"url": "https://mirrors.edge.kernel.org/linuxmint/stable/22.3/" + fn, "filename": fn, "version": ver,
+            "edition": ed, "arch": "x86_64", "size": size, "checksum_url": "x", "source": "mirrors.edge.kernel.org",
+            "signed_by": "Linux Mint", "download_page": PAGE, "slug": "mint", "recommended": rec,
+            "compatible": True, "why": why or []}
+RESOLVE = {"slug": "mint", "name": "Linux Mint", "method": "links verified by DistroDrop's weekly check (2026-11-28)",
+           "error": None, "candidates": [
+    c("linuxmint-22.3-cinnamon-64bit.iso", "22.3", "Cinnamon", 2912317440, True, ["Flagship edition", "Matches this PC (x86_64)"]),
+    c("linuxmint-22.3-mate-64bit.iso", "22.3", "MATE", 2865823744),
+    c("linuxmint-22.3-xfce-64bit.iso", "22.3", "Xfce", 2799648768),
+    c("linuxmint-22.2-cinnamon-64bit.iso", "22.2", "Cinnamon", 2900000000)]}
 DRIVES = {"error": None, "drives": [
     {"id": "/dev/sdb", "device": "/dev/sdb", "name": "SanDisk Ultra Flair", "size": 32015679488, "bus": "USB",
      "mounts": ["/media/jon/SANDISK"], "labels": ["SANDISK"]},
     {"id": "/dev/sdc", "device": "/dev/sdc", "name": "Samsung BAR Plus", "size": 64023257088, "bus": "USB", "mounts": [], "labels": []},
     {"id": "/dev/sdd", "device": "/dev/sdd", "name": "Kingston DataTraveler", "size": 2002780160, "bus": "USB", "mounts": [], "labels": []}]}
 JOB_WRITE = {"id": "demo", "kind": "flash", "phase": "write", "phases": ["download", "verify", "write"],
-             "message": "Writing image to SanDisk Ultra Flair", "done": 2312000000, "total": 3674210304,
-             "speed": 38400000, "eta": 35, "error": None, "result": {"verified": True}, "cancellable": False,
-             "log": ["17:58:02 download: Downloading pop-os_24.04_amd64_nvidia_29.iso",
-                     "17:59:40 verify: Verifying SHA-256 checksum", "17:59:52 Checksum OK e0e5644c274976f7…",
-                     "17:59:58 Unmounting drive", "18:00:01 Writing image to SanDisk Ultra Flair"]}
-JOB_DONE = dict(JOB_WRITE, phase="done", message="All done!", done=3674210304,
-                result={"verified": True, "size": 3674210304, "drive": "SanDisk Ultra Flair",
-                        "path": "~/.cache/DistroDrop/isos/pop-os_24.04_amd64_nvidia_29.iso"})
+             "message": "Writing image to SanDisk Ultra Flair", "done": 1912000000, "total": 2912317440,
+             "speed": 38400000, "eta": 26, "error": None, "cancellable": False, "ask": None,
+             "result": {"status": "signed", "verified": True},
+             "log": ["21:58:02 download: Downloading linuxmint-22.3-cinnamon-64bit.iso",
+                     "21:59:30 verify: Checking signature",
+                     "21:59:41 Signature OK (Linux Mint, key 300F846BA25BAE09); SHA-256 " + SHA,
+                     "21:59:44 Unmounting drive", "21:59:46 Writing image to SanDisk Ultra Flair"]}
+JOB_DONE = dict(JOB_WRITE, phase="done", message="All done!", done=2912317440,
+                result={"status": "signed", "verified": True, "signer": "Linux Mint",
+                        "signer_fingerprint": "27DEB15644C6B3CF3BD7D291300F846BA25BAE09", "sha256": SHA,
+                        "size": 2912317440, "drive": "SanDisk Ultra Flair", "download_page": PAGE,
+                        "path": "~/.cache/DistroDrop/isos/linuxmint-22.3-cinnamon-64bit.iso"})
+JOB_UNVERIFIED = {"id": "demo2", "kind": "flash", "phase": "confirm", "phases": ["download", "verify", "confirm", "write"],
+                  "message": "This image can't be verified", "done": 0, "total": 0, "speed": 0, "eta": None,
+                  "error": None, "cancellable": True, "log": [],
+                  "result": {"status": "unverified", "sha256": "5c1e9b0f7d3a2e8c4b6a9d1f0e7c3b2a8d4f6e1c9b7a5d3f2e0c8b6a4d2f1e3c"},
+                  "ask": {"kind": "unverified", "title": "This image can't be verified",
+                          "why": "The project doesn't publish a checksum or signature for it, so DistroDrop can't confirm it "
+                                 "is the genuine, untampered file. Compare the SHA-256 below with the one on the project's "
+                                 "website if they list it anywhere, then decide.",
+                          "sha256": "5c1e9b0f7d3a2e8c4b6a9d1f0e7c3b2a8d4f6e1c9b7a5d3f2e0c8b6a4d2f1e3c",
+                          "download_page": "https://example-os.org/download"}}
 
 async def main():
     async with async_playwright() as p:
@@ -81,7 +97,7 @@ async def main():
         await pg.route("**/api/job?*", job_handler)
         await pg.goto(URL); await pg.wait_for_timeout(1200)
         await pg.screenshot(path=f"{OUT}/1-browse.png")
-        await pg.click('.card[data-slug="popos"]'); await pg.wait_for_timeout(900)
+        await pg.click('.card[data-slug="mint"]'); await pg.wait_for_timeout(900)
         await pg.screenshot(path=f"{OUT}/2-details.png")
         await pg.click("#btnFind"); await pg.wait_for_timeout(900)
         await pg.screenshot(path=f"{OUT}/3-images.png")
@@ -95,6 +111,16 @@ async def main():
         await pg.screenshot(path=f"{OUT}/6-flashing.png")
         job["v"] = JOB_DONE; await pg.wait_for_timeout(1500)
         await pg.screenshot(path=f"{OUT}/7-done.png")
+        # an image that can't be verified: DistroDrop stops and asks before writing
+        await pg.evaluate("clearTimeout(S.jobPoll); S.distro={slug:'exampleos',name:'ExampleOS'}; S.cand={filename:'exampleos-3.2-amd64.iso',version:'3.2',edition:'Standard'}; updateRail(); renderJob(" + json.dumps(JOB_UNVERIFIED) + ")")
+        await pg.wait_for_timeout(500)
+        await pg.screenshot(path=f"{OUT}/8-unverified.png")
+        # nothing found: guided 'find the download page' box
+        await pg.evaluate("S.distro={slug:'puppy',name:'Puppy Linux'}; S.cand=null; go(2); $('#imgTitle').textContent='Puppy Linux'; "
+                          "S.res={slug:'puppy',name:'Puppy Linux',candidates:[],error:'No images found automatically.',"
+                          "homepage:'https://puppylinux-woof-ce.github.io/',mirrors:['https://puppylinux-woof-ce.github.io/index.html#download']}; renderImages()")
+        await pg.wait_for_timeout(500)
+        await pg.screenshot(path=f"{OUT}/9-find-download.png")
         await b.close()
 
 asyncio.run(main())

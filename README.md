@@ -1,6 +1,6 @@
 # DistroDrop Flash Tool
 
-Browse every Linux distribution on DistroWatch, pick one, and DistroDrop finds the right ISO for your hardware, downloads it, verifies it, and writes it to a USB drive. All of that happens in one window.
+Browse 550+ Linux and BSD distributions, pick one, and DistroDrop finds the right image for your hardware, downloads it, **checks the publisher's signature or checksum**, and writes it to a USB drive. All of that happens in one window.
 
 > **Alpha:** flashing erases the selected drive. Try it with a spare USB stick first.
 
@@ -10,22 +10,38 @@ Browse every Linux distribution on DistroWatch, pick one, and DistroDrop finds t
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/2-details.png" alt="Distribution details"><br><sub><b>Distro details</b>: description, base, desktop, architectures and recent releases.</sub></td>
-    <td width="50%"><img src="docs/screenshots/3-images.png" alt="Image picker"><br><sub><b>Pick an image</b>: found from official sources and matched to your hardware, with one marked Recommended.</sub></td>
+    <td width="50%"><img src="docs/screenshots/2-details.png" alt="Distribution details"><br><sub><b>Distro details</b>: base, desktops, architectures and category at a glance.</sub></td>
+    <td width="50%"><img src="docs/screenshots/3-images.png" alt="Image picker"><br><sub><b>Pick an image</b>: matched to your hardware, one marked Recommended; <b>signed</b> means DistroDrop will check the publisher's OpenPGP signature.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/4-drive.png" alt="Drive selection"><br><sub><b>Choose a USB drive</b>: only removable drives are listed, and drives that are too small are disabled.</sub></td>
     <td><img src="docs/screenshots/5-confirm.png" alt="Erase confirmation"><br><sub><b>Confirm</b>: you have to type <code>ERASE</code> before anything is written.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/6-flashing.png" alt="Flashing progress"><br><sub><b>Flash</b>: download, SHA-256 check and write, with live speed and time remaining.</sub></td>
-    <td><img src="docs/screenshots/7-done.png" alt="Done"><br><sub><b>Done</b>: boot tips tailored to your machine.</sub></td>
+    <td><img src="docs/screenshots/6-flashing.png" alt="Flashing progress"><br><sub><b>Flash</b>: download, signature/checksum check, then write, with live speed and time remaining.</sub></td>
+    <td><img src="docs/screenshots/7-done.png" alt="Done, signed"><br><sub><b>Done</b>: the verification badge (here <b>Signed by Linux Mint</b>), the image's full SHA-256 with Copy and Compare buttons, and boot tips for your machine.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/8-unverified.png" alt="Unverified image confirmation"><br><sub><b>Can't be verified?</b> DistroDrop stops before writing and asks. Compare the SHA-256 on the project's site, then decide.</sub></td>
+    <td><img src="docs/screenshots/9-find-download.png" alt="Find the download page"><br><sub><b>Nothing found?</b> Open the project's download page, paste its address; DistroDrop remembers it and offers to share the fix.</sub></td>
   </tr>
 </table>
 
 <sub>The screenshots use sample hardware and drive data. To regenerate them, run <code>docs/screenshots/make_screenshots.py</code>.</sub>
 
-## Quick start
+## Download and verify
+
+Get the build for your system from the [latest release](../../releases), then check it's genuine before running it (details in [Verifying a DistroDrop download](#verifying-a-distrodrop-download)):
+
+```bash
+curl -O https://raw.githubusercontent.com/xjps99/distrodrop-data/main/allowed_signers
+ssh-keygen -Y verify -f allowed_signers -I releases@distrodrop -n file \
+  -s DistroDrop-<version>-SHA256SUMS.txt.sig < DistroDrop-<version>-SHA256SUMS.txt   # Good "file" signature ... 7JAiY2+jm...
+sha256sum -c --ignore-missing DistroDrop-<version>-SHA256SUMS.txt                   # ...AppImage: OK
+chmod +x DistroDrop-*-x86_64.AppImage && ./DistroDrop-*-x86_64.AppImage
+```
+
+## Run from source
 
 You need **Python 3.9+**. The app uses only the standard library, so there's nothing else to install.
 
