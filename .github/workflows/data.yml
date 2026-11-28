@@ -46,11 +46,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/review_fixes.py --out out/fix-report.json
-      - name: Commit catalog + audit report to this repo
+      - name: Commit catalog, verified links, logos + audit report to this repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json docs/download-audit.md docs/download-audit.json
+          cp out/links.json data/links.json 2>/dev/null || true
+          mkdir -p data/logos && cp out/logos/*.png data/logos/ 2>/dev/null || true
+          git add data/catalog.json data/links.json data/logos docs/download-audit.md docs/download-audit.json
           git diff --cached --quiet || (git commit -m "Weekly data refresh" && git pull --rebase && git push)
       - uses: actions/upload-artifact@v4
         with:
