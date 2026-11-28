@@ -184,6 +184,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Confirmation text did not match.")
             j = jobs.start_pipeline(b.get("candidate"), b.get("local_path"), drive_id)
             return {"id": j.id}
+        if path == "/api/confirm":
+            if not jobs.answer(b.get("id", ""), bool(b.get("ok"))):
+                raise ValueError("Nothing is waiting for confirmation.")
+            return {"ok": True}
         if path == "/api/cancel":
             j = jobs.JOBS.get(b.get("id", ""))
             if j:

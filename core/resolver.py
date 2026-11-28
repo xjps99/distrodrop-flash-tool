@@ -735,7 +735,8 @@ USER_SOURCES = "user-sources.json"
 FRESH_SEARCH = False   # the weekly check sets this: search from scratch instead of re-checking saved links
 RULE_KEYS = ("page", "folder", "github", "sourceforge", "json", "direct")
 CAND_KEYS = ("url", "filename", "version", "edition", "arch", "size", "sha256", "checksum_url", "source",
-             "compression", "alt_urls", "prerelease", "featured", "target", "gpu", "note", "min_ram", "eol")
+             "compression", "alt_urls", "prerelease", "featured", "target", "gpu", "note", "min_ram", "eol",
+             "published_sha256")
 
 
 def _user_sources_path() -> str:
@@ -878,6 +879,26 @@ def _recheck(cands: list[dict]) -> list[dict]:
     return live
 
 
+def _annotate(slug: str, d: dict, cands: list[dict]):
+    """slug + download page for verification/compare links, and the checksum recorded by the weekly check."""
+    page = (d.get("mirrors") or [None])[0] or d.get("homepage")
+    seen = {}
+    links = datasource.get("links.json")
+    for c in ((links.get("distros") or {}).get(slug) or {}).get("candidates", []):
+        if c.get("published_sha256"):
+            seen[c.get("filename")] = c["published_sha256"]
+    from . import signatures
+    sch = signatures.SCHEMES.get(slug)
+    signer = signatures.KEYS[sch[0]][0] if sch and signatures.keys_for(sch[0]) else None
+    for c in cands:
+        c["slug"] = slug
+        c.setdefault("download_page", page)
+        if signer:
+            c["signed_by"] = signer
+        if c.get("filename") in seen:
+            c["seen_sha256"], c["seen_date"] = seen[c["filename"]], links.get("built")
+
+
 def resolve(slug: str) -> dict:
     """Find images for slug. Order: this user's saved fix, links verified by the weekly check (re-checked),
     reviewed manual sources, osinfo-db, built-in official sources, then a live search of the distro's own
@@ -929,6 +950,7 @@ def resolve(slug: str) -> dict:
     if not cands and unverified:  # sizes couldn't be checked anywhere; show the best guess rather than nothing
         method, cands = unverified
     cands.sort(key=lambda c: (vkey(c["version"]), c["edition"]), reverse=True)
+    _annotate(slug, d, cands)
     return {"slug": slug, "name": d.get("name", slug), "method": method, "candidates": cands,
             "error": None if cands else (error or "No images found automatically."),
             "homepage": d.get("homepage"), "mirrors": d.get("mirrors", []) or DOWNLOAD_PAGES.get(slug, []),
@@ -952,6 +974,8 @@ def resolve_url(url: str, slug: str | None = None) -> dict:
     _sizes(cands)
     out = {"slug": slug or "custom", "name": d.get("name") or "Custom image", "method": "the address you entered",
            "candidates": cands, "error": None if cands else "No disk images found at that address."}
+    if slug:
+        _annotate(slug, d, cands)
     if slug and any(c.get("size") for c in cands):
         save_user_source(slug, rule)
         out["saved_rule"] = rule

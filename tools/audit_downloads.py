@@ -6,7 +6,7 @@ Writes docs/download-audit.md (human report) and docs/download-audit.json (raw r
 import argparse, concurrent.futures as cf, json, os, sys, time
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from core import resolver, scraper  # noqa: E402
+from core import jobs, resolver, scraper  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--workers", type=int, default=8)
@@ -31,6 +31,11 @@ def check(it):
         r = resolver.resolve(it["slug"])
         c = r["candidates"]
         live = [x for x in c if x.get("size")]
+        for x in live[:6]:   # record the publisher's checksum: the app warns if it later changes
+            try:
+                x["published_sha256"] = jobs.find_sha256(x)
+            except Exception:  # noqa: BLE001
+                pass
         res = {"method": r["method"], "found": len(c), "live": len(live), "error": r["error"],
                "candidates": [{k: x[k] for k in resolver.CAND_KEYS if x.get(k) not in (None, "", [])} for x in live[:30]],
                "sample": [x["url"] for x in (live or c)[:2]],

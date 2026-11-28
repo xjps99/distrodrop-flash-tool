@@ -75,7 +75,7 @@ SCHEMES: dict[str, tuple[str, tuple]] = {
     "kali": ("kali", ("sums", "SHA256SUMS", "SHA256SUMS.gpg")),
     "fedora": ("fedora", ("clearsigned", r"CHECKSUM$")),
     "alma": ("alma", ("clearsigned", r"^CHECKSUM$")),
-    "rocky": ("rocky", ("clearsigned", r"^CHECKSUM$")),
+    "rocky": ("rocky", ("asc", ".CHECKSUM", ".CHECKSUM.asc")),
     "opensuse": ("opensuse", ("asc", ".sha256", ".sha256.asc")),
     "arch": ("arch", ("image", "{url}.sig")),
     "tails": ("tails", ("image", "https://tails.net/torrents/files/{name}.sig")),
@@ -167,10 +167,22 @@ def prepare(slug: str | None, url: str, filename: str):
                     return Check(label, key.primary, expected_sha=sha)
             return None                                   # no signed checksum covers this image
         if kind == "asc":
-            sums_url = url.split("?")[0] + how[1]
-            sums = _get(sums_url)
-            key = pgp.verify_detached(sums, _get(url.split("?")[0] + how[2]), keys)
-            sha = _sha_for(sums, filename) or (re.match(rb"\s*([0-9a-fA-F]{64})", sums) or [None, None])[1]
+            u = url.split("?")[0]
+            # openSUSE's "-Current" names are aliases without their own signature; the matching "-Media" file is signed
+            variants = [u] + ([u.replace("-Current.", "-Media.")] if "-Current." in u else [])
+            sums = sig = None
+            for v in variants:
+                try:
+                    sig = _get(v + how[2])
+                    sums = _get(v + how[1])
+                    break
+                except Exception:  # noqa: BLE001
+                    continue
+            if sums is None:
+                return None
+            key = pgp.verify_detached(sums, sig, keys)
+            sha = _sha_for(sums, filename) or _sha_for(sums, v.rsplit("/", 1)[-1]) or \
+                (re.match(rb"\s*([0-9a-fA-F]{64})", sums) or [None, None])[1]
             if not sha:
                 raise SignatureError(f"{label}'s signed checksum doesn't cover {filename}")
             return Check(label, key.primary, expected_sha=sha.decode() if isinstance(sha, bytes) else sha)

@@ -291,3 +291,16 @@ details.log pre{max-height:200px;overflow:auto;font:11.5px/1.6 var(--mono);color
 .callout.plain{border:1px solid var(--line);background:rgba(255,255,255,.02)}
 .btn.sm{height:34px;padding:0 14px;font-size:12.5px}
 .guided ol{color:inherit}
+
+.vcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02);font-size:13px;margin-top:12px}
+.vcard.ok{border-color:rgba(80,220,170,.35);background:rgba(80,220,170,.06)}
+.vcard.warn{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)}
+.vhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.vbadge{font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.vbadge.ok{background:rgba(80,220,170,.16);color:#7ef0cf}.vbadge.warn{background:rgba(251,191,36,.16);color:#f6d27a}.vbadge.muted{background:rgba(255,255,255,.08);color:var(--muted)}
+.vtext{color:var(--text);opacity:.9;line-height:1.5}
+.vhash{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.vhash .k{color:var(--muted);font-size:12px;min-width:64px}
+.vhash code{font-size:11.5px;word-break:break-all;background:rgba(0,0,0,.25);padding:4px 7px;border-radius:6px;flex:1;min-width:260px;user-select:all}
+.sig-ok{color:#7ef0cf;font-weight:600}
+.confirm-wrap{max-width:820px}

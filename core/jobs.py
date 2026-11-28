@@ -14,7 +14,9 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from . import compress, drives
+import json
+
+from . import compress, drives, signatures
 from .hardware import is_admin
 from .util import OS_NAME, _ua_for, app_dir, http_text, iso_dir, log
 
@@ -41,6 +43,8 @@ class Job:
         self.cancellable = True
         self.started = time.time()
         self.log: list[str] = []
+        self.ask: dict | None = None       # set while waiting for the user to confirm something
+        self.answer: bool | None = None
         JOBS[self.id] = self
 
     def set_phase(self, phase, message="", total=0):
@@ -63,7 +67,17 @@ class Job:
         return {"id": self.id, "kind": self.kind, "phase": self.phase, "phases": self.phases,
                 "message": self.message, "done": self.done_bytes, "total": self.total_bytes,
                 "speed": self.speed, "eta": eta, "error": self.error, "result": self.result,
-                "cancellable": self.cancellable, "log": self.log[-30:]}
+                "cancellable": self.cancellable, "log": self.log[-30:], "ask": self.ask}
+
+    def confirm(self, question: dict) -> bool:
+        """Pause the pipeline until the user answers in the UI (or cancels)."""
+        self.ask, self.answer = question, None
+        self.set_phase("confirm", question.get("title", "Waiting for confirmation"))
+        while self.answer is None:
+            self.check()
+            time.sleep(0.3)
+        self.ask = None
+        return bool(self.answer)
 
 
 class Meter:
@@ -176,13 +190,84 @@ def _download_one(job: Job, c: dict, url: str) -> str:
 
 
 def verify(job: Job, path: str, c: dict | None):
-    sha = find_sha256(c) if c else None
-    if not sha:
-        job.note("No published SHA-256 found; skipping checksum verification")
-        job.result["verified"] = None
-        return
+    """Hash the image and check it as strongly as the publisher allows.
+
+    status: signed     - the publisher's OpenPGP signature checks out (signed checksum file or image signature)
+            verified   - matches the SHA-256 the publisher lists next to the download
+            recorded   - no checksum published today, but matches the one DistroDrop's weekly check recorded
+            unverified - nothing to check against
+            changed    - the publisher's checksum differs from the one recorded by the weekly check
+    A bad signature or a checksum mismatch deletes the file and stops.
+    """
+    c = c or {}
+    res = job.result
+    chk = None
+    if c.get("url"):
+        try:
+            chk = signatures.prepare(c.get("slug"), c.get("final_url") or c["url"], c.get("filename", os.path.basename(path)))
+        except signatures.SignatureError as e:
+            _discard(path)
+            raise RuntimeError(f"{e}. The download has been deleted; it may have been tampered with.") from e
+    published = None
+    if c.get("url") and not (chk and chk.expected_sha):
+        published = find_sha256(c)
+    seen, seen_date = c.get("seen_sha256"), c.get("seen_date")
+
     size = os.path.getsize(path)
-    job.set_phase("verify", "Verifying SHA-256 checksum", size)
+    job.set_phase("verify", "Checking signature" if chk else "Computing SHA-256", size)
+    h, done, m = hashlib.sha256(), 0, Meter(job)
+    with open(path, "rb") as f:
+        while True:
+            job.check()
+            b = f.read(4 * 1024 * 1024)
+            if not b:
+                break
+            h.update(b)
+            if chk:
+                chk.feed(b)
+            done += len(b)
+            m.update(done)
+    actual = h.hexdigest()
+    res.update(sha256=actual, publisher_sha256=(chk.expected_sha if chk else published), seen_sha256=seen,
+               seen_date=seen_date, download_page=c.get("download_page"))
+
+    if chk:
+        try:
+            fpr = chk.finish(actual)
+        except signatures.SignatureError as e:
+            _discard(path)
+            raise RuntimeError(f"{e}. The download has been deleted; it may have been tampered with.") from e
+        res.update(status="signed", signer=chk.label, signer_fingerprint=fpr, verified=True)
+        job.note(f"Signature OK ({chk.label}, key {fpr[-16:]}); SHA-256 {actual}")
+        return
+    if published:
+        if actual != published:
+            _discard(path)
+            raise RuntimeError("Checksum mismatch: this download doesn't match the SHA-256 its publisher lists. "
+                               "It was corrupted or tampered with and has been deleted. Please retry.")
+        if seen and seen != published:
+            res.update(status="changed", verified=True)
+            job.note(f"Publisher's checksum changed since {seen_date}: was {seen}, now {published}")
+        else:
+            res.update(status="verified", verified=True)
+            job.note("Checksum OK " + actual)
+        return
+    if seen:
+        if actual == seen:
+            res.update(status="recorded", verified=True)
+            job.note(f"Matches the checksum recorded by DistroDrop's weekly check ({seen_date})")
+        else:
+            res.update(status="changed", verified=False)
+            job.note(f"Differs from the checksum recorded on {seen_date} ({seen}); actual {actual}")
+        return
+    res.update(status="unverified", verified=None)
+    job.note("No published checksum or signature; SHA-256 " + actual)
+
+
+def hash_only(job: Job, path: str):
+    """Local files: nothing to verify against, but show the user their SHA-256."""
+    size = os.path.getsize(path)
+    job.set_phase("verify", "Computing SHA-256", size)
     h, done, m = hashlib.sha256(), 0, Meter(job)
     with open(path, "rb") as f:
         while True:
@@ -193,11 +278,26 @@ def verify(job: Job, path: str, c: dict | None):
             h.update(b)
             done += len(b)
             m.update(done)
-    if h.hexdigest() != sha:
+    job.result.update(sha256=h.hexdigest(), status="local", verified=None)
+
+
+def _discard(path: str):
+    try:
         os.remove(path)
-        raise RuntimeError("Checksum mismatch – the download was corrupted and has been deleted. Please retry.")
-    job.result["verified"] = True
-    job.note("Checksum OK " + sha[:16] + "…")
+    except OSError:
+        pass
+
+
+NEEDS_OK = {
+    "unverified": ("This image can't be verified",
+                   "The project doesn't publish a checksum or signature for it, so DistroDrop can't confirm it is the "
+                   "genuine, untampered file. Compare the SHA-256 below with the one on the project's website if they "
+                   "list it anywhere, then decide."),
+    "changed": ("The publisher's checksum has changed",
+                "The checksum for this exact file name is different from the one DistroDrop's weekly check recorded. "
+                "Projects don't normally change a released file, so this can be a sign of tampering. Only continue if "
+                "the project has announced a re-spin."),
+}
 
 
 # --------------------------------------------------------------------------- flashing
@@ -394,6 +494,14 @@ def flash(job: Job, iso: str, drive: dict):
 
 
 # --------------------------------------------------------------------------- unpacking
+def answer(job_id: str, ok: bool) -> bool:
+    j = JOBS.get(job_id)
+    if not j or not j.ask:
+        return False
+    j.answer = bool(ok)
+    return True
+
+
 def unpack(job: Job, path: str) -> str:
     """Decompress a compressed image next to it (then drop the compressed copy to save space)."""
     dest = os.path.join(iso_dir(), os.path.basename(compress.image_name(path)))
@@ -431,19 +539,24 @@ def _already_unpacked(c: dict) -> str | None:
 def start_pipeline(candidate: dict | None, local_path: str | None, drive_id: str | None) -> Job:
     job = Job("flash" if drive_id else "download")
     compressed = compress.compression_of((candidate or {}).get("filename", "") or (local_path or ""))
-    job.phases = ((["download", "verify"] if candidate else []) + (["extract"] if compressed else [])
-                  + (["write"] if drive_id else []))
+    job.phases = (["download", "verify"] if candidate else ["verify"]) + (["extract"] if compressed else []) \
+        + (["write"] if drive_id else [])
 
     def run():
         try:
             if local_path:
                 if not os.path.isfile(local_path):
                     raise RuntimeError("Local image not found: " + local_path)
+                hash_only(job, local_path)
                 iso = unpack(job, local_path) if compressed else local_path
             elif compressed and _already_unpacked(candidate):
                 iso = _already_unpacked(candidate)
                 job.note("Using previously unpacked image " + iso)
-                job.result["verified"] = True
+                try:   # the verification result recorded when it was downloaded
+                    with open(iso + ".verify.json") as f:
+                        job.result.update(json.load(f))
+                except (OSError, ValueError):
+                    job.result.update(status="unverified", verified=None)
             else:
                 iso = download(job, candidate)
                 verify(job, iso, candidate)
@@ -451,6 +564,24 @@ def start_pipeline(candidate: dict | None, local_path: str | None, drive_id: str
                     iso = unpack(job, iso)
             job.result["path"] = iso
             job.result["size"] = os.path.getsize(iso)
+            if compressed and candidate:
+                try:
+                    with open(iso + ".verify.json", "w") as f:
+                        json.dump({k: job.result.get(k) for k in ("status", "verified", "sha256", "publisher_sha256",
+                                                                  "signer", "signer_fingerprint", "seen_sha256", "seen_date")}, f)
+                except OSError:
+                    pass
+            st = job.result.get("status")
+            if drive_id and st in NEEDS_OK:
+                title, why = NEEDS_OK[st]
+                ok = job.confirm({"kind": st, "title": title, "why": why, "sha256": job.result.get("sha256"),
+                                  "publisher_sha256": job.result.get("publisher_sha256"),
+                                  "seen_sha256": job.result.get("seen_sha256"), "seen_date": job.result.get("seen_date"),
+                                  "download_page": (candidate or {}).get("download_page")})
+                if not ok:
+                    job.result["declined"] = True
+                    raise RuntimeError("Not written: you chose not to flash an image that couldn't be verified. "
+                                       "The download is kept in DistroDrop's cache.")
             if drive_id:
                 drive = drives.find(drive_id)
                 if not drive:

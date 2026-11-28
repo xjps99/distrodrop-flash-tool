@@ -332,7 +332,7 @@ function renderImages() {
       </div>
       ${c.compression ? `<span class="tag" title="Compressed download (${esc(c.compression)}); DistroDrop unpacks it before writing">${esc(c.compression)}</span>` : ""}
       <span class="tag ${c.arch === h.arch ? "a" : "w"}">${esc(c.arch)}</span>
-      <div class="size">${human(c.size)}<small>${esc(c.source)}${c.sha256 || c.checksum_url ? " · SHA-256" : ""}</small></div>
+      <div class="size">${human(c.size)}<small>${esc(c.source)}${c.signed_by ? ` · <span class="sig-ok" title="Checked against ${esc(c.signed_by)}'s OpenPGP signature">signed</span>` : c.sha256 || c.checksum_url || c.seen_sha256 ? " · SHA-256" : ""}</small></div>
     </div>`).join("")}</div>
     ${r.share_url ? `<div class="callout ok saved-note"><div><b>Saved.</b> Next time DistroDrop looks here first for ${esc(r.name)}.
         Help other users by sharing it; shared fixes are checked and reviewed before anyone else gets them.
@@ -462,7 +462,7 @@ function renderFlash() {
       <div class="sumcard"><div class="k">Target drive</div><div class="v">${esc(S.drive.name)}</div><div class="s">${esc(S.drive.id)} · ${human(S.drive.size)}</div></div>
     </div>
     <div class="callout info" style="margin-bottom:20px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
-      <div>${S.local ? "" : "The ISO will be downloaded, verified against its published SHA-256 checksum where available, then "}written with <b>${esc(S.sys.flasher)}</b>. ${h.admin ? "" : "You'll be asked for your administrator password before writing."}</div></div>
+      <div>${S.local ? "" : "The image will be downloaded and checked: against the publisher's OpenPGP signature for distros that sign their releases, otherwise against the published SHA-256. If it can't be verified, you'll be asked before anything is written. Then it's "}written with <b>${esc(S.sys.flasher)}</b>. ${h.admin ? "" : "You'll be asked for your administrator password before writing."}</div></div>
     <div style="display:flex;gap:12px;align-items:center">
       <button class="btn big danger" id="btnFlash"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Erase drive &amp; flash</button>
       ${S.local ? "" : `<button class="ghost" id="btnDlOnly">Download only</button>`}
@@ -498,9 +498,42 @@ async function pollJob() {
     else $("#back4").classList.remove("hidden");
   } catch (e) { S.jobPoll = setTimeout(pollJob, 1500); }
 }
-const PH = { download: "Download", verify: "Verify", extract: "Unpack", write: "Write" };
+const PH = { download: "Download", verify: "Verify", confirm: "Confirm", extract: "Unpack", write: "Write" };
+
+/* ---------------------------------------------------------------- verification display */
+const VSTAT = {
+  signed: ["ok", "Signed", (r) => `Signed by ${esc(r.signer)}${r.signer_fingerprint ? ` <span class="mono muted">key …${esc(r.signer_fingerprint.slice(-16))}</span>` : ""}: the publisher's OpenPGP signature checks out.`],
+  verified: ["ok", "Verified", () => "Matches the SHA-256 checksum the publisher lists for this file."],
+  recorded: ["ok", "Verified", (r) => `Matches the checksum DistroDrop's weekly check recorded${r.seen_date ? ` on ${esc(r.seen_date)}` : ""}. The publisher doesn't list one today.`],
+  cached: ["ok", "Verified earlier", () => "This image was checked when it was downloaded."],
+  changed: ["warn", "Checksum changed", (r) => `The publisher's checksum differs from the one recorded${r.seen_date ? ` on ${esc(r.seen_date)}` : ""}. Projects rarely change a released file.`],
+  unverified: ["warn", "Not verified", () => "The project doesn't publish a checksum or signature, so this file can't be confirmed genuine."],
+  local: ["muted", "Your own file", () => "Not downloaded by DistroDrop, so there's nothing to verify it against."],
+};
+function verifyCard(r, compact) {
+  const [cls, label, text] = VSTAT[r.status] || VSTAT.unverified;
+  const page = r.download_page;
+  const hostOf = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return "the project's site"; } };
+  return `<div class="vcard ${cls}">
+    <div class="vhead"><span class="vbadge ${cls}">${cls === "ok" ? "✓" : cls === "warn" ? "!" : "•"} ${label}</span><span class="vtext">${text(r)}</span></div>
+    ${r.sha256 ? `<div class="vhash"><span class="k">SHA-256</span><code class="mono" id="${compact ? "" : "shaFull"}">${esc(r.sha256)}</code>
+      <button class="ghost sm" data-copy="${esc(r.sha256)}">Copy</button>
+      ${page ? `<button class="ghost sm" data-open="${esc(page)}">Compare on ${esc(hostOf(page))} ↗</button>` : ""}</div>` : ""}
+    ${r.publisher_sha256 && r.publisher_sha256 !== r.sha256 ? `<div class="vhash"><span class="k">Publisher</span><code class="mono">${esc(r.publisher_sha256)}</code></div>` : ""}
+    ${r.seen_sha256 && r.seen_sha256 !== r.sha256 ? `<div class="vhash"><span class="k">Recorded ${esc(r.seen_date || "")}</span><code class="mono">${esc(r.seen_sha256)}</code></div>` : ""}
+  </div>`;
+}
+function wireVerify(root) {
+  root.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
+    catch (e) { const sel = window.getSelection(), rg = document.createRange(); const code = b.previousElementSibling; rg.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(rg); document.execCommand("copy"); b.textContent = "Copied"; }
+    setTimeout(() => (b.textContent = "Copy"), 1500);
+  });
+  root.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openExternal(b.dataset.open));
+}
 function renderJob(j) {
   if (j.phase === "done") return renderDone(j);
+  if (j.phase === "confirm" && j.ask) return renderConfirm(j);
   const order = j.phases, curIdx = order.indexOf(["unmount", "sync", "eject"].includes(j.phase) ? "write" : j.phase);
   const pct = j.total ? Math.min(100, (j.done / j.total) * 100) : 0;
   const indet = !j.total || ["unmount", "queued"].includes(j.phase) || (j.phase === "sync");
@@ -530,6 +563,24 @@ function renderJob(j) {
       </div>
     </div>`;
 }
+function renderConfirm(j) {
+  const a = j.ask;
+  $("#flashTitle").textContent = a.title;
+  $("#flashSub").textContent = "Nothing has been written to the drive yet.";
+  const r = { ...j.result, status: a.kind, download_page: a.download_page || j.result.download_page };
+  $("#flashBody").innerHTML = `<div class="confirm-wrap">
+    <div class="callout warn"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg><div>${esc(a.why)}</div></div>
+    ${verifyCard(r)}
+    <div style="display:flex;gap:10px;margin-top:18px;align-items:center">
+      <button class="btn" id="btnNoWrite">Don't write it</button>
+      <button class="ghost" id="btnWriteAnyway">Write anyway</button>
+      <span class="muted" style="font-size:12.5px">The download stays in DistroDrop's cache either way.</span>
+    </div></div>`;
+  wireVerify($("#flashBody"));
+  const reply = async (ok) => { $("#btnNoWrite").disabled = $("#btnWriteAnyway").disabled = true; try { await api("/api/confirm", { id: j.id, ok }); } catch (e) { toast(e.message, true); } };
+  $("#btnNoWrite").onclick = () => reply(false);
+  $("#btnWriteAnyway").onclick = () => reply(true);
+}
 function renderDone(j) {
   const h = S.sys.hardware, flashed = S.jobKind === "flash";
   $("#flashTitle").textContent = flashed ? "Your USB is ready" : "Download complete";
@@ -545,11 +596,13 @@ function renderDone(j) {
   $("#flashBody").innerHTML = `<div class="done-hero">
     <div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
     <h2 style="margin:10px 0 0;font-size:24px">${flashed ? `${esc(imgName())} was written to ${esc(j.result.drive || S.drive.name)}` : esc(imgName())}</h2>
-    <div class="muted">${j.result.verified ? "✓ SHA-256 checksum verified · " : j.result.verified === null ? "No published checksum to verify · " : ""}${human(j.result.size)}${flashed ? "" : ` · saved to <span class="mono">${esc(j.result.path)}</span>`}</div>
+    <div class="muted">${human(j.result.size)}${flashed ? "" : ` · saved to <span class="mono">${esc(j.result.path)}</span>`}</div>
+    ${j.result.sha256 ? `<div style="margin-top:14px;text-align:left">${verifyCard({ ...j.result, download_page: j.result.download_page || (S.cand && S.cand.download_page) })}</div>` : ""}
     ${flashed ? `<div class="muted" style="margin-top:4px">It's safe to remove the drive.</div>` : ""}
     <div class="tips">${tips.map(([t, d]) => `<div class="tip"><b>${esc(t)}</b>${esc(d)}</div>`).join("")}</div>
     <div style="display:flex;gap:10px;margin-top:24px">${flashed ? "" : `<button class="btn" id="btnFlashNow">Flash to USB →</button>`}<button class="ghost" id="btnAgain">Flash another</button></div>
   </div>`;
+  wireVerify($("#flashBody"));
 }
 
 /* ---------------------------------------------------------------- events */
