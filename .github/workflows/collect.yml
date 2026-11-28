@@ -1,0 +1,33 @@
+name: Collect data from a run
+
+# One-off helper: copy links.json + logos from an earlier 'Refresh public data' run's artifact into data/.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID of the 'Refresh public data' run"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-data
+          path: pd
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          ls -R pd | head
+          cp pd/out/links.json data/links.json
+          mkdir -p data/logos && cp pd/out/logos/*.png data/logos/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/links.json data/logos
+          git diff --cached --quiet || (git commit -m "Collect verified links + logos from run ${{ inputs.run_id }}" && git push)
