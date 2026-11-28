@@ -98,7 +98,9 @@ ssh-keygen -Y verify -f allowed_signers -I releases@distrodrop -n file \
   -s DistroDrop-<version>-SHA256SUMS.txt.sig < DistroDrop-<version>-SHA256SUMS.txt
 ```
 
-It must print `Good "file" signature for releases@distrodrop`. `ssh-keygen` ships with Linux, macOS and Windows 10/11.
+It must print `Good "file" signature for releases@distrodrop with ED25519 key SHA256:7JAiY2+jmM8jZL70a8PViylhuyL05iFz4uvpx6kivDU`. `ssh-keygen` ships with Linux, macOS and Windows 10/11.
+
+The release signing key is `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILTgOBy8EspQCz9B6789IxTFdVJ/Uwi+1r/d+iZvwPvu releases@distrodrop`, fingerprint `SHA256:7JAiY2+jmM8jZL70a8PViylhuyL05iFz4uvpx6kivDU`. It is also published in the public [distrodrop-data](https://github.com/xjps99/distrodrop-data) repo, so you can check it against a second copy.
 
 **2. Check the hash** of the file you downloaded against that list:
 
