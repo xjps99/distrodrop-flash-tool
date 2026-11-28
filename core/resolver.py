@@ -12,13 +12,14 @@ Each candidate: {url, filename, version, edition, arch, size, sha256?, checksum_
 from __future__ import annotations
 
 import concurrent.futures as cf
+import os
 import re
 import time
 import urllib.parse
 
 from . import osinfo, scraper
 from .hardware import norm_arch
-from .util import http_json, http_text, links_in, log, remote_size
+from .util import http_json, http_text, links_in, log, remote_size, strip_tags
 
 from .compress import IMAGE_RE as ISO_RE, compression_of  # disk images, plain or compressed  # noqa: E402
 DESKTOPS = ["cosmic", "plasma", "kde", "gnome", "xfce", "cinnamon", "mate", "lxqt", "lxde", "budgie",
@@ -248,7 +249,10 @@ def r_rhel_like(root_tmpl, source):
 
 
 def r_sourceforge(project: str, path: str = "/"):
-    """ISOs listed in a SourceForge project's file RSS feed (newest first)."""
+    """Disk images listed in a SourceForge project's file RSS feed (newest first), with their sizes.
+
+    The feed gives each file's size, so no HEAD request through SourceForge's redirect chain is needed.
+    """
     def f(_d):
         out = []
         for p in dict.fromkeys([path, "/"]):
@@ -258,11 +262,84 @@ def r_sourceforge(project: str, path: str = "/"):
             except Exception as e:  # noqa: BLE001
                 log("sourceforge rss failed", project, e)
                 continue
-            for u in dict.fromkeys(re.findall(
-                    r"https://sourceforge\.net/projects/" + re.escape(project) + r"/files/[^<\s\"]+?\.iso/download", xml)):
-                out.append(cand(u, "sourceforge.net"))
+            for item in re.findall(r"<item>(.*?)</item>", xml, re.S):
+                m = re.search(r"<link>\s*(https://sourceforge\.net/projects/[^<\s]+?/download)\s*</link>", item)
+                if not m or not ISO_RE.search(m.group(1)):
+                    continue
+                url = m.group(1)
+                if re.search(r"\.(torrent|sig|asc|sha\d*|md5|zsync)/download$", url, re.I):
+                    continue
+                sz = re.search(r'filesize="(\d+)"', item)
+                out.append(cand(url, "sourceforge.net", size=int(sz.group(1)) if sz else None))
             if out:
                 break
+        return out
+    return f
+
+
+SF_PROJECT = re.compile(r"(?:sourceforge\.net/projects/|downloads\.sourceforge\.net/project/|projectname=)([\w.-]+)"
+                        r"|//([\w-]+)\.sourceforge\.(?:net|io)", re.I)
+
+
+def sf_projects(urls) -> list[str]:
+    out = []
+    for u in urls:
+        m = SF_PROJECT.search(u or "")
+        if m:
+            p = (m.group(1) or m.group(2)).lower()
+            if p not in ("www", "sourceforge", "sf") and p not in out:
+                out.append(p)
+    return out
+
+
+# ---- B. GitHub releases (the releases page loads its assets with JavaScript, so ask the API)
+GH_REPO = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)", re.I)
+GH_NOT_OWNERS = {"sponsors", "orgs", "topics", "features", "about", "login", "settings", "marketplace", "apps",
+                 "collections", "trending", "explore", "pricing", "site", "security", "enterprise", "users", "join"}
+
+
+def gh_repos(urls) -> list[str]:
+    out = []
+    for u in urls:
+        m = GH_REPO.search(u or "")
+        if not m:
+            continue
+        owner, repo = m.group(1), re.sub(r"\.git$", "", m.group(2))
+        if owner.lower() in GH_NOT_OWNERS or repo.lower() in ("issues", "wiki"):
+            continue
+        r = f"{owner}/{repo}"
+        if r.lower() not in (x.lower() for x in out):
+            out.append(r)
+    return out
+
+
+def r_github(repo: str, releases: int = 4):
+    """Disk images attached to (or linked from) a GitHub project's latest releases."""
+    def f(_d):
+        hdr = {"Accept": "application/vnd.github+json"}
+        tok = os.environ.get("GITHUB_TOKEN")
+        if tok:
+            hdr["Authorization"] = "Bearer " + tok
+        try:
+            rels = http_json(f"https://api.github.com/repos/{repo}/releases?per_page={releases}", timeout=15, headers=hdr)
+        except Exception as e:  # noqa: BLE001
+            log("github releases failed", repo, e)
+            return []
+        out = []
+        for rel in rels if isinstance(rels, list) else []:
+            if rel.get("draft"):
+                continue
+            pre = bool(rel.get("prerelease"))
+            for a in rel.get("assets") or []:
+                url = a.get("browser_download_url") or ""
+                if not ISO_RE.search(url) or re.search(r"\.(torrent|sig|asc|sha\d*|md5)$", url, re.I):
+                    continue
+                dg = a.get("digest") or ""
+                out.append(cand(url, "github.com/" + repo, size=a.get("size") or None,
+                                sha256=dg[7:] if dg.startswith("sha256:") else None,
+                                prerelease=pre or None))
+            for u in RAW_ISO.findall(rel.get("body") or ""):  # some projects link a CDN from the notes
+                out.append(cand(u, urllib.parse.urlparse(u).netloc, prerelease=pre or None))
         return out
     return f
 
@@ -481,6 +558,37 @@ def isos_in_page(html: str, base: str) -> list[str]:
             if not re.search(r"\.iso\.(torrent|sig|asc|sha\d*|md5)|^magnet:", u, re.I)]
 
 
+LISTING = re.compile(r"<title>\s*Index of|Parent Directory|>\s*\.\./\s*<|Bucket Browser|<h1>Index of", re.I)
+DIR_GOOD = re.compile(r"iso|install|live|desktop|stable|current|latest|release|final|amd64|x86[_-]?64|\d", re.I)
+DIR_BAD = re.compile(r"^(old|archive[sd]?|obsolete|attic|historic|source|src|debug|pool|dists|updates?|"
+                     r"packages?|repo|testing|unstable|nightly|daily|snapshots?|beta|alpha|rc|dev|tmp|logs?)/?$", re.I)
+_MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def listing_dirs(html: str, base: str) -> list[str]:
+    """Sub-directories of an autoindex page, best first (newest / most download-like)."""
+    rows = []
+    for m in re.finditer(r'<a\s[^>]*href="([^"?#]+/)"[^>]*>(.*?)</a>(?=([^<]{0,80}))', html, re.I | re.S):
+        href, text, tail = m.group(1), strip_tags(m.group(2)).strip(), m.group(3)
+        if href.startswith(("../", "/")) and not href.startswith(urllib.parse.urlparse(base).path) or href in ("./", "../"):
+            continue
+        name = href.rstrip("/").split("/")[-1]
+        if not name or DIR_BAD.match(name):
+            continue
+        date = 0
+        dm = re.search(r"(\d{1,2})-(\w{3})-(\d{4})", tail) or None
+        if dm and dm.group(2).lower() in _MON:
+            date = int(dm.group(3)) * 10000 + _MON[dm.group(2).lower()] * 100 + int(dm.group(1))
+        else:
+            dm = re.search(r"(\d{4})-(\d{2})-(\d{2})", tail)
+            if dm:
+                date = int(dm.group(1) + dm.group(2) + dm.group(3))
+        rows.append((bool(DIR_GOOD.search(name)), date, vkey(re.sub(r"[^\d.]", "", name) or "0"),
+                     urllib.parse.urljoin(base, href)))
+    rows.sort(key=lambda r: (r[0], r[1], r[2]), reverse=True)
+    return list(dict.fromkeys(r[3] for r in rows))
+
+
 def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dict]:
     start = time.time()
     slug = d.get("slug", "")
@@ -488,19 +596,14 @@ def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dic
     if not seeds_only and d.get("homepage"):
         hp = d["homepage"].rstrip("/")
         seeds += [hp + "/download/", hp + "/downloads/", hp]
-    # SourceForge project pages: use the file feed instead of scraping HTML
-    found: dict[str, dict] = {}
-    for u in seeds:
-        m = re.search(r"sourceforge\.net/projects/([\w.-]+)", u)
-        if m:
-            for c in r_sourceforge(m.group(1))(d):
-                found.setdefault(c["url"], c)
     seeds = [u for u in seeds if not AGGREGATORS.search(u)]
     own = {_reg_domain(u) for u in seeds + [d.get("homepage") or ""] if u and not GENERIC_HOSTS.search(u)}
+    found: dict[str, dict] = {}
+    linked: list[str] = list(seeds)        # every URL seen, to discover SourceForge / GitHub projects
     seen: set[str] = set()
-    frontier = [(u, 0) for u in dict.fromkeys(seeds)][:10]
+    frontier = [(u, 0) for u in dict.fromkeys(seeds) if not SF_PROJECT.search(u)][:10]
     pages = 0
-    while frontier and time.time() - start < budget and pages < 40:
+    while frontier and time.time() - start < budget and pages < 60:
         url, depth = frontier.pop(0)
         if url in seen:
             continue
@@ -516,18 +619,43 @@ def generic(d: dict, budget: float = 30.0, seeds_only: bool = False) -> list[dic
         host = urllib.parse.urlparse(final).netloc
         for u in isos_in_page(html, final):
             found.setdefault(u, cand(u, urllib.parse.urlparse(u).netloc))
+        links = links_in(html, final)
+        linked += [u for u, _ in links if SF_PROJECT.search(u) or "github.com/" in u]
+        if LISTING.search(html) and depth < 5:
+            # plain mirror folder: walk down the most promising (newest, download-like) folders first
+            if not isos_in_page(html, final):
+                frontier[:0] = [(u, depth + 1) for u in listing_dirs(html, final)[:3] if u not in seen]
+            continue
         if depth >= 2:
             continue
-        for u, text in links_in(html, final):
-            if ISO_RE.search(u) or SKIP.search(u) or AGGREGATORS.search(u) or u in seen:
+        for u, text in links:
+            if ISO_RE.search(u) or SKIP.search(u) or AGGREGATORS.search(u) or u in seen or SF_PROJECT.search(u):
                 continue
             if DL_HINT.search(u.split(host, 1)[-1]) or DL_HINT.search(text or ""):
                 uh = urllib.parse.urlparse(u).netloc
-                if uh == host or re.search(r"sourceforge|osdn|mirror|cdimage|download|iso", uh, re.I):
+                if uh == host or re.search(r"sourceforge|osdn|mirror|cdimage|download|iso|files", uh, re.I):
                     frontier.append((u.split("#")[0], depth + 1))
         if len(found) >= 120:
             break
-    kept = [c for c in found.values() if relevant(c["url"], d, own)]
+    # SourceForge-hosted files: use the project feed (has file sizes) instead of scraped links
+    sf = sf_projects(linked + list(found))
+    sf = [p for p in sf if p == slug or any(t in p.replace("-", "") for t in _name_tokens(d))] or sf[:1]
+    for p in sf[:3]:
+        feed = r_sourceforge(p)(d)
+        if feed:
+            for k in [k for k in found if "sourceforge.net" in k]:
+                found.pop(k)
+            for c in feed:
+                found.setdefault(c["url"], c)
+    for k in [k for k in found if "mirror_choices" in k]:  # SourceForge mirror-picker pages, not files
+        found.pop(k)
+    # GitHub projects: assets come from the API
+    gh = gh_repos(linked)
+    gh = [r for r in gh if any(t in r.lower().replace("-", "") for t in _name_tokens(d))] or []
+    for r in gh[:2]:
+        for c in r_github(r)(d):
+            found.setdefault(c["url"], c)
+    kept = [c for c in found.values() if relevant(c["url"], d, own | {"github.com"} if gh else own)]
     if len(kept) < len(found):
         log(f"crawl {slug}: dropped {len(found) - len(kept)} ISO links that don't belong to this distro")
     return kept
@@ -719,7 +847,7 @@ def recommend(cands: list[dict], hw: dict, target_arch: str | None = None) -> No
             s -= 8
         if any(k in ed for k in ("desktop", "live", "workstation", "cinnamon")):
             s += 6
-        if re.search(r"pre-release|beta|\brc\d*\b|alpha|daily|testing", ed + " " + c["filename"].lower()):
+        if c.get("prerelease") or re.search(r"pre-release|beta|\brc\d*\b|alpha|daily|testing", ed + " " + c["filename"].lower()):
             s -= 25
             why.append("Pre-release build")
         if "recommended" in ed:
