@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Enumerate removable USB / SD drives on Linux, macOS and Windows.
 
 System / boot disks are never returned.

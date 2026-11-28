@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""DistroDrop Flash Tool – browse DistroWatch, pick a Linux distro, download it and flash it to USB.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Jon Smith
+"""DistroDrop Flash Tool – pick a Linux distro, download it, verify it and flash it to USB.
 
 Run:  python3 distrodrop.py            (opens the UI in a native window or your browser)
       python3 distrodrop.py --no-window (just print the local URL)

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Compressed disk images (.img.xz, .iso.gz, .img.bz2, .raw.zst, .img.zip ...).
 
 Many projects ship USB images compressed (Raspberry Pi-style .img.xz, SteamOS .img.bz2,

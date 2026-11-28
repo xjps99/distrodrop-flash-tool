@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Minimal OpenPGP signature verification (RFC 4880 v4 signatures), pure Python + `cryptography`.
 
 Enough to check distro release signatures with keys bundled in the app:

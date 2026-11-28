@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /* DistroDrop front end – vanilla JS, no build step. */
 "use strict";
 

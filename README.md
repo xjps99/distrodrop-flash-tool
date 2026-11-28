@@ -164,3 +164,13 @@ An AppImage is a Linux-only format, and PyInstaller can't cross-compile, so each
 **Running the AppImage:** `chmod +x DistroDrop-*-x86_64.AppImage && ./DistroDrop-*-x86_64.AppImage`. It opens in your browser. Use **Quit DistroDrop** in the sidebar to stop it. The bundle includes its own Python and needs glibc 2.17 or newer, which covers practically every distro from 2014 on. If your system has no FUSE, run it with `--appimage-extract-and-run`.
 
 **macOS:** the app isn't signed, so the first time you open it, right-click it and choose **Open**.
+
+## License
+
+Copyright (C) 2026 Jon Smith.
+
+DistroDrop is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 or (at your option) any later version**, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but **without any warranty**; without even the implied warranty of merchantability or fitness for a particular purpose. See [LICENSE](LICENSE) for the full text.
+
+Third-party material keeps its own license: osinfo-db data (GPL-2.0-or-later, © the libosinfo project), the Python libraries bundled in the builds (under their own licenses), and distribution names and logos, which are trademarks of their respective owners and are used only to identify them.
+
+The name **DistroDrop** and its logo are not covered by the GPL. You're welcome to fork the code, but please give a modified version a different name.

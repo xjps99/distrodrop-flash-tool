@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Probe the host machine: CPU architecture, RAM, firmware, GPU vendor."""
 from __future__ import annotations
 

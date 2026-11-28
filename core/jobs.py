@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Background jobs: download → verify → flash, with live progress for the UI."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Turn a distribution into a list of downloadable ISO images.
 
 Strategy
