@@ -51,8 +51,8 @@ Options: `--browser` (always open in your default browser), `--no-window` (only 
 
 | Step | What happens |
 |---|---|
-| **1. Distribution** | Scrapes DistroWatch's popularity ranking and its full distribution list. You can search instantly and filter by base (Debian, Arch, Fedora…), desktop, category and status. Every card shows its base, main desktops, latest version and category. These come from a catalog of all ~560 distros that ships with the app and is refreshed weekly by a GitHub Action (`tools/build_catalog.py`). Anything newer is fetched as cards scroll into view and cached on disk. |
-| **2. Image** | Looks up ISOs first in **[osinfo-db](https://gitlab.com/libosinfo/osinfo-db)**, the community OS database behind GNOME Boxes and virt-manager. It covers about 55 OS families with official download links, release and end-of-life dates, and minimum hardware. Probes your machine (CPU architecture, RAM, UEFI/BIOS, Secure Boot, GPU vendor) and looks up the available ISOs. Popular distros use the official release indexes or APIs (Ubuntu and its flavours, Fedora, Debian, Mint, Arch, Pop!_OS, openSUSE, Kali, Alma, Rocky, Bazzite, Garuda, Gentoo, Tails). Every other distro is found by crawling the download mirrors listed on DistroWatch. Images are scored and one is marked **Recommended**: right architecture, newest stable release, the NVIDIA build when you have an NVIDIA GPU, and a lightweight desktop on low-RAM machines. |
+| **1. Distribution** | Shows every distribution from DistroDrop's own catalog: search instantly and filter by base (Debian, Arch, Fedora…), desktop, category and status. Each card shows its base, main desktops, latest version and category. The app never scrapes DistroWatch: the catalog ships inside the app and a newer copy is downloaded at most once a day from the public **[distrodrop-data](https://github.com/xjps99/distrodrop-data)** repo (see *Public data* below). |
+| **2. Image** | Probes your machine (CPU architecture, RAM, UEFI/BIOS, Secure Boot, GPU vendor) and finds images in this order: a download page **you saved** for that distro → links **verified by the weekly check** (re-checked before use) → **reviewed** download sources → **[osinfo-db](https://gitlab.com/libosinfo/osinfo-db)** → official release indexes and APIs (Ubuntu and flavours, Fedora, Debian, Mint, Arch, Pop!_OS, openSUSE, Kali, Alma, Rocky, Bazzite, Garuda, Gentoo, Tails, SteamOS, ChromeOS Flex) → a live search of the distro's own download pages, SourceForge feeds, GitHub releases and mirror folders. One image is marked **Recommended**: right architecture, newest stable release, the NVIDIA build when you have an NVIDIA GPU, handheld builds on handhelds, and so on. If nothing is found, a guided box opens the project's download page; paste its address and DistroDrop remembers it and offers to **share the fix**. |
 | **3. USB drive** | Lists only removable USB/SD drives (system disks are never shown) and refreshes every 3 s. Any drive that's smaller than the image is disabled, with the reason shown. |
 | **4. Flash** | Downloads the ISO (resumable), checks it against the published SHA-256, then writes it with the right tool for your OS. You must type `ERASE` to confirm. |
 
@@ -63,6 +63,12 @@ Options: `--browser` (always open in your default browser), `--no-window` (only 
 | Linux | `dd bs=4M conv=fsync status=progress` (partitions unmounted first) | `pkexec` password prompt, or run as root |
 | macOS | `diskutil unmountDisk` + `dd` to the raw `/dev/rdiskN` (progress through SIGINFO), then eject | Native administrator password dialog |
 | Windows | `diskpart clean` + a PowerShell raw writer to `\\.\PhysicalDriveN` | UAC prompt |
+
+## Public data
+
+Everything the app knows about distributions lives in the public repo [xjps99/distrodrop-data](https://github.com/xjps99/distrodrop-data): `catalog.json` (distros, details, homepage and mirror links), `links.json` (download links verified by the weekly check), `manual-sources.json` (reviewed download sources) and logos.
+
+A weekly GitHub Action (`.github/workflows/data.yml`) crawls DistroWatch once, politely (one page per second), runs the download check against the distros' own sites (never DistroWatch), tests download fixes users have shared, and publishes the results. Shared fixes only reach other users after they pass the automatic test **and** are approved (`approved` label on the issue). The app's per-user traffic to DistroWatch is zero, however many people use it.
 
 ## Files
 
