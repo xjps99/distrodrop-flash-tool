@@ -1,4 +1,32 @@
 {
  "built": "2026-11-27",
- "distros": {}
+ "distros": {
+  "mageia": {
+   "added": "2026-11-27",
+   "by": "xjps99",
+   "folder": "https://mirrors.kernel.org/mageia/iso/",
+   "found": "https://www.mageia.org/en/downloads/"
+  },
+  "minios": {
+   "added": "2026-11-27",
+   "by": "xjps99",
+   "github": "minios-linux/minios-live"
+  },
+  "pearos": {
+   "added": "2026-11-27",
+   "by": "xjps99",
+   "found": "https://pearos.xyz/builds/",
+   "json": [
+    "https://pearos.xyz/assets/data/nicecore-versions.json",
+    "https://pearos.xyz/assets/data/debian-versions.json",
+    "https://pearos.xyz/assets/data/aarch64-versions.json",
+    "https://pearos.xyz/assets/data/bsd-versions.json"
+   ]
+  },
+  "puppy": {
+   "added": "2026-11-27",
+   "by": "xjps99",
+   "sourceforge": "pb-gh-releases"
+  }
+ }
 }
