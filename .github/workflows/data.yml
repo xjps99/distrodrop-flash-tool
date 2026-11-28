@@ -13,6 +13,10 @@ on:
         description: "Crawl DistroWatch for a fresh catalog"
         type: boolean
         default: true
+      publish_only:
+        description: "Skip crawl/check/logos; just publish the data already in data/ (tests the deploy key)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,25 +32,30 @@ jobs:
           python-version: "3.12"
       - run: pip install zstandard
       - name: Catalog (DistroWatch, 1 page/s)
-        if: github.event_name == 'schedule' || inputs.crawl
+        if: (github.event_name == 'schedule' || inputs.crawl) && !inputs.publish_only
         continue-on-error: true   # if DistroWatch is unreachable, keep last week's catalog
         run: python tools/build_catalog.py --delay 1.0
       - name: osinfo-db
+        if: ${{ !inputs.publish_only }}
         continue-on-error: true
         run: python tools/build_osinfo.py
       - name: Download check (no DistroWatch)
+        if: ${{ !inputs.publish_only }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/audit_downloads.py --workers 6
       - name: Logos
+        if: ${{ !inputs.publish_only }}
         continue-on-error: true
         run: python tools/fetch_logos.py
       - name: Test shared fixes
+        if: ${{ !inputs.publish_only }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/review_fixes.py --out out/fix-report.json
       - name: Commit catalog, verified links, logos + audit report to this repo
+        if: ${{ !inputs.publish_only }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -54,6 +63,12 @@ jobs:
           mkdir -p data/logos && cp out/logos/*.png data/logos/ 2>/dev/null || true
           git add data/catalog.json data/links.json data/logos docs/download-audit.md docs/download-audit.json
           git diff --cached --quiet || (git commit -m "Weekly data refresh" && git pull --rebase && git push)
+      - name: Use data already in the repo
+        if: ${{ inputs.publish_only }}
+        run: |
+          mkdir -p out/logos
+          cp data/links.json out/links.json
+          cp data/logos/*.png out/logos/
       - uses: actions/upload-artifact@v4
         with:
           name: public-data
