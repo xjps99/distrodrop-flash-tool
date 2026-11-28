@@ -90,8 +90,12 @@ jobs:
                 f"ends with END marker: {raw.endswith('-----END OPENSSH PRIVATE KEY-----')}; "
                 f"looks like a PUBLIC key: {raw.startswith('ssh-')}")
           m = re.search(r"-----BEGIN OPENSSH PRIVATE KEY-----(.*?)-----END OPENSSH PRIVATE KEY-----", raw, re.S)
-          if m:  # rebuild cleanly even if newlines were squashed into spaces
-              body = "".join(m.group(1).split())
+          body = "".join(m.group(1).split()) if m else ""
+          if not m and "".join(raw.split()).startswith("b3BlbnNzaC1rZXktdjE"):
+              # pasted without the BEGIN/END lines: the base64 body starts with "openssh-key-v1"
+              print("secret has no BEGIN/END lines; adding them back")
+              body = "".join(raw.split())
+          if body:  # rebuild cleanly (also fixes newlines squashed into spaces)
               raw = "-----BEGIN OPENSSH PRIVATE KEY-----\n" + "\n".join(body[i:i + 70] for i in range(0, len(body), 70)) + "\n-----END OPENSSH PRIVATE KEY-----"
           path = os.path.expanduser("~/.ssh/data_key")
           with open(path, "w") as f:
