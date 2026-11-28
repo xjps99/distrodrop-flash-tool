@@ -16,7 +16,7 @@ import uuid
 
 import json
 
-from . import compress, drives, signatures
+from . import compress, drives, mirrors, signatures
 from .hardware import is_admin
 from .util import OS_NAME, _ua_for, app_dir, http_text, iso_dir, log
 
@@ -128,6 +128,11 @@ def find_sha256(c: dict) -> str | None:
 def download(job: Job, c: dict) -> str:
     """Download, falling back to alternate mirrors if one fails."""
     urls = [c.get("final_url") or c["url"]] + [u for u in c.get("alt_urls", []) if u != c["url"]]
+    dest = os.path.join(iso_dir(), _safe_name(c))
+    if len(urls) > 1 and not os.path.exists(dest):
+        job.set_phase("download", "Finding the fastest mirror…", c.get("size") or 0)
+        urls = mirrors.order(urls, c.get("size"))
+        job.note("Starting with " + mirrors.host(urls[0]))
     last = None
     for i, u in enumerate(urls):
         try:
@@ -138,9 +143,11 @@ def download(job: Job, c: dict) -> str:
             raise
         except SlowMirror as e:
             last = e
+            mirrors.record(u, slow=True)
             job.note(f"{u.split('/')[2]} is too slow ({e}); switching mirror, keeping what's downloaded")
         except Exception as e:  # noqa: BLE001
             last = e
+            mirrors.record(u, failed=True)
             job.note(f"Mirror failed ({u.split('/')[2]}): {e}")
     raise last or RuntimeError("Download failed")
 
@@ -153,11 +160,15 @@ SLOW_WINDOW = 60          # seconds
 SLOW_MIN_BYTES = 3 << 20  # under ~50 KB/s for a whole minute counts as stalled
 
 
-def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> str:
+def _safe_name(c: dict) -> str:
     safe = re.sub(r"[^\w.\-+]", "_", c["filename"]) or "image.iso"
     if not (safe.lower().endswith((".iso", ".img")) or compress.compression_of(safe)):
         safe += ".iso"
-    dest = os.path.join(iso_dir(), safe)
+    return safe
+
+
+def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> str:
+    dest = os.path.join(iso_dir(), _safe_name(c))
     part = dest + ".part"
     expected = c.get("size")
     if os.path.exists(dest) and (not expected or os.path.getsize(dest) == expected):
@@ -185,6 +196,7 @@ def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> st
         job.total_bytes = total or expected or 0
         job.done_bytes = have
         m = Meter(job)
+        start_t, start_b = time.time(), have
         win_t, win_b = time.time(), have
         with open(part, "ab" if have else "wb") as f:
             while True:
@@ -201,6 +213,8 @@ def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> st
                     if has_fallback and have - win_b < SLOW_MIN_BYTES:
                         raise SlowMirror(f"only {(have - win_b) // 1024} KB in the last minute")
                     win_t, win_b = now, have
+    if have - start_b > (8 << 20):
+        mirrors.record(url, speed=(have - start_b) / max(time.time() - start_t, 0.1))
     if job.total_bytes and have != job.total_bytes:
         raise RuntimeError(f"Download incomplete ({have} of {job.total_bytes} bytes). Try again to resume.")
     os.replace(part, dest)
