@@ -44,14 +44,23 @@ def to_png(data: bytes, min_side: int = 32) -> bytes | None:
         im = im.convert("RGBA")
         if min(im.size) < min_side:
             return None
-        im.thumbnail((128, 128), Image.LANCZOS)
-        canvas = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-        canvas.paste(im, ((128 - im.width) // 2, (128 - im.height) // 2), im)
-        buf = io.BytesIO()
-        canvas.save(buf, "PNG", optimize=True)
-        return buf.getvalue()
+        return fit(im)
     except Exception:
         return None
+
+
+def fit(im) -> bytes:
+    """Crop to the visible content and scale it to fill a 128x128 tile (small favicons are enlarged)."""
+    bbox = im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    scale = 116 / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    canvas.paste(im, ((128 - im.width) // 2, (128 - im.height) // 2), im)
+    buf = io.BytesIO()
+    canvas.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
 
 
 def site_icon(homepage: str) -> bytes | None:
