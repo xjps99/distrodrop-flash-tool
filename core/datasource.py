@@ -12,6 +12,7 @@ copy is fetched at most once a day from the public data repo, which weekly jobs 
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 import threading
@@ -21,7 +22,7 @@ from .util import app_dir, http_get, log
 
 DATA_REPO = "https://github.com/xjps99/distrodrop-data"
 DATA_RAW = "https://raw.githubusercontent.com/xjps99/distrodrop-data/main/"
-FILES = ("catalog.json", "links.json", "manual-sources.json")
+FILES = ("catalog.json", "links.json", "manual-sources.json", "app.json")
 REFRESH_EVERY = 24 * 3600
 _BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUNDLED = os.path.join(_BASE, "data")
@@ -136,6 +137,12 @@ def logo(slug: str) -> bytes | None:
         pass
     open(miss, "w").close()
     return None
+
+
+def donate_url() -> str:
+    """Donation page from app.json in the data repo (changeable without a new release). Empty = hide the button."""
+    u = str(get("app.json").get("donate_url") or "").strip()
+    return u if re.match(r"^https://[^\s\"'<>]+$", u) else ""
 
 
 def info() -> dict:

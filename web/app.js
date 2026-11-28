@@ -91,6 +91,7 @@ function updateRail() {
 async function loadSystem() {
   try {
     S.sys = await api("/api/system");
+    $("#btnDonate").hidden = !S.sys.donate_url;
     const h = S.sys.hardware;
     S.arch = h.arch;
     const gpu = (h.gpu_vendors || [])[0];
@@ -599,6 +600,7 @@ function renderDone(j) {
     <div class="muted">${human(j.result.size)}${flashed ? "" : ` · saved to <span class="mono">${esc(j.result.path)}</span>`}</div>
     ${j.result.sha256 ? `<div style="margin-top:14px;text-align:left">${verifyCard({ ...j.result, download_page: j.result.download_page || (S.cand && S.cand.download_page) })}</div>` : ""}
     ${flashed ? `<div class="muted" style="margin-top:4px">It's safe to remove the drive.</div>` : ""}
+    ${flashed && S.sys.donate_url ? `<div class="donate-note"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>If you find this tool useful and would like to donate, <a data-donate>click here</a>.</span></div>` : ""}
     <div class="tips">${tips.map(([t, d]) => `<div class="tip"><b>${esc(t)}</b>${esc(d)}</div>`).join("")}</div>
     <div style="display:flex;gap:10px;margin-top:24px">${flashed ? "" : `<button class="btn" id="btnFlashNow">Flash to USB →</button>`}<button class="ghost" id="btnAgain">Flash another</button></div>
   </div>`;
@@ -619,6 +621,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("#drawerClose")) return closeDrawer();
   if (t.closest("#hwChip")) return hwPopover();
   if (t.closest("#btnLocal")) return localModal("url");
+  if (t.closest("#btnDonate, [data-donate]")) return S.sys.donate_url && openExternal(S.sys.donate_url);
   if (t.closest("#btnToDrive")) return go(3);
   if (t.closest("#btnToFlash")) return go(4);
   if (t.closest("#btnFlash")) return confirmFlash();
