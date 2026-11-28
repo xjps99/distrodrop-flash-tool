@@ -166,8 +166,29 @@ def load_keys(data: bytes | str) -> list[PublicKey]:
 # --------------------------------------------------------------------------- signatures
 class Signature:
     def __init__(self, body: bytes):
+        if body[0] == 3:                       # v3 (still used by some projects, e.g. openSUSE's GnuPG 1.0.7 setup)
+            if body[1] != 5:
+                raise PGPError("bad v3 signature")
+            self.version, self.type = 3, body[2]
+            self.trailer = body[2:7]           # sig type + creation time
+            self.created = struct.unpack(">I", body[3:7])[0]
+            self.issuers = {body[7:15].hex().upper()}
+            self.algo, self.hash_algo = body[15], body[16]
+            self.left16 = body[17:19]
+            i = 19
+            if self.algo in (1, 2, 3):
+                self.sig = [_mpi_bytes(body, i)[0]]
+            elif self.algo == 17:
+                r, i = _mpi_bytes(body, i)
+                self.sig = [r, _mpi_bytes(body, i)[0]]
+            else:
+                raise PGPError(f"unsupported v3 signature algorithm {self.algo}")
+            if self.hash_algo not in HASHES or HASHES[self.hash_algo][1] is None:
+                raise PGPError(f"unsupported/insecure hash algorithm {self.hash_algo}")
+            return
         if body[0] != 4:
             raise PGPError(f"unsupported signature version {body[0]}")
+        self.version = 4
         self.type, self.algo, self.hash_algo = body[1], body[2], body[3]
         hl = struct.unpack(">H", body[4:6])[0]
         hashed = body[6:6 + hl]
@@ -215,9 +236,10 @@ class Signature:
         return hashlib.new(HASHES[self.hash_algo][0])
 
     def finish(self, h) -> bytes:
-        """Feed the v4 trailer into a hasher that has already seen the signed data; return the digest."""
+        """Feed the trailer into a hasher that has already seen the signed data; return the digest."""
         h.update(self.trailer)
-        h.update(b"\x04\xff" + struct.pack(">I", len(self.trailer)))
+        if self.version == 4:
+            h.update(b"\x04\xff" + struct.pack(">I", len(self.trailer)))
         return h.digest()
 
     def check_digest(self, digest: bytes, keys: list[PublicKey]) -> PublicKey:

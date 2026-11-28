@@ -102,6 +102,18 @@ jobs:
           VERSION=${GITHUB_REF_NAME#v}
           sha256sum DistroDrop-* > "DistroDrop-$VERSION-SHA256SUMS.txt"
           cat "DistroDrop-$VERSION-SHA256SUMS.txt"
+      - name: Sign checksums (SSH signature)
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          if [ -z "$RELEASE_SIGNING_KEY" ]; then echo "::warning::RELEASE_SIGNING_KEY not set; checksums published unsigned"; exit 0; fi
+          VERSION=${GITHUB_REF_NAME#v}
+          python3 tools/write_ssh_key.py RELEASE_SIGNING_KEY ~/.ssh/release_key
+          ssh-keygen -Y sign -f ~/.ssh/release_key -n file "out/DistroDrop-$VERSION-SHA256SUMS.txt"
+          # prove it verifies with the public key published in the repo before releasing
+          ssh-keygen -Y verify -f packaging/allowed_signers -I releases@distrodrop -n file \
+            -s "out/DistroDrop-$VERSION-SHA256SUMS.txt.sig" < "out/DistroDrop-$VERSION-SHA256SUMS.txt"
+          rm -f ~/.ssh/release_key
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*

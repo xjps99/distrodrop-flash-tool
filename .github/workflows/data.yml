@@ -81,27 +81,7 @@ jobs:
         run: |
           if [ -z "$DATA_DEPLOY_KEY" ]; then echo "::notice::DATA_DEPLOY_KEY not set; results kept as the 'public-data' artifact"; exit 0; fi
           mkdir -p ~/.ssh
-          python3 - <<'PY'
-          import os, re
-          raw = os.environ["DATA_DEPLOY_KEY"].replace("\r", "").strip()
-          lines = raw.split("\n")
-          print(f"secret shape: {len(raw)} chars, {len(lines)} line(s); "
-                f"starts with BEGIN marker: {raw.startswith('-----BEGIN OPENSSH PRIVATE KEY-----')}; "
-                f"ends with END marker: {raw.endswith('-----END OPENSSH PRIVATE KEY-----')}; "
-                f"looks like a PUBLIC key: {raw.startswith('ssh-')}")
-          m = re.search(r"-----BEGIN OPENSSH PRIVATE KEY-----(.*?)-----END OPENSSH PRIVATE KEY-----", raw, re.S)
-          body = "".join(m.group(1).split()) if m else ""
-          if not m and "".join(raw.split()).startswith("b3BlbnNzaC1rZXktdjE"):
-              # pasted without the BEGIN/END lines: the base64 body starts with "openssh-key-v1"
-              print("secret has no BEGIN/END lines; adding them back")
-              body = "".join(raw.split())
-          if body:  # rebuild cleanly (also fixes newlines squashed into spaces)
-              raw = "-----BEGIN OPENSSH PRIVATE KEY-----\n" + "\n".join(body[i:i + 70] for i in range(0, len(body), 70)) + "\n-----END OPENSSH PRIVATE KEY-----"
-          path = os.path.expanduser("~/.ssh/data_key")
-          with open(path, "w") as f:
-              f.write(raw + "\n")
-          os.chmod(path, 0o600)
-          PY
+          python3 tools/write_ssh_key.py DATA_DEPLOY_KEY ~/.ssh/data_key
           echo "Key fingerprint (public, safe to show):"; ssh-keygen -lf ~/.ssh/data_key || { echo "::error::DATA_DEPLOY_KEY is not a valid private key (check it was pasted whole, from -----BEGIN to -----END)"; exit 1; }
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key -o StrictHostKeyChecking=accept-new"
           git clone --depth 1 git@github.com:xjps99/distrodrop-data.git pub
