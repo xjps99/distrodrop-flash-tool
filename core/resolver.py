@@ -561,8 +561,9 @@ def isos_in_page(html: str, base: str) -> list[str]:
 
 LISTING = re.compile(r"<title>\s*Index of|Parent Directory|>\s*\.\./\s*<|Bucket Browser|<h1>Index of", re.I)
 DIR_GOOD = re.compile(r"iso|install|live|desktop|stable|current|latest|release|final|amd64|x86[_-]?64|\d", re.I)
-DIR_BAD = re.compile(r"^(old|archive[sd]?|obsolete|attic|historic|source|src|debug|pool|dists|updates?|"
-                     r"packages?|repo|testing|unstable|nightly|daily|snapshots?|beta|alpha|rc|dev|tmp|logs?)/?$", re.I)
+DIR_BAD = re.compile(r"^(old|archive[sd]?|obsolete|attic|historic|source|src|debug|pool|dists|updates?|torrents?|"
+                     r"packages?|repo|testing|unstable|nightly|daily|snapshots?|beta|alpha|rc|dev|tmp|logs?|"
+                     r"cauldron|rawhide|sid|factory|tumbleweed-?dev)/?$", re.I)
 _MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
 
@@ -732,7 +733,7 @@ def _osinfo_cands(slug: str) -> list[dict]:
 # --------------------------------------------------------------------------- sources: saved, verified, reviewed
 USER_SOURCES = "user-sources.json"
 FRESH_SEARCH = False   # the weekly check sets this: search from scratch instead of re-checking saved links
-RULE_KEYS = ("page", "folder", "github", "sourceforge", "direct")
+RULE_KEYS = ("page", "folder", "github", "sourceforge", "json", "direct")
 CAND_KEYS = ("url", "filename", "version", "edition", "arch", "size", "sha256", "checksum_url", "source",
              "compression", "alt_urls", "prerelease", "featured", "target", "gpu", "note", "min_ram", "eol")
 
@@ -780,10 +781,72 @@ def rule_cands(d: dict, rule: dict) -> list[dict]:
         return r_github(rule["github"])(d)
     if rule.get("sourceforge"):
         return r_sourceforge(rule["sourceforge"], rule.get("path", "/"))(d)
-    url = rule.get("page") or rule.get("folder")
-    if url:
-        return generic({**d, "mirrors": [url]}, budget=25, seeds_only=True)
+    if rule.get("json"):
+        out = []
+        for u in rule["json"] if isinstance(rule["json"], list) else [rule["json"]]:
+            out += json_cands(u)
+        return out
+    if rule.get("folder"):
+        return folder_cands(rule["folder"])
+    if rule.get("page"):
+        return generic({**d, "mirrors": [rule["page"]]}, budget=25, seeds_only=True)
     return []
+
+
+def json_cands(url: str) -> list[dict]:
+    """Images listed in a project's own JSON build list (any object with an image link; its name,
+    SHA-256 and availability are used when present)."""
+    try:
+        data = http_json(url, timeout=15)
+    except Exception as e:  # noqa: BLE001
+        log("json source failed", url, e)
+        return []
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            links = [v for v in o.values() if isinstance(v, str) and ISO_RE.search(v) and v.startswith("http")]
+            if links and str(o.get("status", "available")).lower() not in ("unavailable", "deprecated", "eol"):
+                sha = next((v for v in o.values() if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v)), None)
+                for u in links[:1]:
+                    c = cand(u, urllib.parse.urlparse(u).netloc, sha256=sha.lower() if sha else None)
+                    if o.get("name"):
+                        c["edition"] = str(o["name"])[:60]
+                    out.append(c)
+            for v in o.values():
+                if isinstance(v, (dict, list)):
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(data)
+    return out
+
+
+def folder_cands(url: str, max_pages: int = 40, budget: float = 30.0) -> list[dict]:
+    """Walk a mirror folder tree (reviewed sources): newest release folder first, every edition below it."""
+    start, seen, found = time.time(), set(), {}
+    frontier = [(url if url.endswith("/") else url + "/", 0)]
+    pages = 0
+    while frontier and pages < max_pages and time.time() - start < budget:
+        u, depth = frontier.pop(0)
+        if u in seen:
+            continue
+        seen.add(u)
+        try:
+            html, final = http_text(u, timeout=12)
+        except Exception:
+            continue
+        pages += 1
+        isos = [x for x in isos_in_page(html, final)
+                if not re.search(r"\.(torrent|sig|asc|sha\d*|md5|zsync)(?:$|\?)", x, re.I)]
+        for x in isos:
+            found.setdefault(x, cand(x, urllib.parse.urlparse(x).netloc))
+        if depth < 4:
+            dirs = listing_dirs(html, final)
+            # at the top level only follow the newest release folder; below it, every edition
+            frontier[:0] = [(x, depth + 1) for x in (dirs[:1] if depth == 0 else dirs[:10]) if x not in seen]
+    return list(found.values())
 
 
 def _verified_cands(slug: str) -> tuple[list[dict], str]:
