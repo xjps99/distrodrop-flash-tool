@@ -49,6 +49,17 @@ def sign_v3(priv, keybody, data):
     return P(2, body)
 
 ok = 0
+# Regression: OpenPGP strips leading zero bytes from signature MPIs; such RSA signatures (1 in 256) must verify
+rk, rkb = rsa_key(); rkeys = pgp.load_keys(armor("PUBLIC KEY BLOCK", P(6, rkb)))
+for i in range(4000):
+    d = b"zero-test %d" % i
+    s_ = sign(rk, rkb, d, 0, 1)
+    if len(pgp.read_signatures(s_)[0].sig[0]) < 256:
+        assert pgp.verify_detached(d, armor("SIGNATURE", s_), rkeys).fingerprint == fpr(rkb), "RSA sig with leading zero rejected"
+        ok += 1
+        break
+else:
+    raise SystemExit("no leading-zero RSA signature produced in 4000 tries")
 for name, (priv, kb, algo) in {"RSA": (*rsa_key(), 1), "Ed25519": (*ed_key(), 22)}.items():
     keyfile = armor("PUBLIC KEY BLOCK", P(6, kb) + P(13, b"Test <t@example.org>"))
     keys = pgp.load_keys(keyfile)
