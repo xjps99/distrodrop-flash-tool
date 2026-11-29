@@ -186,6 +186,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Confirmation text did not match.")
             j = jobs.start_pipeline(b.get("candidate"), b.get("local_path"), drive_id)
             return {"id": j.id}
+        if path == "/api/password":
+            if not jobs.give_password(b.get("id", ""), str(b.get("password", ""))):
+                raise ValueError("Nothing is waiting for a password.")
+            return {"ok": True}
         if path == "/api/confirm":
             if not jobs.answer(b.get("id", ""), bool(b.get("ok"))):
                 raise ValueError("Nothing is waiting for confirmation.")
@@ -214,6 +218,9 @@ def free_port() -> int:
 
 
 def main():
+    if "--flash-helper" in sys.argv:   # elevated Linux writer (see core/linuxflash.py)
+        from core import linuxflash
+        sys.exit(linuxflash.main(sys.argv[sys.argv.index("--flash-helper") + 1:]))
     ap = argparse.ArgumentParser(description="DistroDrop Flash Tool")
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--no-window", action="store_true", help="don't open a window/browser")

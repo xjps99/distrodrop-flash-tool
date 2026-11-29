@@ -500,6 +500,28 @@ async function pollJob() {
     else $("#back4").classList.remove("hidden");
   } catch (e) { S.jobPoll = setTimeout(pollJob, 1500); }
 }
+function renderPassword(j) {
+  if (S.pwShown) return;          // don't redraw over what the user is typing
+  S.pwShown = true;
+  $("#flashTitle").textContent = "Administrator password needed";
+  $("#flashSub").textContent = "Writing to a USB drive needs administrator rights.";
+  $("#flashBody").innerHTML = `
+    <div class="callout" style="margin-bottom:16px"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <div>Your system has no password dialog for apps, so DistroDrop asks here. Enter <b>your login password</b> (used with <code>sudo</code>). It's passed straight to sudo and never stored.</div></div>
+    <form id="pwForm" style="display:flex;gap:10px;max-width:440px">
+      <input id="pwInput" type="password" autocomplete="current-password" placeholder="Password" style="flex:1" autofocus>
+      <button class="btn primary" type="submit">Continue</button>
+    </form>
+    <div class="actions" style="margin-top:14px"><button class="btn" id="btnPwCancel">Cancel</button></div>`;
+  setTimeout(() => $("#pwInput")?.focus(), 50);
+  $("#pwForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const pw = $("#pwInput").value; $("#pwInput").value = "";
+    try { await api("/api/password", { id: j.id, password: pw }); } catch (err) { toast(err.message); }
+  };
+  $("#btnPwCancel").onclick = () => api("/api/cancel", { id: j.id });
+}
+
 const PH = { download: "Download", verify: "Verify", confirm: "Confirm", extract: "Unpack", write: "Write" };
 
 /* ---------------------------------------------------------------- verification display */
@@ -535,8 +557,10 @@ function wireVerify(root) {
 }
 function renderJob(j) {
   if (j.phase === "done") return renderDone(j);
+  if (!j.need_password) S.pwShown = false;
   if (j.phase === "confirm" && j.ask) return renderConfirm(j);
-  const order = j.phases, curIdx = order.indexOf(["unmount", "sync", "eject"].includes(j.phase) ? "write" : j.phase);
+  if (j.need_password) return renderPassword(j);
+  const order = j.phases, curIdx = order.indexOf(["unmount", "sync", "readback", "eject"].includes(j.phase) ? "write" : j.phase);
   const pct = j.total ? Math.min(100, (j.done / j.total) * 100) : 0;
   const indet = !j.total || ["unmount", "queued"].includes(j.phase) || (j.phase === "sync");
   const C = 2 * Math.PI * 98;

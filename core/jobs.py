@@ -13,6 +13,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import sys
 import uuid
 
 import json
@@ -46,6 +47,8 @@ class Job:
         self.log: list[str] = []
         self.ask: dict | None = None       # set while waiting for the user to confirm something
         self.answer: bool | None = None
+        self.need_password = False         # Linux without a desktop password dialog: ask in the app
+        self.password: str | None = None
         JOBS[self.id] = self
 
     def set_phase(self, phase, message="", total=0):
@@ -68,7 +71,8 @@ class Job:
         return {"id": self.id, "kind": self.kind, "phase": self.phase, "phases": self.phases,
                 "message": self.message, "done": self.done_bytes, "total": self.total_bytes,
                 "speed": self.speed, "eta": eta, "error": self.error, "result": self.result,
-                "cancellable": self.cancellable, "log": self.log[-30:], "ask": self.ask}
+                "cancellable": self.cancellable, "log": self.log[-30:], "ask": self.ask,
+                "need_password": self.need_password}
 
     def confirm(self, question: dict) -> bool:
         """Pause the pipeline until the user answers in the UI (or cancels)."""
@@ -338,8 +342,32 @@ def _sq(s: str) -> str:  # PowerShell single-quote escape
     return "'" + s.replace("'", "''") + "'"
 
 
+def self_cmd() -> list[str]:
+    """How to start this app again as another user (root can't read the user's AppImage FUSE mount)."""
+    appimage = os.environ.get("APPIMAGE")
+    if appimage and os.path.exists(appimage):
+        return [appimage, "--appimage-extract-and-run"]
+    if getattr(sys, "frozen", False):
+        return [sys.executable]
+    return [sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "distrodrop.py")]
+
+
+def linux_helper_cmd(iso: str, dev: str, logf: str) -> list[str]:
+    return self_cmd() + ["--flash-helper", iso, dev, logf]
+
+
+def linux_elevators() -> list[list[str]]:
+    """Ways to become root, best first. pkexec and run0 show the desktop's own password dialog."""
+    out = []
+    if shutil.which("pkexec"):
+        out.append(["pkexec"])
+    if shutil.which("run0"):
+        out.append(["run0"])
+    return out
+
+
 def flash_command_label() -> str:
-    return {"linux": "dd (coreutils) via pkexec/sudo",
+    return {"linux": "DistroDrop's built-in writer (with read-back check) via pkexec, run0 or sudo",
             "macos": "diskutil + dd (raw /dev/rdisk) via administrator prompt",
             "windows": "diskpart + PowerShell raw disk writer (UAC)"}.get(OS_NAME, "unsupported")
 
@@ -349,33 +377,7 @@ def _build_script(iso: str, drive: dict, logf: str) -> tuple[str, list[str]]:
     tmpdir = tempfile.mkdtemp(prefix="distrodrop-")
     size = os.path.getsize(iso)
     if OS_NAME == "linux":
-        dev = drive["device"]
-        direct = " oflag=direct" if size % 4096 == 0 else ""
-        body = f"""#!/bin/sh
-LOG={shlex.quote(logf)}
-{{
-echo "__PHASE__ unmount"
-for p in $(lsblk -lnp -o NAME,MOUNTPOINT {shlex.quote(dev)} | awk 'NF>1{{print $1}}'); do
-  umount "$p" || {{ echo "__ERR__ Could not unmount $p (is a file open on it?)"; echo "__EXIT__ 3"; exit 3; }}
-done
-echo "__PHASE__ write"
-dd if={shlex.quote(iso)} of={shlex.quote(dev)} bs=4M conv=fsync{direct} status=progress
-rc=$?
-echo "__PHASE__ sync"
-sync
-echo "__EXIT__ $rc"
-}} >>"$LOG" 2>&1
-"""
-        path = os.path.join(tmpdir, "flash.sh")
-        with open(path, "w") as f:
-            f.write(body)
-        if is_admin():
-            cmd = ["/bin/sh", path]
-        elif shutil.which("pkexec"):
-            cmd = ["pkexec", "/bin/sh", path]
-        else:
-            cmd = ["sudo", "-n", "/bin/sh", path]
-        return path, cmd
+        return "", linux_helper_cmd(iso, drive["device"], logf)
 
     if OS_NAME == "macos":
         dev = drive["device"]                      # /dev/disk4
@@ -463,23 +465,38 @@ public static class DFRaw {{
     raise RuntimeError("Unsupported operating system")
 
 
-def flash(job: Job, iso: str, drive: dict):
-    size = os.path.getsize(iso)
-    if drive["size"] and size > drive["size"]:
-        raise RuntimeError(f"The image is {size / 1e9:.1f} GB, larger than the {drive['size'] / 1e9:.1f} GB drive. "
-                           "Use a bigger USB drive.")
-    logf = os.path.join(app_dir(), f"flash-{job.id}.log")
-    open(logf, "w").close()
-    script, cmd = _build_script(iso, drive, logf)
-    job.cancellable = False
-    job.set_phase("unmount", "Waiting for administrator approval…", size)
-    job.note("Running: " + " ".join(cmd[:3]) + " …")
-    flags = 0x08000000 if OS_NAME == "windows" else 0
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=flags)
+class _NoElevation(RuntimeError):
+    pass
+
+
+def give_password(job_id: str, pw: str) -> bool:
+    j = JOBS.get(job_id)
+    if not j or not j.need_password:
+        return False
+    j.password = pw
+    return True
+
+
+def _ask_password(job: Job) -> str:
+    job.need_password, job.password = True, None
+    job.message = "Enter your password to write to the drive"
+    try:
+        while job.password is None:
+            if job.cancel:
+                raise Cancelled()
+            time.sleep(0.2)
+        return job.password
+    finally:
+        job.need_password = False
+
+
+def _watch(job: Job, proc, logf: str, size: int, drive: dict, elevator: str):
+    """Follow the helper's log until it reports __EXIT__."""
     m = Meter(job)
-    exit_code, err, pos = None, None, 0
+    exit_code, err, pos, wrote_any = None, None, 0, False
     phase_msgs = {"unmount": "Unmounting drive", "write": "Writing image to " + drive["name"],
-                  "sync": "Flushing buffers – almost done", "eject": "Ejecting"}
+                  "sync": "Flushing buffers – almost done", "readback": "Checking the drive matches the image",
+                  "eject": "Ejecting"}
     while True:
         with open(logf, "r", errors="replace") as f:
             f.seek(pos)
@@ -489,14 +506,20 @@ def flash(job: Job, iso: str, drive: dict):
             line = line.strip()
             if not line:
                 continue
+            wrote_any = True
             if line.startswith("__PHASE__"):
                 ph = line.split()[1]
                 job.phase, job.message = ph, phase_msgs.get(ph, ph)
+                if ph in ("write", "readback"):
+                    job.done_bytes, job.total_bytes = 0, size
+                    m = Meter(job)
                 job.note(job.message)
             elif line.startswith("__ERR__"):
                 err = line[8:]
             elif line.startswith("__EXIT__"):
                 exit_code = int(line.split()[1])
+            elif line.startswith(("target ", "verified ")):
+                job.note(line)
             else:
                 b = re.match(r"(\d+) bytes", line)
                 if b:
@@ -514,15 +537,84 @@ def flash(job: Job, iso: str, drive: dict):
             if "__EXIT__" in tail:
                 continue  # loop once more to parse the final lines
             out = (proc.stdout.read() or b"").decode(errors="replace").strip()
-            raise RuntimeError(err or out or "Administrator approval was declined, or the flashing helper failed to start.")
+            if not wrote_any:
+                low = out.lower()
+                if proc.returncode == 126 and "agent" not in low:
+                    raise RuntimeError("Administrator approval was declined.")
+                if proc.returncode in (1, 126, 127) or "agent" in low or "not found" in low or "polkit" in low \
+                        or "incorrect password" in low or "sorry" in low:
+                    raise _NoElevation(f"{elevator}: {out or 'exit ' + str(proc.returncode)}")
+            raise RuntimeError(err or out or "The flashing helper stopped unexpectedly.")
         time.sleep(0.4)
     proc.wait(timeout=60)
-    try:
-        os.remove(script)
-    except OSError:
-        pass
     if exit_code != 0:
         raise RuntimeError(err or f"Writing failed (exit code {exit_code}).")
+
+
+def flash(job: Job, iso: str, drive: dict):
+    size = os.path.getsize(iso)
+    if drive["size"] and size > drive["size"]:
+        raise RuntimeError(f"The image is {size / 1e9:.1f} GB, larger than the {drive['size'] / 1e9:.1f} GB drive. "
+                           "Use a bigger USB drive.")
+    logf = os.path.join(app_dir(), f"flash-{job.id}.log")
+    open(logf, "w").close()
+    script, cmd = _build_script(iso, drive, logf)
+    job.cancellable = False
+    job.set_phase("unmount", "Waiting for administrator approval…", size)
+    flags = 0x08000000 if OS_NAME == "windows" else 0
+
+    if OS_NAME != "linux" or is_admin():
+        attempts = [("direct", cmd, None)]
+    else:
+        attempts = [(e[0], e + cmd, None) for e in linux_elevators()] + [("sudo", None, "password")]
+
+    last = None
+    for name, full, mode in attempts:
+        stdin_data = None
+        if mode == "password":
+            if not shutil.which("sudo"):
+                break
+            # sudo may already be allowed without a password (cached or NOPASSWD)
+            if subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode == 0:
+                full = ["sudo", "-n", "--"] + cmd
+            else:
+                job.cancellable = True
+                pw = _ask_password(job)
+                job.cancellable = False
+                full = ["sudo", "-S", "-k", "-p", "", "--"] + cmd
+                stdin_data = (pw + "\n").encode()
+            job.message = "Starting the writer…"
+        job.note("Running: " + " ".join(full[:2]) + " …")
+        proc = subprocess.Popen(full, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                stdin=subprocess.PIPE if stdin_data else subprocess.DEVNULL, creationflags=flags)
+        if stdin_data:
+            try:
+                proc.stdin.write(stdin_data)
+                proc.stdin.close()
+            except OSError:
+                pass
+            stdin_data = pw = None
+        try:
+            _watch(job, proc, logf, size, drive, name)
+            break
+        except _NoElevation as e:
+            last = e
+            job.note(f"{name} couldn't get administrator rights ({str(e)[:120]}); trying another way")
+            continue
+    else:
+        if last and str(last).startswith("sudo:") and any(w in str(last).lower() for w in ("sorry", "incorrect")):
+            raise RuntimeError("Incorrect password. Try again.")
+        if last:
+            raise RuntimeError("Couldn't get administrator rights to write the drive. "
+                               "Install polkit (pkexec) or make sure your user can use sudo.")
+    if job.phase in ("unmount",) and last:
+        raise RuntimeError("Couldn't get administrator rights to write the drive. "
+                           "Install polkit (pkexec) or make sure your user can use sudo.")
+    if script:
+        try:
+            os.remove(script)
+        except OSError:
+            pass
     job.done_bytes = size
 
 

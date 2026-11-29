@@ -80,7 +80,7 @@ Options: `--browser` (always open in your default browser), `--no-window` (only 
 
 | OS | Tool | Elevation |
 |---|---|---|
-| Linux | `dd bs=4M conv=fsync status=progress` (partitions unmounted first) | `pkexec` password prompt, or run as root |
+| Linux | DistroDrop's built-in writer: unmounts the stick, writes it in 4 MB blocks, then **reads the whole drive back and compares it with the image**. Refuses anything that isn't a USB stick or SD card. Needs no `dd` or other distro tools. | Your desktop's password dialog (`pkexec` or `run0`); if there isn't one, DistroDrop asks for your password and passes it to `sudo` |
 | macOS | `diskutil unmountDisk` + `dd` to the raw `/dev/rdiskN` (progress through SIGINFO), then eject | Native administrator password dialog |
 | Windows | `diskpart clean` + a PowerShell raw writer to `\\.\PhysicalDriveN` | UAC prompt |
 
