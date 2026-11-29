@@ -20,6 +20,9 @@ def _run(cmd, timeout=15) -> str:
     return r.stdout
 
 
+INTERNAL_BUSES = ("sata", "ata", "nvme", "sas", "scsi", "pcie", "virtio", "spi", "fc", "iscsi")
+
+
 def _linux() -> list[dict]:
     out = json.loads(_run(["lsblk", "-J", "-b", "-o",
                            "NAME,PATH,SIZE,TYPE,TRAN,RM,HOTPLUG,MODEL,VENDOR,MOUNTPOINT,LABEL"]))
@@ -29,8 +32,12 @@ def _linux() -> list[dict]:
             continue
         kids = dev.get("children") or []
         mounts = [k.get("mountpoint") for k in [dev] + kids if k.get("mountpoint")]
-        removable = dev.get("tran") in ("usb", "mmc") or str(dev.get("rm")) in ("1", "True", "true") \
-            or str(dev.get("hotplug")) in ("1", "True", "true")
+        tran = (dev.get("tran") or "").lower()
+        # Only USB sticks and SD cards. Never internal buses: some boards flag SATA ports as hot-pluggable,
+        # so HOTPLUG alone must not make an internal disk eligible.
+        if tran in INTERNAL_BUSES:
+            continue
+        removable = tran in ("usb", "mmc") or str(dev.get("rm")) in ("1", "True", "true")
         if not removable or any(m in SYSTEM_MOUNTS for m in mounts):
             continue
         if int(dev.get("size") or 0) == 0:  # empty card reader
