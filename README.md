@@ -78,11 +78,15 @@ Options: `--browser` (always open in your default browser), `--no-window` (only 
 
 ### Flashing backends (auto-detected)
 
-| OS | Tool | Elevation |
+Every platform uses the same built-in writer. It unmounts the stick, writes the image in 4 MB blocks, then **reads the whole drive back and compares it with the image**, so a faulty or fake stick is caught instead of silently failing to boot. Before writing, it asks the operating system itself whether the target is a USB stick or SD card, and refuses anything else, whatever the app's screen sent. It only uses tools that ship with every copy of the OS.
+
+| OS | How it prepares and writes the drive | Administrator rights |
 |---|---|---|
-| Linux | DistroDrop's built-in writer: unmounts the stick, writes it in 4 MB blocks, then **reads the whole drive back and compares it with the image**. Refuses anything that isn't a USB stick or SD card. Needs no `dd` or other distro tools. | Your desktop's password dialog (`pkexec` or `run0`); if there isn't one, DistroDrop asks for your password and passes it to `sudo` |
-| macOS | `diskutil unmountDisk` + `dd` to the raw `/dev/rdiskN` (progress through SIGINFO), then eject | Native administrator password dialog |
-| Windows | `diskpart clean` + a PowerShell raw writer to `\\.\PhysicalDriveN` | UAC prompt |
+| Linux | Unmounts through the kernel, writes the whole disk directly. No `dd` or other distro tools needed. | Your desktop's password dialog (`pkexec` or `run0`); if there isn't one, DistroDrop asks for your password and passes it to `sudo` |
+| macOS | `diskutil unmountDisk`, writes the raw `/dev/rdiskN`, ejects when done | macOS administrator password dialog |
+| Windows | `diskpart clean`, unbuffered writes to `\\.\PhysicalDriveN` (first block written last, so Windows can't mount half-written partitions) | UAC prompt |
+
+Tested on every change by `.github/workflows/test-writer.yml`, which writes a virtual disk on Linux, macOS and Windows and reads it back independently.
 
 ## Public data
 
