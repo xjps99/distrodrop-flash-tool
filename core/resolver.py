@@ -27,7 +27,8 @@ from .compress import IMAGE_RE as ISO_RE, compression_of  # disk images, plain o
 DESKTOPS = ["cosmic", "plasma", "kde", "gnome", "xfce", "cinnamon", "mate", "lxqt", "lxde", "budgie",
             "pantheon", "i3", "sway", "hyprland", "fluxbox", "icewm", "jwm", "enlightenment", "deepin"]
 KINDS = ["netinst", "netinstall", "server", "live-server", "minimal", "dvd", "everything", "boot",
-         "workstation", "live", "desktop", "nvidia", "offline", "full", "core", "handheld", "deck"]
+         "workstation", "live", "desktop", "nvidia", "offline", "full", "core", "handheld", "deck",
+         "retro", "wayland", "x11", "lite", "legacy"]
 
 
 # --------------------------------------------------------------------------- helpers
@@ -37,8 +38,13 @@ def guess_arch(name: str) -> str:
         return "aarch64"
     if re.search(r"x86[_-]64|amd64|\bx64\b|64bit|64-bit|-64\.iso|_64\.iso", n):
         return "x86_64"
-    if re.search(r"i[3-6]86|32bit|32-bit|\bx86\b", n):
+    if re.search(r"i[3-6]86|32bit|32-bit|x86[_-]32|\bx86\b|\bia32\b|[_-]386[_.-]", n):
         return "i686"
+    # "Pup32", "LxPupSc32-…", "Mint32_…": a word ending in 32/64 (not part of a version number like 2.32)
+    if re.search(r"[a-z]32(?=[-_.+]|[a-z]|$)", n):
+        return "i686"
+    if re.search(r"[a-z]64(?=[-_.+]|[a-z]|$)", n):
+        return "x86_64"
     if re.search(r"armhf|armv7", n):
         return "armhf"
     if "riscv" in n:
@@ -893,6 +899,10 @@ def _annotate(slug: str, d: dict, cands: list[dict]):
     signer = signatures.KEYS[sch[0]][0] if sch and signatures.keys_for(sch[0]) else None
     for c in cands:
         c["slug"] = slug
+        # a filename that clearly says 32-bit/ARM beats an "x86_64" that was only the fallback default
+        g = guess_arch(c.get("filename") or "")
+        if c.get("arch") == "x86_64" and g != "x86_64":
+            c["arch"] = g
         mirrors.add_alternates(c)
         c.setdefault("download_page", page)
         if signer:
