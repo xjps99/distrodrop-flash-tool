@@ -18,6 +18,9 @@ print(open(log, encoding="utf-8").read().strip().splitlines()[-2:])
 assert rc == 12, f"virtual disk must be refused without the test flag (got {rc})"
 
 writer.TEST = True
+ejected = []
+if sys.platform == "darwin":   # the writer ejects when done; a RAM disk disappears on eject, so check that, then skip it
+    writer._Mac.finish = lambda self: ejected.append(self.dev)
 open(log, "w").close()
 rc = writer.main([iso, dev, log])
 lines = open(log, encoding="utf-8").read().splitlines()
@@ -46,4 +49,6 @@ try:
     raise AssertionError("mismatch not detected")
 except writer.FlashError as e:
     assert e.code == 7
+if sys.platform == "darwin":
+    assert ejected == [dev], "macOS: the drive should be ejected after writing"
 print(f"OK on {sys.platform}: refused without flag, wrote {len(data)} bytes, read-back matched, mismatch detected")
