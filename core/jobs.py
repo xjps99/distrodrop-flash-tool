@@ -59,6 +59,7 @@ class Job:
     def note(self, line):
         self.log.append(time.strftime("%H:%M:%S ") + line)
         self.log = self.log[-200:]
+        log(f"job {self.id} [{self.phase}] {line}")    # also in distrodrop.log, for diagnosing hangs
 
     def check(self):
         if self.cancel and self.cancellable:
@@ -180,12 +181,18 @@ def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> st
         job.note("Using cached image " + dest)
         return dest
     have = os.path.getsize(part) if os.path.exists(part) else 0
-    job.set_phase("download", "Downloading " + c["filename"], expected or 0)
+    host = url.split("/")[2] if "//" in url else url
+    job.set_phase("download", f"Connecting to {host}…", expected or 0)
+    job.note(f"Connecting to {host}" + (f" (resuming at {have // (1 << 20)} MB)" if have else ""))
     headers = {"User-Agent": _ua_for(url), "Accept-Encoding": "identity"}
     if have:
         headers["Range"] = f"bytes={have}-"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as r:
+    # a server that doesn't answer at all: give up sooner when there's another mirror to try
+    with urllib.request.urlopen(req, timeout=20 if has_fallback else 45) as r:
+        final_host = r.geturl().split("/")[2] if "//" in r.geturl() else host
+        job.message = f"Downloading {c['filename']} from {final_host}"
+        job.note(f"Connected to {final_host} (HTTP {r.status})")
         if have and r.status != 206:
             have = 0  # server ignored Range; restart
         total = None
