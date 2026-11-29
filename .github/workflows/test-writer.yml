@@ -2,7 +2,7 @@ name: Test USB writer
 on:
   workflow_dispatch:
   push:
-    paths: ["core/writer.py", "tests/ci_writer.py", ".github/workflows/test-writer.yml"]
+    paths: ["core/writer.py", "core/jobs.py", "tests/ci_*.py", ".github/workflows/test-writer.yml"]
 jobs:
   windows:
     runs-on: windows-latest
@@ -23,6 +23,8 @@ jobs:
           "DISK=$n" >> $env:GITHUB_ENV
       - name: Write, read back, safety checks
         run: python tests/ci_writer.py $env:DISK
+      - name: Full flash through the app as a non-admin (UAC path)
+        run: python tests/ci_elevation.py $env:DISK
   macos:
     runs-on: macos-latest
     steps:
