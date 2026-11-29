@@ -71,7 +71,7 @@ class Job:
         return {"id": self.id, "kind": self.kind, "phase": self.phase, "phases": self.phases,
                 "message": self.message, "done": self.done_bytes, "total": self.total_bytes,
                 "speed": self.speed, "eta": eta, "error": self.error, "result": self.result,
-                "cancellable": self.cancellable, "log": self.log[-30:], "ask": self.ask,
+                "cancellable": self.cancellable, "log": self.log[-200:], "ask": self.ask,
                 "need_password": self.need_password}
 
     def confirm(self, question: dict) -> bool:

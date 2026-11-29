@@ -668,9 +668,17 @@ function renderJob(j) {
         <div style="display:flex;gap:10px">${j.cancellable && j.phase !== "error" ? `<button class="ghost" id="btnCancel">Cancel</button>` : ""}
           ${j.phase === "error" ? `<button class="btn" id="btnRetry">Try again</button>` : ""}
           ${!j.cancellable && j.phase !== "error" ? `<span class="muted" style="font-size:12.5px">Writing can't be interrupted safely – do not unplug the drive.</span>` : ""}</div>
-        <details class="log"><summary>Details</summary><pre>${esc((j.log || []).join("\n"))}</pre></details>
+        <details class="log" id="jobLog" ${S.logOpen ? "open" : ""}><summary>Details</summary><pre>${esc((j.log || []).join("\n"))}</pre></details>
       </div>
     </div>`;
+  // The screen is redrawn on every progress update: keep the Details panel open and where the user left it.
+  const det = $("#jobLog"), pre = det.querySelector("pre");
+  if (S.logOpen) pre.scrollTop = S.logFollow === false ? (S.logScroll || 0) : pre.scrollHeight;
+  det.addEventListener("toggle", () => { S.logOpen = det.open; if (det.open) { S.logFollow = true; pre.scrollTop = pre.scrollHeight; } });
+  pre.addEventListener("scroll", () => {
+    S.logScroll = pre.scrollTop;
+    S.logFollow = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;   // at the bottom: keep following
+  });
 }
 function renderConfirm(j) {
   const a = j.ask;

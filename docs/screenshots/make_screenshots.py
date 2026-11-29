@@ -16,7 +16,7 @@ SYSTEM = {"hardware": {"os": "linux", "os_label": "Linux Mint 22.2", "arch": "x8
           "cpu": "AMD Ryzen 7 7700X 8-Core Processor", "cores": 16, "ram": 32e9, "firmware": "UEFI",
           "secure_boot": "Off", "gpus": ["NVIDIA GeForce RTX 4070"], "gpu_vendors": ["NVIDIA"],
           "admin": False, "apple_silicon": False},
-          "flasher": "dd (coreutils) via pkexec/sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.2.2-beta",
+          "flasher": "DistroDrop's built-in writer (with read-back check) via pkexec, run0 or sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.2.2-beta",
           "cached_isos": [], "donate_url": "https://ko-fi.com/xjps99"}
 ITEMS = _fallback_list()
 LATEST = {"cachyos": "261123", "mint": "22.3", "mx": "25.3", "endeavour": "2026.08.15", "debian": "13.4",
