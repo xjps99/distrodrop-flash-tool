@@ -73,6 +73,7 @@ def set_iso_dir(path: str, move: bool) -> dict:
             except OSError as e:
                 failed.append(f"{os.path.basename(src)}: {e.strerror}")
     st = load_settings()
+    st["iso_dir_chosen"] = True        # don't ask again on the next download
     if path:
         st["iso_dir"] = new
     else:

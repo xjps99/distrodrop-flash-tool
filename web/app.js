@@ -50,7 +50,10 @@ function toast(msg, bad = false, ms = null) {
   $("#toasts").appendChild(t); setTimeout(() => t.remove(), ms || (bad ? 7000 : 3500));
 }
 function modal(html) { $("#modal").innerHTML = html; $("#modalBack").classList.remove("hidden"); }
-function closeModal() { $("#modalBack").classList.add("hidden"); }
+function closeModal() {
+  $("#modalBack").classList.add("hidden");
+  const cb = S.onModalClose; S.onModalClose = null; if (cb) cb();
+}
 const imgSize = () => (S.local ? S.local.size : S.cand && S.cand.size) || null;
 const imgCompressed = () => (S.local ? S.local.compression : S.cand && S.cand.compression) || null;
 const imgName = () => (S.local ? S.local.name : S.cand && S.cand.filename) || "";
@@ -519,7 +522,49 @@ function confirmFlash() {
   i.onkeydown = (e) => { if (e.key === "Enter" && !$("#btnGo").disabled) $("#btnGo").click(); };
   $("#btnGo").onclick = () => { closeModal(); startJob(true, i.value); };
 }
+/* First download: ask where images should go (default or a folder of the user's choice), once. */
+function firstFolderPrompt() {
+  return new Promise((resolve) => {
+    const sy = S.sys || {}, sum = sy.iso_summary || { count: 0, bytes: 0 };
+    modal(`<h3>Where should downloads go?</h3>
+      <p>Choose where DistroDrop keeps the images it downloads, or use the default. Every download after this goes to the same place. You can change it later with <b>Downloads folder</b> at the bottom of the sidebar.</p>
+      <h4>Folder</h4>
+      <div style="display:flex;gap:8px">
+        <input class="text" id="ffPath" value="${esc(sy.iso_dir_default || sy.iso_dir || "")}" spellcheck="false" style="flex:1">
+        <button class="ghost" id="ffBrowse">Browse…</button>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 12px">Default: <code>${esc(sy.iso_dir_default || "")}</code></p>
+      ${sum.count ? `<label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="ffMove" checked> Also move my ${sum.count} downloaded image${sum.count > 1 ? "s" : ""} (${human(sum.bytes)}) there</label>` : ""}
+      <div class="acts">
+        <button class="ghost" id="ffDefault">Use default folder</button>
+        <button class="btn" id="ffUse">Use this folder</button>
+      </div>`);
+    let done = false;
+    S.onModalClose = () => { if (!done) resolve(false); };     // closed with Esc / outside click: don't start
+    const choose = async (path) => {
+      const btns = $$("#modal .acts button"); btns.forEach((b) => (b.disabled = true));
+      try {
+        const r = await api("/api/storage", { iso_dir: path, move: !!$("#ffMove")?.checked });
+        Object.assign(S.sys, r); S.sys.iso_dir_chosen = true;
+        try { S.sys = await api("/api/system"); } catch (_) {}
+        done = true; closeModal();
+        toast(`Downloads will go to ${r.iso_dir}`);
+        resolve(true);
+      } catch (e) { toast(e.message, true); btns.forEach((b) => (b.disabled = false)); }
+    };
+    $("#ffDefault").onclick = () => choose("");
+    $("#ffUse").onclick = () => { const v = $("#ffPath").value.trim(); choose(!v || v === sy.iso_dir_default ? "" : v); };
+    $("#ffBrowse").onclick = async () => {
+      try { const r = await api("/api/pick-folder", { start: $("#ffPath").value }); if (r.path) $("#ffPath").value = r.path; }
+      catch (e) { toast(e.message, true); $("#ffPath").focus(); }
+    };
+  });
+}
+
 async function startJob(withDrive, confirmText) {
+  if (!S.local && S.sys && !S.sys.iso_dir_chosen) {
+    if (!(await firstFolderPrompt())) return;
+  }
   try {
     const body = { candidate: S.local ? null : S.cand, local_path: S.local ? S.local.path : null };
     if (withDrive) { body.drive_id = S.drive.id; body.confirm = confirmText; }

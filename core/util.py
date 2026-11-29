@@ -79,7 +79,8 @@ def iso_dir() -> str:
 
 
 def iso_dir_status() -> dict:
-    custom = load_settings().get("iso_dir") or ""
+    st = load_settings()
+    custom = st.get("iso_dir") or ""
     cur = iso_dir()
     try:
         import shutil
@@ -87,6 +88,7 @@ def iso_dir_status() -> dict:
     except OSError:
         free = 0
     return {"iso_dir": cur, "iso_dir_default": default_iso_dir(), "iso_dir_custom": custom,
+            "iso_dir_chosen": bool(st.get("iso_dir_chosen") or custom),
             "iso_dir_unavailable": bool(custom) and os.path.normpath(cur) != os.path.normpath(custom),
             "iso_dir_free": free}
 
