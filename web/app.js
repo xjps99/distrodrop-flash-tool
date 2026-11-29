@@ -391,6 +391,44 @@ function updateImgFoot() {
 const nextUsb = (b) => [1, 2, 4, 8, 16, 32, 64, 128].find((g) => g * 1e9 * 0.93 >= b) || 128;
 
 /* ---------------------------------------------------------------- local / url */
+/* ---------------------------------------------------------------- downloads folder */
+function storageModal() {
+  const sy = S.sys || {}, sum = sy.iso_summary || { count: 0, bytes: 0 };
+  const isDefault = !sy.iso_dir_custom;
+  modal(`<h3>Downloads folder</h3>
+    <p>Where DistroDrop keeps the images it downloads. Leave it on the default, or choose a folder with more space, such as a data drive.</p>
+    ${sy.iso_dir_unavailable ? `<div class="callout bad" style="margin-bottom:12px"><div>Your chosen folder <code>${esc(sy.iso_dir_custom)}</code> isn't available right now (an unplugged drive?), so downloads go to the default folder until it's back.</div></div>` : ""}
+    <h4>Folder ${isDefault ? `<span class="muted">(default)</span>` : ""}</h4>
+    <div style="display:flex;gap:8px">
+      <input class="text" id="stPath" value="${esc(sy.iso_dir_custom || sy.iso_dir_default || sy.iso_dir || "")}" spellcheck="false" style="flex:1">
+      <button class="ghost" id="stBrowse">Browse…</button>
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 12px">Default: <code>${esc(sy.iso_dir_default || "")}</code> · ${human(sy.iso_dir_free || 0)} free in the current folder</p>
+    ${sum.count ? `<label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="stMove" checked> Move my ${sum.count} downloaded image${sum.count > 1 ? "s" : ""} (${human(sum.bytes)}) to the new folder</label>` : ""}
+    <div class="acts">
+      <button class="ghost" id="stOpen">Open folder</button>
+      ${isDefault ? "" : `<button class="ghost" id="stDefault">Use default</button>`}
+      <button class="ghost" data-close>Cancel</button>
+      <button class="btn" id="stSave">Save</button>
+    </div>`);
+  const save = async (path) => {
+    const btn = $("#stSave"); btn.disabled = true; btn.textContent = $("#stMove")?.checked ? "Moving…" : "Saving…";
+    try {
+      const r = await api("/api/storage", { iso_dir: path, move: !!$("#stMove")?.checked });
+      Object.assign(S.sys, r); S.sys = await api("/api/system");
+      closeModal();
+      toast(`Downloads will go to ${r.iso_dir}` + (r.moved ? ` · moved ${r.moved} file${r.moved > 1 ? "s" : ""}` : "") + (r.failed?.length ? ` · ${r.failed.length} couldn't be moved` : ""), !!r.failed?.length);
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = "Save"; }
+  };
+  $("#stSave").onclick = () => { const v = $("#stPath").value.trim(); save(v === sy.iso_dir_default ? "" : v); };
+  if ($("#stDefault")) $("#stDefault").onclick = () => save("");
+  $("#stOpen").onclick = () => api("/api/open-folder", {}).catch((e) => toast(e.message, true));
+  $("#stBrowse").onclick = async () => {
+    try { const r = await api("/api/pick-folder", { start: $("#stPath").value }); if (r.path) $("#stPath").value = r.path; }
+    catch (e) { toast(e.message, true); $("#stPath").focus(); }
+  };
+}
+
 function localModal(tab = "url") {
   const cached = (S.sys && S.sys.cached_isos) || [];
   modal(`<h3>Use your own image</h3><p>Paste a direct image link (.iso, .img, or compressed .img.xz / .gz / .bz2 / .zst / .zip) or a download page to scan, or flash an image that's already on this computer.</p>
@@ -646,6 +684,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("#drawerClose")) return closeDrawer();
   if (t.closest("#hwChip")) return hwPopover();
   if (t.closest("#btnLocal")) return localModal("url");
+  if (t.closest("#btnStorage")) return storageModal();
   if (t.closest("#btnDonate, [data-donate]")) return S.sys.donate_url && openExternal(S.sys.donate_url);
   if (t.closest("#btnToDrive")) return go(3);
   if (t.closest("#btnToFlash")) return go(4);

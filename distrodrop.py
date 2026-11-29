@@ -36,7 +36,8 @@ if getattr(sys, "frozen", False):
             os.environ.pop(var, None)
 
 from core import datasource, drives, hardware, jobs, osinfo, resolver, scraper  # noqa: E402
-from core.util import OS_NAME, iso_dir, log, log_path  # noqa: E402
+from core.util import OS_NAME, iso_dir, iso_dir_status, log, log_path  # noqa: E402
+from core import storage  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
 TOKEN = secrets.token_urlsafe(24)
@@ -132,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
     def api_get(self, path, q):
         if path == "/api/system":
             hw = hardware.probe()
-            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), "osinfo": osinfo.info(), "data": datasource.info(),
+            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), **iso_dir_status(), "iso_summary": storage.summary(), "osinfo": osinfo.info(), "data": datasource.info(),
                     "version": VERSION, "cached_isos": jobs.cached_isos(), "donate_url": datasource.donate_url()}
         if path == "/api/distros":
             items, online = scraper.all_distros()
@@ -186,6 +187,16 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Confirmation text did not match.")
             j = jobs.start_pipeline(b.get("candidate"), b.get("local_path"), drive_id)
             return {"id": j.id}
+        if path == "/api/storage":
+            busy = [j for j in jobs.JOBS.values() if j.phase not in ("done", "error", "cancelled")]
+            if busy:
+                raise ValueError("Wait for the current download or flash to finish before changing the folder.")
+            return storage.set_iso_dir(str(b.get("iso_dir") or ""), bool(b.get("move")))
+        if path == "/api/pick-folder":
+            return {"path": storage.pick_folder(str(b.get("start") or ""))}
+        if path == "/api/open-folder":
+            storage.open_folder(iso_dir())
+            return {"ok": True}
         if path == "/api/password":
             if not jobs.give_password(b.get("id", ""), str(b.get("password", ""))):
                 raise ValueError("Nothing is waiting for a password.")
@@ -240,7 +251,7 @@ def main():
     elif not a.browser:
         try:
             import webview  # pywebview, optional
-            webview.create_window("DistroDrop Flash Tool", url, width=1280, height=820, min_size=(980, 640),
+            storage.WINDOW = webview.create_window("DistroDrop Flash Tool", url, width=1280, height=820, min_size=(980, 640),
                                   background_color="#0b0d12")
             webview.start()
             return

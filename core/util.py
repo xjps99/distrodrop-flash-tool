@@ -36,10 +36,59 @@ def app_dir() -> str:
     return path
 
 
+def settings_path() -> str:
+    return os.path.join(app_dir(), "settings.json")
+
+
+def load_settings() -> dict:
+    try:
+        with open(settings_path(), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_settings(data: dict) -> None:
+    tmp = settings_path() + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp, settings_path())
+
+
+def default_iso_dir() -> str:
+    return os.path.join(app_dir(), "isos")
+
+
 def iso_dir() -> str:
-    path = os.path.join(app_dir(), "isos")
+    """Where downloaded images go: the folder the user chose, or the app's cache folder.
+    Falls back to the default (and says so in the log) if the chosen folder is missing or not writable,
+    for example an unplugged external drive."""
+    custom = load_settings().get("iso_dir")
+    if custom:
+        try:
+            os.makedirs(custom, exist_ok=True)
+            if os.access(custom, os.W_OK):
+                return custom
+        except OSError:
+            pass
+        log(f"chosen download folder {custom!r} is unavailable; using the default for now")
+    path = default_iso_dir()
     os.makedirs(path, exist_ok=True)
     return path
+
+
+def iso_dir_status() -> dict:
+    custom = load_settings().get("iso_dir") or ""
+    cur = iso_dir()
+    try:
+        import shutil
+        free = shutil.disk_usage(cur).free
+    except OSError:
+        free = 0
+    return {"iso_dir": cur, "iso_dir_default": default_iso_dir(), "iso_dir_custom": custom,
+            "iso_dir_unavailable": bool(custom) and os.path.normpath(cur) != os.path.normpath(custom),
+            "iso_dir_free": free}
 
 
 APP_UA = "DistroDrop (+https://github.com/xjps99/distrodrop-data)"

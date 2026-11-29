@@ -103,13 +103,17 @@ core/resolver.py    curated + crawler ISO discovery, hardware-based recommendati
 core/hardware.py    CPU / RAM / firmware / GPU probe
 core/drives.py      removable-drive enumeration per OS
 core/jobs.py        download → SHA-256 verify → flash pipeline with live progress
+core/writer.py      the built-in USB writer (Linux, macOS, Windows) with read-back check
+core/storage.py     choosing and moving the downloads folder
 web/                the UI (HTML/CSS/JS, no build step)
 ```
 
-Downloaded ISOs and caches are stored in:
+Downloaded images go in an `isos` folder inside the app's cache folder by default:
 - Linux: `~/.cache/DistroDrop`
 - macOS: `~/Library/Application Support/DistroDrop`
 - Windows: `%LOCALAPPDATA%\DistroDrop`
+
+To keep them somewhere else, such as a data drive, click **Downloads folder** at the bottom of the sidebar, choose a folder (Browse… opens your system's folder picker), and optionally move the images you already have. **Use default** switches back. If the chosen folder is unavailable, for example an unplugged drive, downloads go to the default folder until it's back. The choice is saved in `settings.json` in the cache folder.
 
 ### Verifying a DistroDrop download
 
