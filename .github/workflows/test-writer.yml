@@ -1,0 +1,50 @@
+name: Test USB writer
+on:
+  workflow_dispatch:
+  push:
+    paths: ["core/writer.py", "tests/ci_writer.py", ".github/workflows/test-writer.yml"]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Create and attach a 64 MB virtual disk
+        shell: pwsh
+        run: |
+          $vhd = "$env:RUNNER_TEMP\test.vhd"
+          "create vdisk file=`"$vhd`" maximum=64 type=fixed`r`nselect vdisk file=`"$vhd`"`r`nattach vdisk" | Set-Content -Encoding ascii "$env:RUNNER_TEMP\dp.txt"
+          diskpart /s "$env:RUNNER_TEMP\dp.txt"
+          Start-Sleep 3
+          $n = (Get-Disk | Where-Object { $_.Location -like "*test.vhd" }).Number
+          if ($null -eq $n) { $n = (Get-Disk | Where-Object BusType -eq 'File Backed Virtual' | Select-Object -Last 1).Number }
+          Get-Disk | Format-Table Number,FriendlyName,BusType,Size,IsBoot,IsSystem
+          "DISK=$n" >> $env:GITHUB_ENV
+      - name: Write, read back, safety checks
+        run: python tests/ci_writer.py $env:DISK
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Create a 64 MB RAM disk
+        run: |
+          DEV=$(hdiutil attach -nomount ram://131072 | awk '{print $1}')
+          diskutil info "$DEV" | grep -E "Device Node|Protocol|Internal|Virtual"
+          echo "DISK=$DEV" >> "$GITHUB_ENV"
+      - name: Write, read back, safety checks
+        run: sudo "$(which python)" tests/ci_writer.py "$DISK"
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Create a 64 MB loop device
+        run: |
+          truncate -s 64M "$RUNNER_TEMP/disk.img"
+          echo "DISK=$(sudo losetup -f --show "$RUNNER_TEMP/disk.img")" >> "$GITHUB_ENV"
+      - name: Write, read back, safety checks
+        run: sudo "$(which python)" tests/ci_writer.py "$DISK"

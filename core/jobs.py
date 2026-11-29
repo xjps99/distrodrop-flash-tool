@@ -368,99 +368,32 @@ def linux_elevators() -> list[list[str]]:
 
 def flash_command_label() -> str:
     return {"linux": "DistroDrop's built-in writer (with read-back check) via pkexec, run0 or sudo",
-            "macos": "diskutil + dd (raw /dev/rdisk) via administrator prompt",
-            "windows": "diskpart + PowerShell raw disk writer (UAC)"}.get(OS_NAME, "unsupported")
+            "macos": "DistroDrop's built-in writer (with read-back check) via administrator prompt",
+            "windows": "DistroDrop's built-in writer (with read-back check) via UAC"}.get(OS_NAME, "unsupported")
 
 
 def _build_script(iso: str, drive: dict, logf: str) -> tuple[str, list[str]]:
-    """Return (script_path, command_to_run)."""
-    tmpdir = tempfile.mkdtemp(prefix="distrodrop-")
-    size = os.path.getsize(iso)
+    """Return (script_path, command_to_run). Every OS runs DistroDrop's own writer (core/writer.py) elevated."""
     if OS_NAME == "linux":
         return "", linux_helper_cmd(iso, drive["device"], logf)
 
+    helper = self_cmd() + ["--flash-helper", iso, drive["device"], logf]
     if OS_NAME == "macos":
-        dev = drive["device"]                      # /dev/disk4
-        rdev = dev.replace("/dev/disk", "/dev/rdisk")
-        body = f"""#!/bin/sh
-LOG={shlex.quote(logf)}
-{{
-echo "__PHASE__ unmount"
-diskutil unmountDisk force {shlex.quote(dev)} || {{ echo "__ERR__ Could not unmount {dev}"; echo "__EXIT__ 3"; exit 3; }}
-echo "__PHASE__ write"
-dd if={shlex.quote(iso)} of={shlex.quote(rdev)} bs=4m &
-pid=$!
-while kill -0 $pid 2>/dev/null; do sleep 1; kill -INFO $pid 2>/dev/null; done
-wait $pid
-rc=$?
-echo "__PHASE__ sync"
-sync
-diskutil eject {shlex.quote(dev)} >/dev/null 2>&1
-echo "__EXIT__ $rc"
-}} >>"$LOG" 2>&1
-"""
-        path = os.path.join(tmpdir, "flash.sh")
-        with open(path, "w") as f:
-            f.write(body)
         if is_admin():
-            return path, ["/bin/sh", path]
-        esc = path.replace("\\", "\\\\").replace('"', '\\"')
-        osa = (f'do shell script "/bin/sh " & quoted form of "{esc}" with administrator privileges '
+            return "", helper
+        sh = " ".join(shlex.quote(x) for x in helper)
+        esc = sh.replace("\\", "\\\\").replace('"', '\\"')
+        osa = (f'do shell script "{esc}" with administrator privileges '
                f'with prompt "DistroDrop needs your password to write the image to the USB drive."')
-        return path, ["osascript", "-e", osa]
+        return "", ["osascript", "-e", osa]
 
     if OS_NAME == "windows":
-        num = int(drive["device"])
-        dp = os.path.join(tmpdir, "diskpart.txt")
-        with open(dp, "w", encoding="ascii") as f:
-            f.write(f"select disk {num}\r\nattributes disk clear readonly noerr\r\nclean\r\nrescan\r\n")
-        body = f"""$ErrorActionPreference = 'Stop'
-$log = {_sq(logf)}
-function L($m) {{ Add-Content -LiteralPath $log -Value $m }}
-try {{
-  Add-Type -TypeDefinition @"
-using System; using System.Runtime.InteropServices; using Microsoft.Win32.SafeHandles;
-public static class DFRaw {{
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
-  public static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr sec, uint disp, uint flags, IntPtr tmpl);
-}}
-"@
-  L "__PHASE__ unmount"
-  $o = & diskpart /s {_sq(dp)} 2>&1 | Out-String
-  if ($LASTEXITCODE -ne 0) {{ L "__ERR__ diskpart failed: $o"; L "__EXIT__ 3"; exit 3 }}
-  Start-Sleep -Seconds 2
-  L "__PHASE__ write"
-  $h = [DFRaw]::CreateFile('\\\\.\\PhysicalDrive{num}', [uint32]1073741824, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]2147483648, [IntPtr]::Zero)
-  if ($h.IsInvalid) {{ throw ("Cannot open disk (Win32 error " + [Runtime.InteropServices.Marshal]::GetLastWin32Error() + ")") }}
-  $dst = New-Object IO.FileStream($h, [IO.FileAccess]::Write, 4096)
-  $src = [IO.File]::OpenRead({_sq(iso)})
-  $buf = New-Object byte[] (4MB)
-  $total = [int64]0
-  $sw = [Diagnostics.Stopwatch]::StartNew()
-  while (($n = $src.Read($buf, 0, $buf.Length)) -gt 0) {{
-    if ($n % 512 -ne 0) {{ $pad = 512 - ($n % 512); [Array]::Clear($buf, $n, $pad); $n += $pad }}
-    $dst.Write($buf, 0, $n)
-    $total += $n
-    if ($sw.ElapsedMilliseconds -ge 700) {{ L "$total bytes"; $sw.Restart() }}
-  }}
-  L "__PHASE__ sync"
-  $dst.Flush(); $dst.Close(); $src.Close()
-  L "$total bytes"
-  L "__EXIT__ 0"
-}} catch {{
-  L ("__ERR__ " + $_.Exception.Message)
-  L "__EXIT__ 1"
-}}
-"""
-        path = os.path.join(tmpdir, "flash.ps1")
-        with open(path, "w", encoding="utf-8-sig") as f:
-            f.write(body)
-        inner = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path]
         if is_admin():
-            return path, inner
-        outer = (f"Start-Process powershell -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList "
-                 f"'-NoProfile','-ExecutionPolicy','Bypass','-File',{_sq(chr(34) + path + chr(34))}")
-        return path, ["powershell", "-NoProfile", "-Command", outer]
+            return "", helper
+        exe, args = helper[0], subprocess.list2cmdline(helper[1:])
+        outer = (f"$p = Start-Process -FilePath {_sq(exe)} -ArgumentList {_sq(args)} -Verb RunAs "
+                 f"-WindowStyle Hidden -Wait -PassThru; exit $p.ExitCode")
+        return "", ["powershell", "-NoProfile", "-NonInteractive", "-Command", outer]
 
     raise RuntimeError("Unsupported operating system")
 
@@ -604,6 +537,8 @@ def flash(job: Job, iso: str, drive: dict):
     else:
         if last and str(last).startswith("sudo:") and any(w in str(last).lower() for w in ("sorry", "incorrect")):
             raise RuntimeError("Incorrect password. Try again.")
+        if last and OS_NAME != "linux":
+            raise RuntimeError("Administrator approval was declined or failed: " + str(last).split(": ", 1)[-1][:200])
         if last:
             raise RuntimeError("Couldn't get administrator rights to write the drive. "
                                "Install polkit (pkexec) or make sure your user can use sudo.")

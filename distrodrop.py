@@ -218,9 +218,9 @@ def free_port() -> int:
 
 
 def main():
-    if "--flash-helper" in sys.argv:   # elevated Linux writer (see core/linuxflash.py)
-        from core import linuxflash
-        sys.exit(linuxflash.main(sys.argv[sys.argv.index("--flash-helper") + 1:]))
+    if "--flash-helper" in sys.argv:   # elevated Linux writer (see core/writer.py)
+        from core import writer
+        sys.exit(writer.main(sys.argv[sys.argv.index("--flash-helper") + 1:]))
     ap = argparse.ArgumentParser(description="DistroDrop Flash Tool")
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--no-window", action="store_true", help="don't open a window/browser")
