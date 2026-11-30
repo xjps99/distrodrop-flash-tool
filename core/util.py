@@ -106,6 +106,26 @@ def _ua_for(url: str) -> str:
     return UA
 
 
+def open_request(req, timeout: float = 20):
+    """urlopen with the app's certificate handling (system bundle / bundled certifi) and IPv4 fallback.
+    Every network connection the app makes goes through here or _open()."""
+    try:
+        return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+    except urllib.error.URLError as e:
+        reason = getattr(e, "reason", e)
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            while _switch_ca_bundle():
+                log("TLS verify failed; retrying with CA bundle", _CA_STATE["cafile"])
+                try:
+                    return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+                except urllib.error.URLError as e2:
+                    if not isinstance(getattr(e2, "reason", e2), ssl.SSLCertVerificationError):
+                        raise
+            raise RuntimeError("Secure connection failed: this computer's certificate store couldn't be found "
+                               f"({reason}). Please report this with your OS version.") from e
+        raise
+
+
 def _open(url: str, method: str = "GET", headers: dict | None = None, timeout: float = 20):
     h = {"User-Agent": _ua_for(url), "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
          "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip"}
@@ -143,6 +163,11 @@ CA_CANDIDATES = [
     "/etc/ssl/cert.pem",                                  # Alpine, macOS, Arch
     "/usr/local/etc/openssl/cert.pem", "/opt/homebrew/etc/openssl@3/cert.pem",
 ]
+try:                                    # bundled Mozilla CA list: last resort that works on every OS
+    import certifi
+    CA_CANDIDATES.append(certifi.where())
+except Exception:  # noqa: BLE001
+    pass
 _CA_STATE = {"ctx": None, "cafile": None, "tried": set(), "ipv4": False}
 
 
@@ -150,7 +175,11 @@ def _ssl_context():
     if _CA_STATE["ctx"] is None:
         ctx = ssl.create_default_context()
         env = os.environ.get("SSL_CERT_FILE")
-        if not ctx.get_ca_certs() and not env:          # nothing loaded: pick a system bundle now
+        # nothing loaded (common for bundled Python on macOS/Windows/odd distros): pick a bundle now.
+        # get_ca_certs() can be empty even when a CA *directory* works, so also check the default paths.
+        dp = ssl.get_default_verify_paths()
+        has_default = (dp.cafile and os.path.isfile(dp.cafile)) or (dp.capath and os.path.isdir(dp.capath))
+        if not ctx.get_ca_certs() and not env and not has_default:
             for f in CA_CANDIDATES:
                 if os.path.isfile(f):
                     ctx.load_verify_locations(cafile=f)

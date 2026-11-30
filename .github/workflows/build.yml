@@ -41,8 +41,13 @@ jobs:
         continue-on-error: true
       - run: python tools/pull_data.py
         continue-on-error: true
-      - run: pip install pyinstaller zstandard cryptography
+      - run: pip install pyinstaller zstandard cryptography certifi
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
+      - name: Self-test secure downloads in the packaged app
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\DistroDrop.exe -ArgumentList "--selftest-net" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "network self-test failed ($($p.ExitCode))" }
       - name: Add version to file name
         shell: bash
         run: |
@@ -71,8 +76,10 @@ jobs:
         continue-on-error: true
       - run: python tools/pull_data.py
         continue-on-error: true
-      - run: pip install pyinstaller zstandard cryptography
+      - run: pip install pyinstaller zstandard cryptography certifi
       - run: pyinstaller --noconfirm --clean packaging/distrodrop.spec
+      - name: Self-test secure downloads in the packaged app
+        run: dist/DistroDrop.app/Contents/MacOS/DistroDrop --selftest-net
       - name: Zip app (version in file name)
         run: |
           VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' distrodrop.py)

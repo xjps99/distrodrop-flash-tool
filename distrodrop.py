@@ -229,6 +229,20 @@ def free_port() -> int:
 
 
 def main():
+    if "--selftest-net" in sys.argv:   # CI: prove the packaged app can make secure connections the way downloads do
+        from core import mirrors, util
+        import ssl as _ssl
+        dp = _ssl.get_default_verify_paths()
+        print("default CA paths:", dp.cafile, dp.capath)
+        ok = True
+        for url in ("https://raw.githubusercontent.com/xjps99/distrodrop-data/main/app.json",
+                    "https://github.com/xjps99/distrodrop-flash-tool/releases/download/v0.2.3-beta/DistroDrop-0.2.3-beta-SHA256SUMS.txt",
+                    "https://downloads.sourceforge.net/project/sevenzip/7-Zip/24.09/7z2409.exe"):
+            speed = mirrors.probe(url, None, nbytes=200_000, timeout=20, deadline=15)
+            print(("OK  " if speed else "FAIL"), url, f"{speed / 1024:.0f} KB/s" if speed else "", flush=True)
+            ok = ok and bool(speed)
+        print("CA bundle in use:", util._CA_STATE["cafile"] or "default")
+        sys.exit(0 if ok else 1)
     if "--flash-helper" in sys.argv:   # elevated Linux writer (see core/writer.py)
         from core import writer
         sys.exit(writer.main(sys.argv[sys.argv.index("--flash-helper") + 1:]))

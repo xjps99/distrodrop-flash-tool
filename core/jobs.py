@@ -20,7 +20,7 @@ import json
 
 from . import compress, drives, mirrors, signatures
 from .hardware import is_admin
-from .util import OS_NAME, _ua_for, app_dir, http_text, iso_dir, log
+from .util import OS_NAME, _ua_for, app_dir, http_text, iso_dir, log, open_request
 
 JOBS: dict[str, "Job"] = {}
 
@@ -189,7 +189,7 @@ def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> st
         headers["Range"] = f"bytes={have}-"
     req = urllib.request.Request(url, headers=headers)
     # a server that doesn't answer at all: give up sooner when there's another mirror to try
-    with urllib.request.urlopen(req, timeout=20 if has_fallback else 45) as r:
+    with open_request(req, timeout=20 if has_fallback else 45) as r:
         final_host = r.geturl().split("/")[2] if "//" in r.geturl() else host
         job.message = f"Downloading {c['filename']} from {final_host}"
         job.note(f"Connected to {final_host} (HTTP {r.status})")

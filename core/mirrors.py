@@ -17,7 +17,7 @@ import threading
 import time
 import urllib.request
 
-from .util import _ua_for, app_dir
+from .util import _ua_for, app_dir, open_request
 
 # --------------------------------------------------------------------------- known mirrors
 # Official primaries -> mirrors of the same directory tree. The weekly check downloads a sample from
@@ -93,7 +93,7 @@ def probe(url: str, size: int | None = None, nbytes: int = 1 << 20, timeout: flo
                                                "Range": f"bytes=0-{nbytes - 1}"})
     t0 = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with open_request(req, timeout=timeout) as r:
             if "text/html" in r.headers.get("Content-Type", ""):
                 return None
             total = None
