@@ -68,7 +68,7 @@ function stepAllowed(n) {
 }
 function go(n) {
   if (!stepAllowed(n)) return;
-  if (S.job && !["done", "error"].includes(S.job.phase) && n !== 4) { toast("A job is running – please wait for it to finish."); return; }
+  if (S.job && !["done", "error", "cancelled"].includes(S.job.phase) && n !== 4) { toast("A job is running – please wait for it to finish."); return; }
   S.step = n;
   $$(".view").forEach((v) => v.classList.toggle("active", v.id === "v" + n));
   closeDrawer();
@@ -88,7 +88,7 @@ function updateRail() {
   $("#s1").textContent = S.distro ? S.distro.name : S.local ? "Custom image" : "Pick a distro";
   $("#s2").textContent = S.local ? S.local.name : S.cand ? `${S.cand.version || ""} ${S.cand.edition}`.trim() : "Version & edition";
   $("#s3").textContent = S.drive ? `${S.drive.name} · ${human(S.drive.size)}` : "Target device";
-  $("#s4").textContent = S.job ? (S.job.phase === "done" ? "Complete" : S.job.phase === "error" ? "Failed" : "In progress…") : "Download & write";
+  $("#s4").textContent = S.job ? (S.job.phase === "done" ? "Complete" : S.job.phase === "error" ? "Failed" : S.job.phase === "cancelled" ? "Cancelled" : "In progress…") : "Download & write";
 }
 
 /* ---------------------------------------------------------------- system */
@@ -579,7 +579,7 @@ async function pollJob() {
   try {
     const j = await api("/api/job?id=" + S.job.id);
     S.job = j; renderJob(j); updateRail();
-    if (!["done", "error"].includes(j.phase)) S.jobPoll = setTimeout(pollJob, 600);
+    if (!["done", "error", "cancelled"].includes(j.phase)) S.jobPoll = setTimeout(pollJob, 600);
     else $("#back4").classList.remove("hidden");
   } catch (e) { S.jobPoll = setTimeout(pollJob, 1500); }
 }
@@ -638,7 +638,47 @@ function wireVerify(root) {
   });
   root.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openExternal(b.dataset.open));
 }
+function renderCancelled(j) {
+  const key = "cancelled:" + j.id;
+  if (S.renderedKey === key) return;          // static screen: don't rebuild under the user's cursor
+  S.renderedKey = key;
+  updateRail();
+  const dl = S.jobKind === "download" || (j.phases || []).includes("download");
+  $("#flashTitle").textContent = dl ? "Download cancelled" : "Cancelled";
+  $("#flashSub").textContent = dl ? "Nothing was written to any drive." : "";
+  $("#flashBody").innerHTML = `
+    <div class="callout info" style="margin-bottom:18px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
+      <div>${dl ? `What's been downloaded so far is kept, so <b>Resume</b> carries on from there. <b>Start over</b> deletes it and tries a different server first, which helps if the download was stuck.` : "The job was stopped."}</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${dl ? `<button class="btn" data-restart="0">Resume download</button><button class="ghost" data-restart="1">Start over</button>` : `<button class="btn" data-restart="0">Try again</button>`}
+      <button class="ghost" id="btnCancelBack">Back</button>
+    </div>
+    <details class="log" id="jobLog" ${S.logOpen ? "open" : ""}><summary>Details</summary><pre>${esc((j.log || []).join("\n"))}</pre></details>`;
+}
+
+async function restartJob(fresh) {
+  if (!S.job) return;
+  try {
+    const r = await api("/api/restart", { id: S.job.id, fresh });
+    S.job = { id: r.id, phase: "queued" }; S.renderedKey = null; S.cancelling = false;
+    pollJob();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function cancelJob() {
+  if (!S.job || S.cancelling) return;
+  S.cancelling = true;
+  const b = $("#btnCancel"); if (b) { b.disabled = true; b.textContent = "Cancelling…"; }
+  try {
+    const r = await api("/api/cancel", { id: S.job.id });
+    if (!r.ok && S.job && !["done", "error", "cancelled"].includes(S.job.phase)) toast("This step can't be cancelled.", true);
+  } catch (e) { toast(e.message, true); }
+  S.cancelling = false;
+}
+
 function renderJob(j) {
+  if (j.phase !== "cancelled") S.renderedKey = null;
+  if (j.phase === "cancelled") return renderCancelled(j);
   if (j.phase === "done") return renderDone(j);
   if (!j.need_password) S.pwShown = false;
   if (j.phase === "confirm" && j.ask) return renderConfirm(j);
@@ -665,8 +705,8 @@ function renderJob(j) {
           <div class="stat"><div class="k">Speed</div><div class="v">${j.speed ? human(j.speed) + "/s" : "—"}</div></div>
           <div class="stat"><div class="k">Time left</div><div class="v">${dur(j.eta)}</div></div>
         </div>
-        <div style="display:flex;gap:10px">${j.cancellable && j.phase !== "error" ? `<button class="ghost" id="btnCancel">Cancel</button>` : ""}
-          ${j.phase === "error" ? `<button class="btn" id="btnRetry">Try again</button>` : ""}
+        <div style="display:flex;gap:10px">${j.cancellable && j.phase !== "error" ? `<button class="ghost" id="btnCancel" ${S.cancelling ? "disabled" : ""}>${S.cancelling ? "Cancelling…" : "Cancel"}</button>` : ""}
+          ${j.phase === "error" ? `<button class="btn" id="btnRetry">Try again</button>${(j.phases || []).includes("download") ? `<button class="ghost" data-restart="1">Start over</button>` : ""}` : ""}
           ${!j.cancellable && j.phase !== "error" ? `<span class="muted" style="font-size:12.5px">Writing can't be interrupted safely – do not unplug the drive.</span>` : ""}</div>
         <details class="log" id="jobLog" ${S.logOpen ? "open" : ""}><summary>Details</summary><pre>${esc((j.log || []).join("\n"))}</pre></details>
       </div>
@@ -724,6 +764,13 @@ function renderDone(j) {
 }
 
 /* ---------------------------------------------------------------- events */
+// Buttons on the live progress screen are rebuilt on every update; react on press, not on click
+document.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  const t = e.target;
+  if (t.closest("#btnCancel")) { e.preventDefault(); cancelJob(); }
+});
+
 document.addEventListener("click", (e) => {
   const t = e.target;
   const card = t.closest(".card"); if (card) return openDrawer(card.dataset.slug);
@@ -743,13 +790,15 @@ document.addEventListener("click", (e) => {
   if (t.closest("#btnToFlash")) return go(4);
   if (t.closest("#btnFlash")) return confirmFlash();
   if (t.closest("#btnDlOnly")) return startJob(false);
-  if (t.closest("#btnCancel")) return api("/api/cancel", { id: S.job.id });
+  if (t.closest("#btnCancel")) return;          // handled on pointerdown
+  const rs = t.closest("[data-restart]"); if (rs) return restartJob(rs.dataset.restart === "1");
+  if (t.closest("#btnCancelBack")) { S.job = null; S.renderedKey = null; return go(S.local ? 3 : 2); }
   if (t.closest("#btnRetry")) { S.job = null; return go(4); }
   if (t.closest("#btnFlashNow")) { S.local = { path: S.job.result.path, name: imgName(), size: S.job.result.size }; S.job = null; return go(S.drive ? 4 : 3); }
   if (t.closest("#btnAgain")) { S.job = null; S.cand = null; S.local = null; S.drive = null; S.res = null; S.distro = null; loadSystem(); renderGrid(); return go(1); }
   if (t.closest("#btnRefresh")) return loadDistros(true);
   if (t.closest("#btnQuit")) {
-    if (S.job && !["done", "error"].includes(S.job.phase)) return toast("Wait for the current job to finish first.", true);
+    if (S.job && !["done", "error", "cancelled"].includes(S.job.phase)) return toast("Wait for the current job to finish first.", true);
     return api("/api/quit", {}).finally(() => { document.body.innerHTML = '<div class="done-hero" style="height:100vh;justify-content:center"><h2>DistroDrop has stopped</h2><div class="muted">You can close this tab.</div></div>'; });
   }
   if (t.closest("#btnDrives")) return loadDrives();

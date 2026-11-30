@@ -49,6 +49,10 @@ class Job:
         self.answer: bool | None = None
         self.need_password = False         # Linux without a desktop password dialog: ask in the app
         self.password: str | None = None
+        self.conn = None                   # the open HTTP response, closed on cancel to unblock a stalled read
+        self.cur_url = ""                  # server currently being downloaded from
+        self.params: dict = {}             # how the job was started, for Resume / Start over
+        self.thread: threading.Thread | None = None
         JOBS[self.id] = self
 
     def set_phase(self, phase, message="", total=0):
@@ -64,6 +68,9 @@ class Job:
     def check(self):
         if self.cancel and self.cancellable:
             raise Cancelled()
+
+    def finished(self) -> bool:
+        return self.phase in ("done", "error", "cancelled")
 
     def to_dict(self):
         eta = None
@@ -106,14 +113,24 @@ def find_sha256(c: dict) -> str | None:
     if c.get("sha256"):
         return c["sha256"].lower()
     fn = c["filename"]
-    url = c.get("final_url") or c["url"]
-    base = url.rsplit("/", 1)[0] + "/"
     tries = [c.get("checksum_url")] if c.get("checksum_url") else []
-    tries += [url + ".sha256", url + ".sha256sum", base + "SHA256SUMS", base + "sha256sum.txt",
-              base + "sha256sums.txt", base + "SHA256SUMS.txt", base + "CHECKSUM"]
+    # the server the image actually came from first (mirrors carry the checksum files too); a stalled
+    # primary shouldn't hold up the check
+    for url in dict.fromkeys(u for u in (c.get("_downloaded_from"), c.get("final_url"), c["url"]) if u):
+        base = url.rsplit("/", 1)[0] + "/"
+        tries += [url + ".sha256", url + ".sha256sum", base + "SHA256SUMS", base + "sha256sum.txt",
+                  base + "sha256sums.txt", base + "SHA256SUMS.txt", base + "CHECKSUM"]
+    dead_hosts = set()
     for t in dict.fromkeys(tries):
+        h = t.split("/")[2] if "//" in t else t
+        if h in dead_hosts:
+            continue
         try:
             text, _ = http_text(t, timeout=10)
+        except (TimeoutError, OSError) as e:
+            if "timed out" in str(e).lower() or isinstance(e, TimeoutError):
+                dead_hosts.add(h)        # one timeout is enough: skip that server's other file names
+            continue
         except Exception:
             continue
         for line in text.splitlines():
@@ -138,6 +155,7 @@ def download(job: Job, c: dict) -> str:
     if len(urls) > 1 and not os.path.exists(dest):
         job.set_phase("download", "Finding the fastest mirror…", c.get("size") or 0)
         urls = mirrors.order(urls, c.get("size"))
+        job.check()
         job.note("Starting with " + mirrors.host(urls[0]))
     last = None
     for i, u in enumerate(urls):
@@ -148,10 +166,14 @@ def download(job: Job, c: dict) -> str:
         except Cancelled:
             raise
         except SlowMirror as e:
+            if job.cancel:
+                raise Cancelled()
             last = e
             mirrors.record(u, slow=True)
             job.note(f"{u.split('/')[2]} is too slow ({e}); switching mirror, keeping what's downloaded")
         except Exception as e:  # noqa: BLE001
+            if job.cancel:                 # closing the connection on cancel surfaces as a read error
+                raise Cancelled()
             last = e
             mirrors.record(u, failed=True)
             job.note(f"Mirror failed ({u.split('/')[2]}): {e}")
@@ -189,7 +211,11 @@ def _download_one(job: Job, c: dict, url: str, has_fallback: bool = False) -> st
         headers["Range"] = f"bytes={have}-"
     req = urllib.request.Request(url, headers=headers)
     # a server that doesn't answer at all: give up sooner when there's another mirror to try
+    job.check()
+    job.cur_url = url
     with open_request(req, timeout=20 if has_fallback else 45) as r:
+        job.conn = r
+        job.check()                     # cancelled while we were waiting for the server
         final_host = r.geturl().split("/")[2] if "//" in r.geturl() else host
         job.message = f"Downloading {c['filename']} from {final_host}"
         job.note(f"Connected to {final_host} (HTTP {r.status})")
@@ -626,7 +652,8 @@ def start_pipeline(candidate: dict | None, local_path: str | None, drive_id: str
                     job.result.update(status="unverified", verified=None)
             else:
                 iso = download(job, candidate)
-                verify(job, iso, candidate)
+                job.check()
+                verify(job, iso, dict(candidate, _downloaded_from=job.cur_url) if job.cur_url else candidate)
                 if compressed:
                     iso = unpack(job, iso)
             job.result["path"] = iso
@@ -655,17 +682,93 @@ def start_pipeline(candidate: dict | None, local_path: str | None, drive_id: str
                     raise RuntimeError("The selected drive is no longer connected.")
                 flash(job, iso, drive)
                 job.result["drive"] = drive["name"]
+            if job.cancel and job.cancellable:
+                raise Cancelled()
             job.phase, job.message = "done", "All done!"
             job.note("Finished")
         except Cancelled:
-            job.phase, job.error = "error", "Cancelled"
+            _mark_cancelled(job)
         except Exception as e:  # noqa: BLE001
+            if job.cancel and job.cancellable:
+                _mark_cancelled(job)
+                return
             log("job failed:", e)
             job.phase, job.error = "error", str(e)
             job.note("ERROR " + str(e))
+        finally:
+            job.conn = None
 
-    threading.Thread(target=run, daemon=True).start()
+    job.params = {"candidate": candidate, "local_path": local_path, "drive_id": drive_id}
+    job.thread = threading.Thread(target=run, daemon=True)
+    job.thread.start()
     return job
+
+
+def _mark_cancelled(job: Job):
+    if job.phase != "cancelled":
+        job.phase, job.message, job.error = "cancelled", "Cancelled", None
+        job.note("Cancelled")
+
+
+def _abort_connection(conn):
+    """Unblock a thread stuck reading from a silent server. shutdown() on the raw socket returns at once;
+    close() would wait for the reading thread's buffer lock, so it's left to the worker."""
+    if conn is None:
+        return
+    sock = None
+    for path in (("fp", "raw", "_sock"), ("fp", "_sock"), ("sock",)):
+        o = conn
+        for name in path:
+            o = getattr(o, name, None)
+            if o is None:
+                break
+        if o is not None:
+            sock = o
+            break
+    if sock is not None:
+        try:
+            sock.shutdown(2)   # SHUT_RDWR
+        except OSError:
+            pass
+
+
+def request_cancel(job_id: str) -> bool:
+    """Cancel now: the UI is released immediately and a stalled connection is closed so the worker stops."""
+    j = JOBS.get(job_id)
+    if not j or j.finished():
+        return False
+    if not j.cancellable:
+        return False          # writing to the drive: can't be interrupted safely
+    j.cancel = True
+    if j.ask is not None:
+        j.answer = False
+    _abort_connection(j.conn)
+    _mark_cancelled(j)
+    return True
+
+
+def restart(job_id: str, fresh: bool) -> Job:
+    """Resume (keep the partial download) or start over (delete it and avoid the server it was stuck on)."""
+    old = JOBS.get(job_id)
+    if not old:
+        raise ValueError("That job no longer exists.")
+    if not old.finished():
+        request_cancel(job_id)
+    if old.thread is not None:
+        old.thread.join(timeout=5)
+    cand = (old.params or {}).get("candidate")
+    if fresh and cand:
+        if old.cur_url and old.done_bytes < (8 << 20):
+            mirrors.record(old.cur_url, failed=True)     # it never really got going: try another server first
+        dest = os.path.join(iso_dir(), _safe_name(cand))
+        for f in (dest + ".part",):
+            try:
+                os.remove(f)
+                old.note("Deleted partial download " + os.path.basename(f))
+            except OSError:
+                pass
+    p = old.params or {}
+    return start_pipeline(p.get("candidate"), p.get("local_path"), p.get("drive_id"))
 
 
 def cached_isos() -> list[dict]:

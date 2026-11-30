@@ -206,10 +206,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Nothing is waiting for confirmation.")
             return {"ok": True}
         if path == "/api/cancel":
-            j = jobs.JOBS.get(b.get("id", ""))
-            if j:
-                j.cancel = True
-            return {"ok": bool(j)}
+            return {"ok": jobs.request_cancel(b.get("id", ""))}
+        if path == "/api/restart":
+            j = jobs.restart(b.get("id", ""), bool(b.get("fresh")))
+            return {"id": j.id}
         if path == "/api/quit":
             threading.Timer(0.3, lambda: os._exit(0)).start()
             return {"ok": True}
