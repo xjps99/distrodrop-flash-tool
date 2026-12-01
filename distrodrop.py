@@ -235,12 +235,18 @@ def main():
         dp = _ssl.get_default_verify_paths()
         print("default CA paths:", dp.cafile, dp.capath)
         ok = True
-        for url in ("https://raw.githubusercontent.com/xjps99/distrodrop-data/main/app.json",
-                    "https://github.com/xjps99/distrodrop-flash-tool/releases/download/v0.2.3-beta/DistroDrop-0.2.3-beta-SHA256SUMS.txt",
-                    "https://downloads.sourceforge.net/project/sevenzip/7-Zip/24.09/7z2409.exe"):
-            speed = mirrors.probe(url, None, nbytes=200_000, timeout=20, deadline=15)
-            print(("OK  " if speed else "FAIL"), url, f"{speed / 1024:.0f} KB/s" if speed else "", flush=True)
-            ok = ok and bool(speed)
+        # GitHub must work (it's the app's own data). SourceForge is a third party that's sometimes slow or
+        # rate-limits CI machines: retried, and only a warning.
+        for url, required in (("https://raw.githubusercontent.com/xjps99/distrodrop-data/main/app.json", True),
+                              ("https://github.com/xjps99/distrodrop-flash-tool/releases/download/v0.2.3-beta/DistroDrop-0.2.3-beta-SHA256SUMS.txt", True),
+                              ("https://downloads.sourceforge.net/project/sevenzip/7-Zip/24.09/7z2409.exe", False)):
+            speed = None
+            for _ in range(3):
+                speed = mirrors.probe(url, None, nbytes=200_000, timeout=20, deadline=15)
+                if speed:
+                    break
+            print(("OK  " if speed else "FAIL" if required else "WARN"), url, f"{speed / 1024:.0f} KB/s" if speed else "", flush=True)
+            ok = ok and (bool(speed) or not required)
         print("CA bundle in use:", util._CA_STATE["cafile"] or "default")
         sys.exit(0 if ok else 1)
     if "--flash-helper" in sys.argv:   # elevated Linux writer (see core/writer.py)
