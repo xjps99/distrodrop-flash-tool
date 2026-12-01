@@ -313,3 +313,8 @@ details.log pre{max-height:200px;overflow:auto;font:11.5px/1.6 var(--mono);color
 .donate-note{margin-top:22px;padding:12px 16px;border-radius:12px;border:1px solid rgba(236,72,153,.35);background:rgba(236,72,153,.07);font-size:14px;display:flex;align-items:center;gap:10px;text-align:left}
 .donate-note svg{width:18px;height:18px;fill:#f472b6;flex:none}
 .donate-note a{color:#f472b6;font-weight:600;cursor:pointer}
+
+/* beta notice */
+.beta-note{margin:0 0 18px;padding:10px 14px;border-radius:10px;border:1px dashed rgba(250,204,21,.45);background:rgba(250,204,21,.06);font-size:13px;color:var(--muted,#aab)}
+.beta-note b{color:#facc15}
+.beta-note a,.callout a[data-report]{color:#facc15;cursor:pointer;text-decoration:underline}

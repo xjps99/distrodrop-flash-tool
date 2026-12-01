@@ -506,6 +506,7 @@ function renderFlash() {
     </div>
     <div class="callout info" style="margin-bottom:20px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
       <div>${S.local ? "" : "The image will be downloaded and checked: against the publisher's OpenPGP signature for distros that sign their releases, otherwise against the published SHA-256. If it can't be verified, you'll be asked before anything is written. Then it's "}written with <b>${esc(S.sys.flasher)}</b>. ${h.admin ? "" : "You'll be asked for your administrator password before writing."}</div></div>
+    <div class="beta-note">DistroDrop is <b>beta software</b> and you may run into bugs. If something doesn't work, please <a data-report>report it</a>. Every report helps improve the app.</div>
     <div style="display:flex;gap:12px;align-items:center">
       <button class="btn big danger" id="btnFlash"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Erase drive &amp; flash</button>
       ${S.local ? "" : `<button class="ghost" id="btnDlOnly">Download only</button>`}
@@ -690,7 +691,7 @@ function renderJob(j) {
   $("#flashTitle").textContent = j.phase === "error" ? "Something went wrong" : S.jobKind === "flash" ? "Flashing…" : "Downloading…";
   $("#flashSub").textContent = j.phase === "error" ? "" : "Keep the drive plugged in and this window open.";
   $("#flashBody").innerHTML = `
-    ${j.phase === "error" ? `<div class="callout bad" style="margin-bottom:18px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><div><b>${esc(j.error)}</b></div></div>` : ""}
+    ${j.phase === "error" ? `<div class="callout bad" style="margin-bottom:18px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><div><b>${esc(j.error)}</b><br><span style="font-size:12.5px">If this looks like a bug, please <a data-report>report it</a> and paste the Details log below.</span></div></div>` : ""}
     <div class="progress-wrap">
       <div class="ring ${indet && j.phase !== "error" ? "indet" : ""}">
         <svg viewBox="0 0 220 220"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#53e3c4"/><stop offset="1" stop-color="#8b8cff"/></linearGradient></defs>
@@ -785,6 +786,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("#hwChip")) return hwPopover();
   if (t.closest("#btnLocal")) return localModal("url");
   if (t.closest("#btnStorage")) return storageModal();
+  if (t.closest("[data-report]")) return openExternal((S.sys && S.sys.report_url) || "https://github.com/xjps99/distrodrop-flash-tool/issues/new");
   if (t.closest("#btnDonate, [data-donate]")) return S.sys.donate_url && openExternal(S.sys.donate_url);
   if (t.closest("#btnToDrive")) return go(3);
   if (t.closest("#btnToFlash")) return go(4);

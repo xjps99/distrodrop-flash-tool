@@ -133,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
     def api_get(self, path, q):
         if path == "/api/system":
             hw = hardware.probe()
-            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), **iso_dir_status(), "iso_summary": storage.summary(), "osinfo": osinfo.info(), "data": datasource.info(),
+            return {"hardware": hw, "flasher": jobs.flash_command_label(), "iso_dir": iso_dir(), "report_url": "https://github.com/xjps99/distrodrop-flash-tool/issues/new?template=bug_report.yml", **iso_dir_status(), "iso_summary": storage.summary(), "osinfo": osinfo.info(), "data": datasource.info(),
                     "version": VERSION, "cached_isos": jobs.cached_isos(), "donate_url": datasource.donate_url()}
         if path == "/api/distros":
             items, online = scraper.all_distros()

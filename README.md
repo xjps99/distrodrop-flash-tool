@@ -35,6 +35,8 @@ DistroDrop is free. If it saved you some time and you'd like to help keep it goi
 
 ## Download and verify
 
+> **DistroDrop is beta software.** It's tested on every change, but you may still run into bugs. If something doesn't work (a download, a flash, a stick that won't boot), please [report it](../../issues/new?template=bug_report.yml). Every report helps make DistroDrop better.
+
 Get the build for your system from the [latest release](../../releases), then check it's genuine before running it (details in [Verifying a DistroDrop download](#verifying-a-distrodrop-download)):
 
 ```bash

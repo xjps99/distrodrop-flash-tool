@@ -1,0 +1,49 @@
+name: Bug report
+description: Something didn't work: a download, a flash, a stick that won't boot, a crash…
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve DistroDrop! The more of this you can fill in, the faster it can be fixed.
+  - type: input
+    id: version
+    attributes:
+      label: DistroDrop version
+      description: Shown at the bottom of the sidebar, or in the file name (e.g. 0.2.4-beta)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer's operating system
+      options: ["Linux", "macOS (Apple Silicon)", "macOS (Intel)", "Windows"]
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS name and version
+      placeholder: "e.g. Garuda Linux KDE, macOS 15.2, Windows 11 24H2"
+  - type: input
+    id: distro
+    attributes:
+      label: Distro and image you were downloading or flashing
+      placeholder: "e.g. Puppy Linux, TrixiePup64-Retro-2509-261101.iso"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Error messages word for word, please.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details log
+      description: Open **Details** on the download/flash screen and paste it here (or the end of distrodrop.log from the app's cache folder).
+      render: text
+  - type: input
+    id: hardware
+    attributes:
+      label: If a USB stick won't boot: the PC or laptop model, and whether it was booted in UEFI or legacy/BIOS mode

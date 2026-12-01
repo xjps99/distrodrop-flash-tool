@@ -17,7 +17,7 @@ SYSTEM = {"hardware": {"os": "linux", "os_label": "Linux Mint 22.2", "arch": "x8
           "secure_boot": "Off", "gpus": ["NVIDIA GeForce RTX 4070"], "gpu_vendors": ["NVIDIA"],
           "admin": False, "apple_silicon": False},
           "flasher": "DistroDrop's built-in writer (with read-back check) via pkexec, run0 or sudo", "iso_dir": "~/.cache/DistroDrop", "version": "0.2.4-beta",
-          "cached_isos": [], "donate_url": "https://ko-fi.com/xjps99"}
+          "report_url": "https://github.com/xjps99/distrodrop-flash-tool/issues/new", "cached_isos": [], "donate_url": "https://ko-fi.com/xjps99"}
 ITEMS = _fallback_list()
 LATEST = {"cachyos": "261123", "mint": "22.3", "mx": "25.3", "endeavour": "2026.08.15", "debian": "13.4",
           "popos": "24.04", "ubuntu": "26.04", "fedora": "44", "manjaro": "26.1.0", "zorin": "18.1",
