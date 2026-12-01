@@ -45,6 +45,12 @@ sha256sum -c --ignore-missing DistroDrop-<version>-SHA256SUMS.txt               
 chmod +x DistroDrop-*-x86_64.AppImage && ./DistroDrop-*-x86_64.AppImage
 ```
 
+**Opening it on macOS.** The Mac app isn't signed with an Apple Developer ID yet, so macOS blocks it the first time:
+- *"Apple could not verify 'DistroDrop'…"*: click **Done**, open **System Settings → Privacy & Security**, click **Open Anyway** next to the DistroDrop message, then open DistroDrop again. (On macOS 14 and earlier you can also right-click the app → **Open**.)
+- *"DistroDrop is damaged and can't be opened"*: move it to Applications and run `xattr -dr com.apple.quarantine /Applications/DistroDrop.app`, then open it normally.
+
+**Opening it on Windows.** The .exe isn't code-signed yet, so SmartScreen may say *"Windows protected your PC"*: click **More info → Run anyway**.
+
 ## Run from source
 
 You need **Python 3.9+**. For publisher signature checks also install `cryptography` (`pip install cryptography`); without it DistroDrop still verifies SHA-256 checksums. Release builds include everything.

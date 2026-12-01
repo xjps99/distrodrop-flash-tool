@@ -41,7 +41,7 @@ from core import storage  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
 TOKEN = secrets.token_urlsafe(24)
-VERSION = "0.2.3-beta"
+VERSION = "0.2.4-beta"
 
 
 class Handler(BaseHTTPRequestHandler):
