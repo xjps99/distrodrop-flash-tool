@@ -1,5 +1,5 @@
 {
- "date": "2026-12-21",
+ "date": "2026-12-28",
  "results": [
   {
    "method": "official release source",
@@ -17,10 +17,10 @@
    "name": "CachyOS",
    "rank": 1,
    "status": "Active",
-   "secs": 8.5,
+   "secs": 9.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1992
+   "kbps": 4997
   },
   {
    "method": "official release source",
@@ -39,10 +39,10 @@
    "name": "Linux Mint",
    "rank": 2,
    "status": "Active",
-   "secs": 5.3,
+   "secs": 4.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1291
+   "kbps": 1720
   },
   {
    "method": "official release source",
@@ -50,8 +50,8 @@
    "live": 4,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/mx-linux/Final/Xfce/MX-25.3_Xfce_x64.iso?viasf=1",
-    "https://sourceforge.net/projects/mx-linux/files/Final/Xfce/MX-25.3_Xfce_ahs_x64.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/mx-linux/Final/Xfce/MX-25.4_Xfce_x64.iso?viasf=1",
+    "https://sourceforge.net/projects/mx-linux/files/Final/Xfce/MX-25.4_Xfce_ahs_x64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -60,10 +60,10 @@
    "name": "MX Linux",
    "rank": 3,
    "status": "Active",
-   "secs": 6.4,
+   "secs": 8.2,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2560
+   "kbps": 2904
   },
   {
    "method": "official release source",
@@ -82,10 +82,10 @@
    "name": "Pop!_OS",
    "rank": 4,
    "status": "Active",
-   "secs": 0.1,
+   "secs": 2.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5755
+   "kbps": 3610
   },
   {
    "method": "osinfo-db community database",
@@ -109,10 +109,10 @@
    "name": "Debian",
    "rank": 5,
    "status": "Active",
-   "secs": 17.8,
+   "secs": 12.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 648
+   "kbps": 1079
   },
   {
    "method": "osinfo-db community database",
@@ -132,10 +132,10 @@
    "name": "Fedora",
    "rank": 6,
    "status": "Active",
-   "secs": 48.4,
+   "secs": 22.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 637
+   "kbps": 1119
   },
   {
    "method": "official release source",
@@ -153,10 +153,10 @@
    "name": "Zorin OS",
    "rank": 7,
    "status": "Active",
-   "secs": 53.7,
+   "secs": 41.3,
    "result": "ok",
-   "mirrors": 3,
-   "kbps": 2609
+   "mirrors": 5,
+   "kbps": 14108
   },
   {
    "method": "official release source",
@@ -173,10 +173,10 @@
    "name": "EndeavourOS",
    "rank": 8,
    "status": "Active",
-   "secs": 32.8,
+   "secs": 29.1,
    "result": "ok",
-   "mirrors": 5,
-   "kbps": 3330
+   "mirrors": 6,
+   "kbps": 4729
   },
   {
    "method": "osinfo-db community database",
@@ -198,10 +198,10 @@
    "name": "Ubuntu",
    "rank": 9,
    "status": "Active",
-   "secs": 39.0,
+   "secs": 27.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1598
+   "kbps": 2518
   },
   {
    "method": "official release source",
@@ -219,10 +219,10 @@
    "name": "Manjaro Linux",
    "rank": 10,
    "status": "Active",
-   "secs": 12.6,
+   "secs": 10.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2551
+   "kbps": 1640
   },
   {
    "method": "official release source",
@@ -240,10 +240,10 @@
    "name": "Bazzite",
    "rank": 11,
    "status": "Active",
-   "secs": 1.2,
+   "secs": 1.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7274
+   "kbps": 2278
   },
   {
    "method": "search of the distro's download pages",
@@ -262,19 +262,19 @@
    "name": "AnduinOS",
    "rank": 12,
    "status": "Active",
-   "secs": 13.4,
+   "secs": 12.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5710
+   "kbps": 4231
   },
   {
    "method": "search of the distro's download pages",
-   "found": 7,
-   "live": 7,
+   "found": 2,
+   "live": 2,
    "error": null,
    "sample": [
-    "https://iso.pika-os.com/PikaOS-Nest-Niri-4.0-amd64-v3-26.08.20-4.iso",
-    "https://iso.pika-os.com/PikaOS-Nest-NVIDIA-KDE-4.0-amd64-v3-26.08.20-4.iso"
+    "https://iso.pika-os.com/PikaOS-Nest-Minimal-4.0-amd64-v3-26.12.27-46.iso?v=978540544",
+    "https://iso.pika-os.com/PikaOS-Nest-Full-4.0-amd64-v3-26.12.27-60.iso"
    ],
    "archs": [
     "x86_64"
@@ -283,15 +283,15 @@
    "name": "PikaOS Linux",
    "rank": 13,
    "status": "Active",
-   "secs": 8.1,
+   "secs": 4.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4843
+   "kbps": 4112
   },
   {
    "method": "osinfo-db community database",
-   "found": 32,
-   "live": 32,
+   "found": 40,
+   "live": 40,
    "error": null,
    "sample": [
     "https://download.opensuse.org/distribution/leap/16.0/offline/Leap-16.0-offline-installer-x86_64.install.iso",
@@ -307,10 +307,10 @@
    "name": "openSUSE",
    "rank": 14,
    "status": "Active",
-   "secs": 65.4,
+   "secs": 25.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 153
+   "kbps": 1795
   },
   {
    "method": "osinfo-db community database",
@@ -318,7 +318,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso"
+    "https://mirror.rackspace.com/archlinux/iso/latest/archlinux-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -327,10 +327,10 @@
    "name": "Arch Linux",
    "rank": 15,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.3,
    "result": "ok",
-   "mirrors": 3,
-   "kbps": 2987
+   "mirrors": 4,
+   "kbps": 4353
   },
   {
    "method": "search of the distro's download pages",
@@ -338,8 +338,8 @@
    "live": 3,
    "error": null,
    "sample": [
-    "https://iso.omarchy.org/omarchy-4.6.1-x86.iso",
-    "https://iso.omarchy.org/omarchy-4.6.1-aarch64.iso"
+    "https://iso.omarchy.org/omarchy-4.6.3-x86.iso",
+    "https://iso.omarchy.org/omarchy-4.6.3-aarch64.iso"
    ],
    "archs": [
     "aarch64",
@@ -353,7 +353,7 @@
    "secs": 1.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 13382
+   "kbps": 9283
   },
   {
    "method": "search of the distro's download pages",
@@ -371,10 +371,10 @@
    "name": "Nobara Project",
    "rank": 17,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 2.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3895
+   "kbps": 4231
   },
   {
    "method": "search of the distro's download pages",
@@ -392,10 +392,10 @@
    "name": "BigLinux",
    "rank": 18,
    "status": "Active",
-   "secs": 26.4,
+   "secs": 28.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 11716
+   "kbps": 3056
   },
   {
    "method": "official release source",
@@ -414,10 +414,10 @@
    "name": "antiX",
    "rank": 19,
    "status": "Active",
-   "secs": 8.8,
+   "secs": 10.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 3331
+   "kbps": 3029
   },
   {
    "method": "osinfo-db community database",
@@ -436,10 +436,10 @@
    "name": "NixOS",
    "rank": 20,
    "status": "Active",
-   "secs": 6.0,
+   "secs": 4.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 10909
+   "kbps": 3909
   },
   {
    "method": "search of the distro's download pages",
@@ -447,8 +447,8 @@
    "live": 60,
    "error": null,
    "sample": [
-    "https://mirror3.artixlinux.org/weekly-iso/artix-gaming-xfce-dinit-20261215-x86_64.iso",
-    "https://download.artixlinux.org/weekly-iso/artix-gaming-plasma-dinit-20261215-x86_64.iso"
+    "https://download.artixlinux.org/weekly-iso/artix-xfce-dinit-20261226-x86_64.iso",
+    "https://mirror3.artixlinux.org/weekly-iso/artix-xfce-openrc-20261226-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -457,10 +457,10 @@
    "name": "Artix Linux",
    "rank": 21,
    "status": "Active",
-   "secs": 31.8,
+   "secs": 27.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1010
+   "kbps": 1731
   },
   {
    "method": "search of the distro's download pages",
@@ -468,8 +468,8 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://dl.elementaryos.org/MTc5Nzg2NjQ4OQ==/elementaryos-8.1-stable-arm64.20260219.iso",
-    "https://dl.elementaryos.org/MTc5Nzg2NjQ4OQ==/elementaryos-8.1-stable-amd64.20260219.iso"
+    "https://dl.elementaryos.org/MTc5ODQ3NTk4Ng==/elementaryos-8.1-stable-arm64.20260219.iso",
+    "https://dl.elementaryos.org/MTc5ODQ3NTk4Ng==/elementaryos-8.1-stable-amd64.20260219.iso"
    ],
    "archs": [
     "aarch64",
@@ -479,10 +479,10 @@
    "name": "elementary OS",
    "rank": 22,
    "status": "Active",
-   "secs": 15.9,
+   "secs": 15.6,
    "result": "ok",
-   "mirrors": 2,
-   "kbps": 7522
+   "mirrors": 1,
+   "kbps": 3386
   },
   {
    "method": "search of the distro's download pages",
@@ -502,10 +502,10 @@
    "name": "Void",
    "rank": 23,
    "status": "Active",
-   "secs": 43.4,
+   "secs": 42.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3802
+   "kbps": 5897
   },
   {
    "method": "search of the distro's download pages",
@@ -525,10 +525,10 @@
    "name": "Q4OS",
    "rank": 24,
    "status": "Active",
-   "secs": 20.8,
+   "secs": 30.8,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1217
+   "kbps": 2497
   },
   {
    "method": "reviewed download source",
@@ -573,10 +573,10 @@
    "name": "FreeBSD",
    "rank": 26,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 3.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5195
+   "kbps": 3557
   },
   {
    "method": "osinfo-db community database",
@@ -601,10 +601,10 @@
    "name": "Alpine Linux",
    "rank": 27,
    "status": "Active",
-   "secs": 3.4,
+   "secs": 5.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 31528
+   "kbps": 9667
   },
   {
    "method": "reviewed download source",
@@ -626,7 +626,7 @@
    "secs": 0.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7285
+   "kbps": 5011
   },
   {
    "method": "search of the distro's download pages",
@@ -634,7 +634,7 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://os.tuxedocomputers.com/TUXEDO-OS-202610191505.iso",
+    "https://os.tuxedocomputers.com/TUXEDO-OS-202612231528.iso",
     "https://os.tuxedocomputers.com/TUXEDO-OS_current.iso"
    ],
    "archs": [
@@ -644,10 +644,10 @@
    "name": "TUXEDO OS",
    "rank": 29,
    "status": "Active",
-   "secs": 17.5,
+   "secs": 14.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 895
+   "kbps": 1189
   },
   {
    "method": "search of the distro's download pages",
@@ -668,7 +668,7 @@
    "secs": 12.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2693
+   "kbps": 2524
   },
   {
    "method": "official release source",
@@ -686,10 +686,10 @@
    "name": "Garuda Linux",
    "rank": 31,
    "status": "Active",
-   "secs": 8.9,
+   "secs": 9.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 869
+   "kbps": 757
   },
   {
    "method": "official release source",
@@ -697,8 +697,8 @@
    "live": 5,
    "error": null,
    "sample": [
-    "https://mirrors.ocf.berkeley.edu/kali-images/current/kali-linux-2026.3-installer-amd64.iso",
-    "https://mirrors.ocf.berkeley.edu/kali-images/current/kali-linux-2026.3-installer-arm64.iso"
+    "https://cdimage.kali.org/current/kali-linux-2026.4-installer-amd64.iso",
+    "https://cdimage.kali.org/current/kali-linux-2026.4-installer-arm64.iso"
    ],
    "archs": [
     "aarch64",
@@ -708,10 +708,10 @@
    "name": "Kali Linux",
    "rank": 32,
    "status": "Active",
-   "secs": 3.2,
+   "secs": 1.5,
    "result": "ok",
    "mirrors": 3,
-   "kbps": 5583
+   "kbps": 6327
   },
   {
    "method": "search of the distro's download pages",
@@ -729,10 +729,10 @@
    "name": "PCLinuxOS",
    "rank": 33,
    "status": "Active",
-   "secs": 124.1,
+   "secs": 93.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": null
+   "kbps": 117
   },
   {
    "method": "search of the distro's download pages",
@@ -749,10 +749,10 @@
    "name": "aerynOS",
    "rank": 34,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 2.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1060
+   "kbps": 1524
   },
   {
    "method": "search of the distro's download pages",
@@ -760,8 +760,8 @@
    "live": 4,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/bluestarlinux/distro/bslx-sonicde-7.3.8-1-2026.12.12-x86_64.iso?viasf=1",
-    "https://sourceforge.net/projects/bluestarlinux/files/distro/bslx-plasma-7.3.8-1-2026.12.12-x86_64.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/bluestarlinux/distro/bslx-sonicde-7.3.11-1-2026.12.28-x86_64.iso?viasf=1",
+    "https://sourceforge.net/projects/bluestarlinux/files/distro/bslx-plasma-7.3.11-1-2026.12.27-x86_64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -770,10 +770,10 @@
    "name": "Bluestar Linux",
    "rank": 35,
    "status": "Active",
-   "secs": 5.8,
+   "secs": 7.4,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1397
+   "kbps": 3673
   },
   {
    "method": "reviewed download source",
@@ -792,10 +792,10 @@
    "name": "Puppy Linux",
    "rank": 36,
    "status": "Active",
-   "secs": 9.8,
+   "secs": 11.2,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2937
+   "kbps": 4190
   },
   {
    "method": "search of the distro's download pages",
@@ -813,10 +813,10 @@
    "name": "ZimaOS",
    "rank": 37,
    "status": "Active",
-   "secs": 29.4,
+   "secs": 30.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6294
+   "kbps": 7290
   },
   {
    "method": "reviewed download source",
@@ -835,10 +835,10 @@
    "name": "Mageia",
    "rank": 38,
    "status": "Active",
-   "secs": 25.7,
+   "secs": 19.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1212
+   "kbps": 1807
   },
   {
    "method": "search of the distro's download pages",
@@ -856,18 +856,18 @@
    "name": "Linux Lite",
    "rank": 39,
    "status": "Active",
-   "secs": 10.4,
+   "secs": 12.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2461
+   "kbps": 2547
   },
   {
    "method": "search of the distro's download pages",
-   "found": 20,
-   "live": 20,
+   "found": 17,
+   "live": 17,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/sparkylinux/xfce/sparkylinux-2026.09-x86_64-xfce.iso?viasf=1",
+    "https://netix.dl.sourceforge.net/project/sparkylinux/xfce/sparkylinux-2026.09-x86_64-xfce.iso?viasf=1",
     "https://sourceforge.net/projects/sparkylinux/files/base/sparkylinux-2026.09-x86_64-minimalgui.iso/download"
    ],
    "archs": [
@@ -878,10 +878,10 @@
    "name": "SparkyLinux",
    "rank": 40,
    "status": "Active",
-   "secs": 14.8,
+   "secs": 14.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2516
+   "kbps": 1547
   },
   {
    "method": "search of the distro's download pages",
@@ -899,10 +899,10 @@
    "name": "FydeOS",
    "rank": 41,
    "status": "Active",
-   "secs": 35.5,
+   "secs": 32.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5495
+   "kbps": 3746
   },
   {
    "method": "official release source",
@@ -920,10 +920,10 @@
    "name": "Tails",
    "rank": 42,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 0.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": null
+   "kbps": 1327
   },
   {
    "method": "official release source",
@@ -941,10 +941,10 @@
    "name": "ChromeOS Flex",
    "rank": 43,
    "status": "Active",
-   "secs": 4.3,
+   "secs": 6.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6242
+   "kbps": 5184
   },
   {
    "method": "official release source",
@@ -961,10 +961,10 @@
    "name": "Kubuntu",
    "rank": 44,
    "status": "Active",
-   "secs": 1.8,
+   "secs": 1.3,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2252
+   "kbps": 6463
   },
   {
    "method": "osinfo-db community database",
@@ -982,10 +982,10 @@
    "name": "Solus",
    "rank": 45,
    "status": "Active",
-   "secs": 15.7,
+   "secs": 12.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1064
+   "kbps": 1357
   },
   {
    "method": "search of the distro's download pages",
@@ -1004,10 +1004,10 @@
    "name": "Parrot",
    "rank": 46,
    "status": "Active",
-   "secs": 10.2,
+   "secs": 12.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3586
+   "kbps": 2407
   },
   {
    "method": "none",
@@ -1020,7 +1020,7 @@
    "name": "HackerOS",
    "rank": 47,
    "status": "Active",
-   "secs": 0.5,
+   "secs": 0.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -1031,7 +1031,7 @@
    "live": 60,
    "error": null,
    "sample": [
-    "https://mirror.alpix.eu/devuan/devuan_freia/installer-iso/devuan_freia_7.0-202610311659_amd64_netinstall.iso",
+    "https://files.devuan.org/devuan_freia/installer-iso/devuan_freia_7.0-202610311659_amd64_netinstall.iso",
     "https://mirror.math.princeton.edu/pub/devuan/devuan_excalibur/installer-iso/devuan_excalibur_6.1.1_amd64_cd2.iso"
    ],
    "archs": [
@@ -1044,10 +1044,10 @@
    "name": "Devuan GNU+Linux",
    "rank": 48,
    "status": "Active",
-   "secs": 59.5,
+   "secs": 51.1,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1048
+   "kbps": 1509
   },
   {
    "method": "none",
@@ -1060,7 +1060,7 @@
    "name": "KDE Linux",
    "rank": 49,
    "status": "Active",
-   "secs": 4.6,
+   "secs": 3.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -1084,10 +1084,10 @@
    "name": "AlmaLinux OS",
    "rank": 50,
    "status": "Active",
-   "secs": 10.2,
+   "secs": 4.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2722
+   "kbps": 5630
   },
   {
    "method": "search of the distro's download pages",
@@ -1104,10 +1104,10 @@
    "name": "Winux",
    "rank": 51,
    "status": "Active",
-   "secs": 4.8,
+   "secs": 7.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2782
+   "kbps": 3708
   },
   {
    "method": "osinfo-db community database",
@@ -1128,10 +1128,10 @@
    "name": "CentOS",
    "rank": 52,
    "status": "Active",
-   "secs": 8.4,
+   "secs": 8.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3209
+   "kbps": 9242
   },
   {
    "method": "search of the distro's download pages",
@@ -1148,10 +1148,10 @@
    "name": "Exton Linux",
    "rank": 53,
    "status": "Active",
-   "secs": 17.6,
+   "secs": 13.7,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1565
+   "kbps": 1994
   },
   {
    "method": "search of the distro's download pages",
@@ -1170,19 +1170,19 @@
    "name": "GNOME OS",
    "rank": 54,
    "status": "Active",
-   "secs": 16.7,
+   "secs": 10.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1799
+   "kbps": 2043
   },
   {
    "method": "search of the distro's download pages",
-   "found": 42,
-   "live": 42,
+   "found": 43,
+   "live": 43,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/voyagerlive/Voyager-27.04-alpha2-amd64.iso?viasf=1",
-    "https://sourceforge.net/projects/voyagerlive/files/Voyager-27.04-alpha1-amd64.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/voyagerlive/Voyager-27.04-flatpak-alpha2-amd64.iso?viasf=1",
+    "https://sourceforge.net/projects/voyagerlive/files/Voyager-27.04-alpha2-amd64.iso/download"
    ],
    "archs": [
     "i686",
@@ -1192,10 +1192,10 @@
    "name": "Voyager Live",
    "rank": 55,
    "status": "Active",
-   "secs": 39.3,
+   "secs": 29.6,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2854
+   "kbps": 989
   },
   {
    "method": "search of the distro's download pages",
@@ -1213,19 +1213,19 @@
    "name": "KaOS",
    "rank": 56,
    "status": "Active",
-   "secs": 20.4,
+   "secs": 23.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2462
+   "kbps": 5342
   },
   {
    "method": "search of the distro's download pages",
-   "found": 6,
-   "live": 6,
+   "found": 8,
+   "live": 8,
    "error": null,
    "sample": [
-    "http://distro.ibiblio.org/easyos/amd64/releases/excalibur/2026/7.5.3/easy-7.5.3-amd64.img",
-    "http://distro.ibiblio.org/easyos/amd64/releases/excalibur/2026/7.5.1/easy-7.5.1-amd64.img"
+    "https://easyos.org/download/amd64/releases/excalibur/7.6.1/easy-7.6.1-amd64.img",
+    "https://easyos.org/download/amd64/releases/excalibur/7.6/easy-7.6-amd64.img"
    ],
    "archs": [
     "x86_64"
@@ -1234,10 +1234,10 @@
    "name": "EasyOS",
    "rank": 57,
    "status": "Active",
-   "secs": 10.5,
+   "secs": 12.7,
    "result": "ok",
-   "mirrors": 2,
-   "kbps": 2457
+   "mirrors": 1,
+   "kbps": 2971
   },
   {
    "method": "search of the distro's download pages",
@@ -1255,10 +1255,10 @@
    "name": "VailuxOS",
    "rank": 58,
    "status": "Active",
-   "secs": 28.5,
+   "secs": 24.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 915
+   "kbps": 1441
   },
   {
    "method": "official release source",
@@ -1266,8 +1266,8 @@
    "live": 3,
    "error": null,
    "sample": [
-    "https://distfiles.gentoo.org/releases/amd64/autobuilds/20261220T170102Z/install-amd64-minimal-20261220T170102Z.iso",
-    "https://distfiles.gentoo.org/releases/arm64/autobuilds/20261220T234601Z/install-arm64-minimal-20261220T234601Z.iso"
+    "https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/install-amd64-minimal-20261227T170109Z.iso",
+    "https://distfiles.gentoo.org/releases/arm64/autobuilds/20261227T234611Z/install-arm64-minimal-20261227T234611Z.iso"
    ],
    "archs": [
     "aarch64",
@@ -1277,10 +1277,10 @@
    "name": "Gentoo Linux",
    "rank": 59,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 1.1,
    "result": "ok",
    "mirrors": 3,
-   "kbps": 11529
+   "kbps": 4844
   },
   {
    "method": "official release source",
@@ -1288,7 +1288,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://cdimage.ubuntu.com/lubuntu/releases/26.10/release/lubuntu-26.10-desktop-amd64.iso"
+    "https://mirror.us.leaseweb.net/ubuntu-cdimage/lubuntu/releases/26.10/release/lubuntu-26.10-desktop-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -1297,10 +1297,10 @@
    "name": "Lubuntu",
    "rank": 60,
    "status": "Active",
-   "secs": 1.7,
+   "secs": 1.2,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2368
+   "kbps": 6732
   },
   {
    "method": "search of the distro's download pages",
@@ -1318,10 +1318,10 @@
    "name": "MocaccinoOS",
    "rank": 61,
    "status": "Active",
-   "secs": 10.0,
+   "secs": 11.2,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 3684
+   "kbps": 3438
   },
   {
    "method": "osinfo-db community database",
@@ -1342,10 +1342,10 @@
    "name": "Rocky Linux",
    "rank": 62,
    "status": "Active",
-   "secs": 3.9,
+   "secs": 2.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 16432
+   "kbps": 11928
   },
   {
    "method": "search of the distro's download pages",
@@ -1353,7 +1353,7 @@
    "live": 32,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/funos/stonking/final/26.10/funos-26.10-stable.20261017.iso?viasf=1",
+    "https://phoenixnap.dl.sourceforge.net/project/funos/stonking/final/26.10/funos-26.10-stable.20261017.iso?viasf=1",
     "https://sourceforge.net/projects/funos/files/stonking/beta/26.10/funos-26.10-beta.iso/download"
    ],
    "archs": [
@@ -1363,19 +1363,19 @@
    "name": "FunOS",
    "rank": 63,
    "status": "Active",
-   "secs": 15.1,
+   "secs": 16.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2650
+   "kbps": 3155
   },
   {
    "method": "search of the distro's download pages",
-   "found": 3,
-   "live": 3,
+   "found": 4,
+   "live": 4,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/peppermintos/isos/XFCE/pepvoid-x86_64-linux-xfce-xlibre-loaded.iso?viasf=1",
-    "https://sourceforge.net/projects/peppermintos/files/isos/XFCE/peppermint_debian-amd64.iso/download"
+    "https://mirror.ossplanet.net/peppermint/iso/XFCE/PeppermintOS-devuan_64_xfce.iso",
+    "https://gigenet.dl.sourceforge.net/project/peppermintos/isos/XFCE/pepvoid-x86_64-linux-xfce-xlibre-loaded.iso?viasf=1"
    ],
    "archs": [
     "x86_64"
@@ -1384,10 +1384,10 @@
    "name": "Peppermint OS",
    "rank": 64,
    "status": "Active",
-   "secs": 86.4,
+   "secs": 21.1,
    "result": "ok",
-   "mirrors": 4,
-   "kbps": 2584
+   "mirrors": 1,
+   "kbps": 1175
   },
   {
    "method": "search of the distro's download pages",
@@ -1406,10 +1406,10 @@
    "name": "deepin",
    "rank": 65,
    "status": "Active",
-   "secs": 37.2,
+   "secs": 39.0,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2011
+   "kbps": 2448
   },
   {
    "method": "osinfo-db community database",
@@ -1428,10 +1428,10 @@
    "name": "Slackware Linux",
    "rank": 66,
    "status": "Active",
-   "secs": 3.1,
+   "secs": 3.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2702
+   "kbps": 2372
   },
   {
    "method": "search of the distro's download pages",
@@ -1448,10 +1448,10 @@
    "name": "AV Linux",
    "rank": 67,
    "status": "Active",
-   "secs": 7.0,
+   "secs": 4.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": null
+   "kbps": 1668
   },
   {
    "method": "official release source",
@@ -1459,7 +1459,7 @@
    "live": 3,
    "error": null,
    "sample": [
-    "https://cdimage.ubuntu.com/xubuntu/releases/26.10/release/xubuntu-26.10-minimal-amd64.iso",
+    "https://mirror.us.leaseweb.net/ubuntu-cdimage/xubuntu/releases/26.10/release/xubuntu-26.10-minimal-amd64.iso",
     "https://mirror.us.leaseweb.net/ubuntu-cdimage/xubuntu/releases/26.10/release/xubuntu-26.10-minimal-riscv64.iso"
    ],
    "archs": [
@@ -1469,10 +1469,10 @@
    "name": "Xubuntu",
    "rank": 68,
    "status": "Active",
-   "secs": 2.5,
+   "secs": 2.3,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2722
+   "kbps": 6732
   },
   {
    "method": "none",
@@ -1485,7 +1485,7 @@
    "name": "Red Hat Enterprise Linux",
    "rank": 69,
    "status": "Active",
-   "secs": 12.2,
+   "secs": 9.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -1496,7 +1496,7 @@
    "live": 7,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/nebios-official-mirror/stable/nebios-x-experimental-10.3-arm64.iso?viasf=1",
+    "https://netix.dl.sourceforge.net/project/nebios-official-mirror/stable/nebios-x-experimental-10.3-arm64.iso?viasf=1",
     "https://sourceforge.net/projects/nebios-official-mirror/files/stable/nebios-x-10.3-amd64.iso/download"
    ],
    "archs": [
@@ -1507,10 +1507,10 @@
    "name": "NebiOS",
    "rank": 70,
    "status": "Active",
-   "secs": 10.4,
+   "secs": 13.8,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1295
+   "kbps": 925
   },
   {
    "method": "search of the distro's download pages",
@@ -1528,10 +1528,10 @@
    "name": "OmegaLinux",
    "rank": 71,
    "status": "Active",
-   "secs": 7.2,
+   "secs": 8.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6102
+   "kbps": 7558
   },
   {
    "method": "search of the distro's download pages",
@@ -1539,8 +1539,8 @@
    "live": 60,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/rakuos/ISO%20Archive/GAMESCOPE/rakuos-gamescope-2026.12.11-amd64.iso?viasf=1",
-    "https://sourceforge.net/projects/rakuos/files/ISO%20Archive/NIRI/rakuos-niri-2026.12.11-amd64.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/rakuos/ISO%20Archive/NIRI/rakuos-niri-2026.12.23-amd64.iso?viasf=1",
+    "https://sourceforge.net/projects/rakuos/files/ISO%20Archive/GAMESCOPE/rakuos-gamescope-2026.12.23-amd64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -1549,19 +1549,19 @@
    "name": "RakuOS",
    "rank": 72,
    "status": "Active",
-   "secs": 9.2,
+   "secs": 11.0,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1405
+   "kbps": 1421
   },
   {
    "method": "search of the distro's download pages",
-   "found": 3,
-   "live": 3,
+   "found": 5,
+   "live": 5,
    "error": null,
    "sample": [
     "https://gigenet.dl.sourceforge.net/project/archbang/ArchBang-Classic/archbang-classic-291126-x86_64.iso?viasf=1",
-    "https://sourceforge.net/projects/archbang/files/ArchBANG/archbang-xmas-121226-x86_64.iso/download"
+    "https://sourceforge.net/projects/archbang/files/ArchBANG/archbang-281226-x86_64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -1570,10 +1570,10 @@
    "name": "ArchBANG Linux",
    "rank": 73,
    "status": "Active",
-   "secs": 8.3,
+   "secs": 11.7,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 3356
+   "kbps": 2771
   },
   {
    "method": "search of the distro's download pages",
@@ -1591,10 +1591,10 @@
    "name": "GhostBSD",
    "rank": 74,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 12.0,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1484
+   "kbps": 4710
   },
   {
    "method": "none",
@@ -1607,18 +1607,18 @@
    "name": "Ultramarine Linux",
    "rank": 75,
    "status": "Active",
-   "secs": 3.0,
+   "secs": 4.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 9,
-   "live": 9,
+   "found": 6,
+   "live": 6,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/besgnulinux/besgnulinux-jwm-4.2.iso?viasf=1",
+    "https://phoenixnap.dl.sourceforge.net/project/besgnulinux/besgnulinux-jwm-4.2.iso?viasf=1",
     "https://sourceforge.net/projects/besgnulinux/files/besgnulinux-jwm-4.1.iso/download"
    ],
    "archs": [
@@ -1629,10 +1629,10 @@
    "name": "Besgnulinux",
    "rank": 76,
    "status": "Active",
-   "secs": 10.7,
+   "secs": 12.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1996
+   "kbps": 3487
   },
   {
    "method": "search of the distro's download pages",
@@ -1640,8 +1640,8 @@
    "live": 60,
    "error": null,
    "sample": [
-    "https://repo.synex.ar/iso/semi-rolling/kde/synex-kde-26.12.16-amd64.hybrid.iso",
-    "https://repo.synex.ar/iso/semi-rolling/gnome/synex-gnome-26.12.16-amd64.hybrid.iso"
+    "https://gigenet.dl.sourceforge.net/project/synex/Semi-rolling/XFCE/synex-xfce-26.12.16-amd64.hybrid.iso?viasf=1",
+    "https://sourceforge.net/projects/synex/files/Semi-rolling/KDE/synex-kde-26.12.16-amd64.hybrid.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -1650,10 +1650,10 @@
    "name": "Synex",
    "rank": 77,
    "status": "Active",
-   "secs": 18.5,
+   "secs": 17.6,
    "result": "ok",
-   "mirrors": 1,
-   "kbps": 820
+   "mirrors": 4,
+   "kbps": 1087
   },
   {
    "method": "search of the distro's download pages",
@@ -1671,19 +1671,19 @@
    "name": "Tiny Core Linux",
    "rank": 78,
    "status": "Active",
-   "secs": 20.3,
+   "secs": 15.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 343
+   "kbps": 1117
   },
   {
    "method": "search of the distro's download pages",
-   "found": 4,
-   "live": 4,
+   "found": 3,
+   "live": 3,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/dragonos-focal/DragonOS_FocalX_R37.1.iso?viasf=1",
-    "https://sourceforge.net/projects/dragonos-focal/files/DragonOS_Resolute_R2.2.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/dragonos-focal/DragonOS_FocalX_R37.1.iso?viasf=1",
+    "https://sourceforge.net/projects/dragonos-focal/files/DragonOS_Resolute_R3.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -1692,10 +1692,10 @@
    "name": "DragonOS",
    "rank": 79,
    "status": "Active",
-   "secs": 8.4,
+   "secs": 6.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2431
+   "kbps": 3106
   },
   {
    "method": "search of the distro's download pages",
@@ -1703,8 +1703,8 @@
    "live": 60,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/ultimateedition/ultimate-arch-developer-2026.11.25-x86_64-kde.iso?viasf=1",
-    "https://sourceforge.net/projects/ultimateedition/files/ultimate-arch-developer-2026.11.18-x86_64-kde.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/ultimateedition/ultimate-arch-developer-2026.12.27-x86_64-kde.iso?viasf=1",
+    "https://sourceforge.net/projects/ultimateedition/files/ultimate-arch-netinst-2026.12.25-x86_64-xfce.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -1713,10 +1713,10 @@
    "name": "Ultimate Edition",
    "rank": 80,
    "status": "Active",
-   "secs": 9.7,
+   "secs": 9.9,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2163
+   "kbps": 3390
   },
   {
    "method": "search of the distro's download pages",
@@ -1724,8 +1724,8 @@
    "live": 4,
    "error": null,
    "sample": [
-    "https://github.com/siderolabs/talos/releases/download/v1.14.8/metal-amd64.iso",
-    "https://github.com/siderolabs/talos/releases/download/v1.14.8/metal-amd64.raw.zst"
+    "https://github.com/siderolabs/talos/releases/download/v1.15.0/metal-amd64.iso",
+    "https://github.com/siderolabs/talos/releases/download/v1.15.0/metal-amd64.raw.zst"
    ],
    "archs": [
     "aarch64",
@@ -1735,10 +1735,10 @@
    "name": "Talos Linux",
    "rank": 81,
    "status": "Active",
-   "secs": 29.7,
+   "secs": 33.3,
    "result": "ok",
-   "mirrors": 1,
-   "kbps": 7682
+   "mirrors": 2,
+   "kbps": 8975
   },
   {
    "method": "search of the distro's download pages",
@@ -1755,19 +1755,19 @@
    "name": "Commodore OS Vision",
    "rank": 82,
    "status": "Active",
-   "secs": 8.7,
+   "secs": 15.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 304
+   "kbps": 645
   },
   {
    "method": "search of the distro's download pages",
-   "found": 9,
-   "live": 9,
+   "found": 11,
+   "live": 11,
    "error": null,
    "sample": [
-    "http://mirror.yandex.ru/mirrors/magos/iso/MagOS_2021_20261121.iso",
-    "http://mirror.yandex.ru/mirrors/magos/iso/MagOS_2025_20261121.iso"
+    "http://mirror.yandex.ru/mirrors/magos/iso/MagOS_2021_20261226.iso",
+    "http://mirror.yandex.ru/mirrors/magos/iso/MagOS_2025_20261226.iso"
    ],
    "archs": [
     "x86_64"
@@ -1776,10 +1776,10 @@
    "name": "MagOS Linux",
    "rank": 83,
    "status": "Active",
-   "secs": 139.0,
+   "secs": 100.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 427
+   "kbps": 490
   },
   {
    "method": "official release source",
@@ -1796,26 +1796,31 @@
    "name": "SteamOS",
    "rank": 84,
    "status": "Active",
-   "secs": 4.3,
+   "secs": 3.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1878
+   "kbps": 1759
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 2,
+   "live": 2,
+   "error": null,
+   "sample": [
+    "https://gigenet.dl.sourceforge.net/project/ideal-os/Latest_Release/2026.09.20_iDeal_OS_Emerald_x64.iso?viasf=1",
+    "https://sourceforge.net/projects/ideal-os/files/Old_Release/2026.08.08_iDeal_OS_Emerald_x64.iso/download"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "ideal",
    "name": "iDeal OS",
    "rank": 85,
    "status": "Active",
-   "secs": 40.1,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 6.1,
+   "result": "ok",
+   "mirrors": 4,
+   "kbps": 3033
   },
   {
    "method": "none",
@@ -1828,7 +1833,7 @@
    "name": "TROMjaro",
    "rank": 86,
    "status": "Active",
-   "secs": 12.0,
+   "secs": 10.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -1850,10 +1855,10 @@
    "name": "Vanilla OS",
    "rank": 87,
    "status": "Active",
-   "secs": 33.7,
+   "secs": 33.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6197
+   "kbps": 9006
   },
   {
    "method": "none",
@@ -1866,7 +1871,7 @@
    "name": "Aurora",
    "rank": 88,
    "status": "Active",
-   "secs": 1.2,
+   "secs": 1.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -1887,10 +1892,10 @@
    "name": "SmartOS",
    "rank": 89,
    "status": "Active",
-   "secs": 6.8,
+   "secs": 6.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1257
+   "kbps": 3097
   },
   {
    "method": "search of the distro's download pages",
@@ -1909,10 +1914,10 @@
    "name": "OpenMandriva Lx",
    "rank": 90,
    "status": "Active",
-   "secs": 40.4,
+   "secs": 43.2,
    "result": "ok",
    "mirrors": 3,
-   "kbps": 6548
+   "kbps": 1869
   },
   {
    "method": "search of the distro's download pages",
@@ -1920,8 +1925,8 @@
    "live": 16,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/vendefoul-wolf-linux/Vendefoul%20Wolf%20Viriato%20%28Testing%29/Xfce4/Vendefoul_Viriato_Xfce_XLibre_amd64_testing-20261213_0015.iso?viasf=1",
-    "https://sourceforge.net/projects/vendefoul-wolf-linux/files/Vendefoul%20Wolf%20Excalibur/SonicDE/Vendefoul_Excalibur_SonicDE_6-7-2_XLibre_OpenRC_Lupinus-20261122_1413.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/vendefoul-wolf-linux/Vendefoul%20Wolf%20Viriato%20%28Testing%29/Mate/Vendefoul-Wolf-Viriato-Mate-Xlibre-amd64-testing-20261225_0245.iso?viasf=1",
+    "https://sourceforge.net/projects/vendefoul-wolf-linux/files/Vendefoul%20Wolf%20Excalibur/SonicDE/Vendefoul_Excalibur_SonicDE_6-7-2_XLibre_OpenRC_Lupinus-20261221_1726.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -1930,10 +1935,10 @@
    "name": "Vendefoul Wolf",
    "rank": 91,
    "status": "Active",
-   "secs": 8.8,
+   "secs": 11.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1390
+   "kbps": 1045
   },
   {
    "method": "search of the distro's download pages",
@@ -1951,10 +1956,10 @@
    "name": "Archcraft",
    "rank": 92,
    "status": "Active",
-   "secs": 9.3,
+   "secs": 11.7,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 4341
+   "kbps": 3648
   },
   {
    "method": "search of the distro's download pages",
@@ -1972,10 +1977,10 @@
    "name": "Lilidog",
    "rank": 93,
    "status": "Active",
-   "secs": 6.3,
+   "secs": 8.2,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2473
+   "kbps": 3151
   },
   {
    "method": "search of the distro's download pages",
@@ -1983,7 +1988,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-RC2-i386.iso?viasf=1"
+    "https://gigenet.dl.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-RC2-i386.iso?viasf=1"
    ],
    "archs": [
     "i686"
@@ -1992,10 +1997,10 @@
    "name": "ReactOS",
    "rank": 94,
    "status": "Active",
-   "secs": 10.3,
+   "secs": 8.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2768
+   "kbps": 2978
   },
   {
    "method": "search of the distro's download pages",
@@ -2003,8 +2008,8 @@
    "live": 41,
    "error": null,
    "sample": [
-    "https://mirrors.edge.kernel.org/qubes/iso/Qubes-R4.3.2-x86_64.iso",
-    "http://mirror.diyarciftci.xyz/qubes/iso/Qubes-R4.3.2-rc1-x86_64.iso"
+    "https://qubes.mirror.simafri.com/qubes/iso/Qubes-R4.3.2-x86_64.iso",
+    "https://qubes.mirror.simafri.com/qubes/iso/Qubes-R4.3.2-rc1-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -2013,10 +2018,10 @@
    "name": "Qubes OS",
    "rank": 95,
    "status": "Active",
-   "secs": 62.1,
+   "secs": 58.6,
    "result": "ok",
    "mirrors": 5,
-   "kbps": 1194
+   "kbps": 1704
   },
   {
    "method": "search of the distro's download pages",
@@ -2024,7 +2029,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://archive.org/download/modicia-o.s.caravaggio-7.3.9-rolling-amd64/MODICIA-O.S.Caravaggio-7.3.9-Rolling-amd64.iso"
+    "https://gigenet.dl.sourceforge.net/project/modicia-o-s/MODICIA-O.S.Caravaggio-7.3.9-Rolling-amd64.iso?viasf=1"
    ],
    "archs": [
     "x86_64"
@@ -2033,10 +2038,10 @@
    "name": "MODICIA O.S.",
    "rank": 96,
    "status": "Active",
-   "secs": 19.2,
+   "secs": 23.7,
    "result": "ok",
-   "mirrors": 1,
-   "kbps": 2403
+   "mirrors": 4,
+   "kbps": 6190
   },
   {
    "method": "none",
@@ -2049,7 +2054,7 @@
    "name": "Kodachi OS",
    "rank": 97,
    "status": "Active",
-   "secs": 24.8,
+   "secs": 21.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2070,10 +2075,10 @@
    "name": "PorteuX",
    "rank": 98,
    "status": "Active",
-   "secs": 29.7,
+   "secs": 33.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8975
+   "kbps": 7601
   },
   {
    "method": "search of the distro's download pages",
@@ -2081,7 +2086,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://blend.asterisk.lol/dvd/v4/blendOS.iso"
+    "https://git.blendos.co/api/v4/projects/32/jobs/artifacts/main/raw/blendOS.iso?job=build-job"
    ],
    "archs": [
     "x86_64"
@@ -2090,10 +2095,10 @@
    "name": "blendOS",
    "rank": 99,
    "status": "Active",
-   "secs": 8.5,
+   "secs": 8.1,
    "result": "ok",
-   "mirrors": 3,
-   "kbps": 2291
+   "mirrors": 2,
+   "kbps": 1401
   },
   {
    "method": "search of the distro's download pages",
@@ -2101,8 +2106,8 @@
    "live": 27,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/agarimos/XFCE4/20261212/AgarimOS-XFCE4-Live-x86_64-6.18.67_1-20261212.iso?viasf=1",
-    "https://sourceforge.net/projects/agarimos/files/MATE/20261212/AgarimOS-MATE-Live-x86_64-6.18.67_1-20261212.iso/download"
+    "https://phoenixnap.dl.sourceforge.net/project/agarimos/XFCE4/20261222/AgarimOS-XFCE4-Live-x86_64-6.18.70_1-20261222.iso?viasf=1",
+    "https://sourceforge.net/projects/agarimos/files/MATE/20261222/AgarimOS-Mate-Live-x86_64-6.18.70_1-20261222.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -2111,10 +2116,10 @@
    "name": "AgarimOS",
    "rank": 100,
    "status": "Active",
-   "secs": 8.6,
+   "secs": 12.2,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1561
+   "kbps": 1023
   },
   {
    "method": "search of the distro's download pages",
@@ -2132,10 +2137,10 @@
    "name": "DESERT OS Linux",
    "rank": 101,
    "status": "Active",
-   "secs": 6.9,
+   "secs": 12.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2014
+   "kbps": 3314
   },
   {
    "method": "search of the distro's download pages",
@@ -2143,8 +2148,8 @@
    "live": 38,
    "error": null,
    "sample": [
-    "https://mirror.truenetwork.ru/openkylin-cdimage/3.0/openKylin-Embedded-V3.0-202608281407-ARM64.iso",
-    "https://mirror.truenetwork.ru/openkylin-cdimage/3.0/openKylin-Embedded-V3.0-PhytiumPro-202608281531-ARM64.iso"
+    "https://mirror.accum.se/mirror/openkylin.top/releases/3.0/openKylin-Embedded-V3.0-202608281407-ARM64.iso",
+    "https://mirror.accum.se/mirror/openkylin.top/releases/3.0/openKylin-Embedded-V3.0-PhytiumPro-202608281531-ARM64.iso"
    ],
    "archs": [
     "aarch64",
@@ -2154,10 +2159,10 @@
    "name": "openKylin",
    "rank": 102,
    "status": "Active",
-   "secs": 51.6,
+   "secs": 46.3,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 799
+   "kbps": 1127
   },
   {
    "method": "none",
@@ -2170,26 +2175,31 @@
    "name": "CuerdOS",
    "rank": 103,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 2.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 3,
+   "live": 3,
+   "error": null,
+   "sample": [
+    "https://cdn.soplos.org/soplos-linux-tyron-2026.12.iso",
+    "https://cdn.soplos.org/soplos-linux-tyson-2026.12.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "soplos",
    "name": "Soplos Linux",
    "rank": 104,
    "status": "Active",
-   "secs": 30.1,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 7.1,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 3232
   },
   {
    "method": "none",
@@ -2202,15 +2212,15 @@
    "name": "PrismLinux",
    "rank": 105,
    "status": "Active",
-   "secs": 1.6,
+   "secs": 1.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 28,
-   "live": 28,
+   "found": 60,
+   "live": 60,
    "error": null,
    "sample": [
     "https://download.basealt.ru/pub/distributions/ALTLinux/p11/images/workstation/x86_64/alt-workstation-11.2-x86_64.iso",
@@ -2225,10 +2235,10 @@
    "name": "ALT Linux",
    "rank": 106,
    "status": "Active",
-   "secs": 53.6,
+   "secs": 59.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 765
+   "kbps": 1111
   },
   {
    "method": "none",
@@ -2241,7 +2251,7 @@
    "name": "4MLinux",
    "rank": 107,
    "status": "Active",
-   "secs": 1.0,
+   "secs": 1.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2265,7 +2275,7 @@
   {
    "method": "search of the distro's download pages",
    "found": 2,
-   "live": 0,
+   "live": 2,
    "error": null,
    "sample": [
     "https://nxos.org/ftp_up/nitrux-contemporary-cachy-mesa-5dbf2755-amd64.iso",
@@ -2278,10 +2288,10 @@
    "name": "Nitrux",
    "rank": 109,
    "status": "Active",
-   "secs": 9.6,
-   "result": "unverified",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 18.7,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 3831
   },
   {
    "method": "none",
@@ -2294,7 +2304,7 @@
    "name": "Gnoppix Linux",
    "rank": 110,
    "status": "Active",
-   "secs": 4.4,
+   "secs": 5.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2317,10 +2327,10 @@
    "name": "OpenBSD",
    "rank": 111,
    "status": "Active",
-   "secs": 4.1,
+   "secs": 7.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 13746
+   "kbps": 10039
   },
   {
    "method": "none",
@@ -2333,26 +2343,30 @@
    "name": "Mabox Linux",
    "rank": 112,
    "status": "Active",
-   "secs": 11.1,
+   "secs": 9.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 1,
+   "live": 1,
+   "error": null,
+   "sample": [
+    "https://ml4w.com/iso/ml4w-os/ml4w-os-2.17.1-x86_64.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "ml4w",
    "name": "ML4W OS",
    "rank": 113,
    "status": "Active",
-   "secs": 1.6,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 8.0,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 1842
   },
   {
    "method": "search of the distro's download pages",
@@ -2371,10 +2385,10 @@
    "name": "Emmabuntüs",
    "rank": 114,
    "status": "Active",
-   "secs": 52.6,
+   "secs": 50.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1036
+   "kbps": 1314
   },
   {
    "method": "none",
@@ -2387,7 +2401,7 @@
    "name": "CalamaroOS",
    "rank": 115,
    "status": "Active",
-   "secs": 0.5,
+   "secs": 0.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2408,10 +2422,10 @@
    "name": "umbrelOS",
    "rank": 116,
    "status": "Active",
-   "secs": 39.5,
+   "secs": 39.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4257
+   "kbps": 4229
   },
   {
    "method": "none",
@@ -2424,15 +2438,15 @@
    "name": "Kiro",
    "rank": 117,
    "status": "Active",
-   "secs": 24.1,
+   "secs": 17.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 13,
-   "live": 13,
+   "found": 60,
+   "live": 60,
    "error": null,
    "sample": [
     "https://cdn.NetBSD.org/pub/NetBSD/NetBSD-11.1/images/NetBSD-11.1-amd64-install.img.gz",
@@ -2440,6 +2454,7 @@
    ],
    "archs": [
     "aarch64",
+    "armhf",
     "i686",
     "x86_64"
    ],
@@ -2447,10 +2462,10 @@
    "name": "NetBSD",
    "rank": 118,
    "status": "Active",
-   "secs": 43.4,
+   "secs": 54.2,
    "result": "ok",
-   "mirrors": 1,
-   "kbps": 5457
+   "mirrors": 2,
+   "kbps": 5699
   },
   {
    "method": "search of the distro's download pages",
@@ -2467,10 +2482,10 @@
    "name": "BunsenLabs Linux",
    "rank": 119,
    "status": "Active",
-   "secs": 3.7,
+   "secs": 3.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1090
+   "kbps": 1462
   },
   {
    "method": "official release source",
@@ -2478,7 +2493,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://cdimage.ubuntu.com/ubuntustudio/releases/26.10/release/ubuntustudio-26.10-desktop-amd64.iso"
+    "https://mirror.us.leaseweb.net/ubuntu-cdimage/ubuntustudio/releases/26.10/release/ubuntustudio-26.10-desktop-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -2487,10 +2502,10 @@
    "name": "Ubuntu Studio",
    "rank": 120,
    "status": "Active",
-   "secs": 2.2,
+   "secs": 1.2,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2302
+   "kbps": 6997
   },
   {
    "method": "none",
@@ -2535,7 +2550,7 @@
    "error": null,
    "sample": [
     "https://iso.sys.truenas.net/TrueNAS-27/27.0.1/TrueNAS-27.0.1.iso",
-    "https://download.sys.truenas.net/TrueNAS-SCALE-Goldeye/25.10.9/TrueNAS-SCALE-25.10.9.iso"
+    "https://download.sys.truenas.net/TrueNAS-SCALE-Goldeye/25.10.10/TrueNAS-SCALE-25.10.10.iso"
    ],
    "archs": [
     "x86_64"
@@ -2544,10 +2559,10 @@
    "name": "TrueNAS",
    "rank": 123,
    "status": "Active",
-   "secs": 4.9,
+   "secs": 9.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2471
+   "kbps": 814
   },
   {
    "method": "none",
@@ -2567,12 +2582,12 @@
   },
   {
    "method": "search of the distro's download pages",
-   "found": 24,
-   "live": 24,
+   "found": 21,
+   "live": 21,
    "error": null,
    "sample": [
-    "https://ns3.foolishgames.net/ftp/pub/MidnightBSD/releases/amd64/ISO-IMAGES/4.1.0/MidnightBSD-4.1.0--amd64-disc1.iso",
-    "https://ns3.foolishgames.net/ftp/pub/MidnightBSD/releases/amd64/ISO-IMAGES/4.1.0/MidnightBSD-4.1.0--amd64-memstick.img"
+    "https://discovery.midnightbsd.org/ftp/releases/amd64/ISO-IMAGES/4.1.1/MidnightBSD-4.1.1--amd64-disc1.iso",
+    "https://discovery.midnightbsd.org/ftp/releases/amd64/ISO-IMAGES/4.1.1/MidnightBSD-4.1.1--amd64-memstick.img"
    ],
    "archs": [
     "i686",
@@ -2582,10 +2597,10 @@
    "name": "MidnightBSD",
    "rank": 125,
    "status": "Active",
-   "secs": 32.2,
+   "secs": 28.1,
    "result": "ok",
-   "mirrors": 2,
-   "kbps": 1712
+   "mirrors": 1,
+   "kbps": 1610
   },
   {
    "method": "none",
@@ -2598,7 +2613,7 @@
    "name": "Berserk Arch",
    "rank": 126,
    "status": "Active",
-   "secs": 1.2,
+   "secs": 3.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2618,10 +2633,10 @@
    "name": "Wifislax",
    "rank": 127,
    "status": "Active",
-   "secs": 43.5,
+   "secs": 49.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 940
+   "kbps": 108
   },
   {
    "method": "none",
@@ -2650,7 +2665,7 @@
    "name": "GLF OS",
    "rank": 129,
    "status": "Active",
-   "secs": 30.1,
+   "secs": 1.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2666,7 +2681,7 @@
    "name": "Calculate Linux",
    "rank": 130,
    "status": "Active",
-   "secs": 13.2,
+   "secs": 6.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2682,7 +2697,7 @@
    "name": "Oreon",
    "rank": 131,
    "status": "Active",
-   "secs": 6.3,
+   "secs": 10.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2698,7 +2713,7 @@
    "name": "Slimbook OS",
    "rank": 132,
    "status": "Active",
-   "secs": 10.5,
+   "secs": 7.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2706,7 +2721,7 @@
   {
    "method": "search of the distro's download pages",
    "found": 4,
-   "live": 0,
+   "live": 4,
    "error": null,
    "sample": [
     "https://downloads.stratos-linux.org/niri-iso/StratOS-Niri-2026.11.04-x86_64.iso",
@@ -2719,10 +2734,10 @@
    "name": "StratOS Linux",
    "rank": 133,
    "status": "Active",
-   "secs": 1.6,
-   "result": "unverified",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 15.5,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 866
   },
   {
    "method": "none",
@@ -2735,7 +2750,7 @@
    "name": "Chimera Linux",
    "rank": 134,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2751,7 +2766,7 @@
    "name": "LinuxHub Prime",
    "rank": 135,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2767,7 +2782,7 @@
    "name": "Aeon Desktop",
    "rank": 136,
    "status": "Active",
-   "secs": 14.2,
+   "secs": 3.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2783,7 +2798,7 @@
    "name": "extrox",
    "rank": 137,
    "status": "Active",
-   "secs": 0.6,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2799,7 +2814,7 @@
    "name": "MakuluLinux",
    "rank": 138,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 31.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2815,7 +2830,7 @@
    "name": "Guix System",
    "rank": 139,
    "status": "Active",
-   "secs": 39.9,
+   "secs": 2.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2831,19 +2846,19 @@
    "name": "ObsidianOS",
    "rank": 140,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 1.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 13,
-   "live": 13,
+   "found": 9,
+   "live": 9,
    "error": null,
    "sample": [
-    "https://github.com/AnimatedGTVR/Abora-OS/releases/download/v4.2/abora-2026.11.07-x86_64-v4.2.iso",
-    "https://github.com/AnimatedGTVR/Abora-OS/releases/download/v4.1/abora-other-2026.10.03-x86_64-v4.1.iso"
+    "https://github.com/AnimatedGTVR/Abora-OS/releases/download/v4.2.5/abora-2026.12.23-x86_64-v4.2.5.iso",
+    "https://github.com/AnimatedGTVR/Abora-OS/releases/download/v4.2/abora-2026.11.07-x86_64-v4.2.iso"
    ],
    "archs": [
     "x86_64"
@@ -2852,10 +2867,10 @@
    "name": "Abora OS",
    "rank": 141,
    "status": "Active",
-   "secs": 2.9,
+   "secs": 3.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6393
+   "kbps": 5982
   },
   {
    "method": "none",
@@ -2868,7 +2883,7 @@
    "name": "LazyLinux",
    "rank": 142,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 1.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2884,24 +2899,28 @@
    "name": "Nura",
    "rank": 143,
    "status": "Active",
-   "secs": 2.6,
+   "secs": 2.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "none",
-   "found": 0,
+   "method": "search of the distro's download pages",
+   "found": 1,
    "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "error": null,
+   "sample": [
+    "https://sourceforge.net/projects/pearl-mate-3-0-16-04/files/Pearl-Mate-3.0-16.04-i386.iso/download"
+   ],
+   "archs": [
+    "i686"
+   ],
    "slug": "pearl",
    "name": "Pearl Linux OS",
    "rank": 144,
    "status": "Active",
-   "secs": 0.8,
-   "result": "none",
+   "secs": 1.1,
+   "result": "unverified",
    "mirrors": 0,
    "kbps": null
   },
@@ -2916,7 +2935,7 @@
    "name": "StormOS",
    "rank": 145,
    "status": "Active",
-   "secs": 0.6,
+   "secs": 1.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2932,7 +2951,7 @@
    "name": "ELEGANCE",
    "rank": 146,
    "status": "Active",
-   "secs": 6.6,
+   "secs": 1.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2948,7 +2967,7 @@
    "name": "Shanios",
    "rank": 147,
    "status": "Active",
-   "secs": 1.0,
+   "secs": 1.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -2959,8 +2978,8 @@
    "live": 43,
    "error": null,
    "sample": [
-    "https://github.com/home-assistant/operating-system/releases/download/18.5/haos_rpi3-64-18.5.img.xz",
-    "https://github.com/home-assistant/operating-system/releases/download/18.5/haos_rpi4-64-18.5.img.xz"
+    "https://github.com/home-assistant/operating-system/releases/download/19.0.rc1/haos_generic-aarch64-19.0.rc1.img.xz",
+    "https://github.com/home-assistant/operating-system/releases/download/19.0.rc1/haos_generic-x86-64-19.0.rc1.img.xz"
    ],
    "archs": [
     "aarch64",
@@ -2970,10 +2989,10 @@
    "name": "Home Assistant OS (HAOS)",
    "rank": 148,
    "status": "Active",
-   "secs": 31.2,
+   "secs": 32.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6386
+   "kbps": 6989
   },
   {
    "method": "none",
@@ -3009,10 +3028,10 @@
    "name": "DietPi",
    "rank": 150,
    "status": "Active",
-   "secs": 6.3,
+   "secs": 6.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 14999
+   "kbps": 3848
   },
   {
    "method": "none",
@@ -3032,8 +3051,8 @@
   },
   {
    "method": "search of the distro's download pages",
-   "found": 42,
-   "live": 42,
+   "found": 33,
+   "live": 33,
    "error": null,
    "sample": [
     "https://startos-images.nyc3.cdn.digitaloceanspaces.com/v0.4.3/startos-0.4.3-3b46d63_x86_64-nonfree.iso",
@@ -3047,10 +3066,10 @@
    "name": "StartOS",
    "rank": 152,
    "status": "Active",
-   "secs": 37.6,
+   "secs": 36.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 17615
+   "kbps": 10279
   },
   {
    "method": "none",
@@ -3063,7 +3082,7 @@
    "name": "Whonix",
    "rank": 153,
    "status": "Active",
-   "secs": 23.2,
+   "secs": 6.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3079,7 +3098,7 @@
    "name": "AfagOS",
    "rank": 154,
    "status": "Active",
-   "secs": 0.0,
+   "secs": 0.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3095,7 +3114,7 @@
    "name": "Ezarcher",
    "rank": 155,
    "status": "Active",
-   "secs": 0.1,
+   "secs": 0.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3116,10 +3135,10 @@
    "name": "Flatcar Container Linux",
    "rank": 156,
    "status": "Active",
-   "secs": 38.0,
+   "secs": 38.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7779
+   "kbps": 2412
   },
   {
    "method": "search of the distro's download pages",
@@ -3137,19 +3156,19 @@
    "name": "Neko-Void",
    "rank": 157,
    "status": "Active",
-   "secs": 8.0,
+   "secs": 6.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4143
+   "kbps": 2944
   },
   {
    "method": "search of the distro's download pages",
-   "found": 48,
-   "live": 48,
+   "found": 60,
+   "live": 60,
    "error": null,
    "sample": [
-    "https://ftp.linux.edu.lv/austrumi/austrumi64-4.1.8.iso",
-    "https://ftp.linux.edu.lv/austrumi/austrumi64-4.1.6.iso"
+    "https://ftp.linux.edu.lv/austrumi/austrumi64-4.3.9.iso",
+    "https://ftp.linux.edu.lv/austrumi/austrumi64-4.3.6.iso"
    ],
    "archs": [
     "x86_64"
@@ -3158,10 +3177,10 @@
    "name": "AUSTRUMI",
    "rank": 158,
    "status": "Active",
-   "secs": 125.3,
+   "secs": 36.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 753
+   "kbps": 1470
   },
   {
    "method": "none",
@@ -3174,7 +3193,7 @@
    "name": "Raspberry Pi OS",
    "rank": 159,
    "status": "Active",
-   "secs": 0.2,
+   "secs": 0.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3194,15 +3213,15 @@
    "name": "Fluff Linux",
    "rank": 160,
    "status": "Active",
-   "secs": 6.1,
+   "secs": 5.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 984
+   "kbps": 1566
   },
   {
    "method": "search of the distro's download pages",
-   "found": 11,
-   "live": 11,
+   "found": 6,
+   "live": 6,
    "error": null,
    "sample": [
     "https://enterprise.proxmox.com/iso/proxmox-ve_9.3-1.iso",
@@ -3216,10 +3235,10 @@
    "name": "Proxmox",
    "rank": 161,
    "status": "Active",
-   "secs": 59.9,
+   "secs": 106.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1343
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
@@ -3237,7 +3256,7 @@
    "name": "RefreshOS",
    "rank": 162,
    "status": "Active",
-   "secs": 8.5,
+   "secs": 9.6,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -3259,10 +3278,10 @@
    "name": "Haiku",
    "rank": 163,
    "status": "Active",
-   "secs": 0.5,
+   "secs": 0.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3330
+   "kbps": 1236
   },
   {
    "method": "search of the distro's download pages",
@@ -3280,10 +3299,10 @@
    "name": "Helwan Linux",
    "rank": 164,
    "status": "Active",
-   "secs": 30.7,
+   "secs": 68.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3676
+   "kbps": 232
   },
   {
    "method": "none",
@@ -3296,7 +3315,7 @@
    "name": "Nyarch Linux",
    "rank": 165,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 2.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3318,10 +3337,10 @@
    "name": "nakeDeb",
    "rank": 166,
    "status": "Active",
-   "secs": 24.1,
+   "secs": 14.1,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1128
+   "kbps": 1863
   },
   {
    "method": "search of the distro's download pages",
@@ -3339,10 +3358,10 @@
    "name": "Kicksecure",
    "rank": 167,
    "status": "Active",
-   "secs": 35.2,
+   "secs": 17.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1165
+   "kbps": 1423
   },
   {
    "method": "none",
@@ -3355,7 +3374,7 @@
    "name": "LainOS",
    "rank": 168,
    "status": "Active",
-   "secs": 2.1,
+   "secs": 1.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3375,10 +3394,10 @@
    "name": "Univention Corporate Server",
    "rank": 169,
    "status": "Active",
-   "secs": 31.1,
+   "secs": 28.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1121
+   "kbps": 1276
   },
   {
    "method": "none",
@@ -3391,7 +3410,7 @@
    "name": "Butterbian",
    "rank": 170,
    "status": "Active",
-   "secs": 4.4,
+   "secs": 3.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3407,7 +3426,7 @@
    "name": "Endless OS",
    "rank": 171,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 2.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3444,15 +3463,15 @@
    "name": "Ventoy LiveCD",
    "rank": 173,
    "status": "Active",
-   "secs": 9.1,
+   "secs": 10.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7017
+   "kbps": 8163
   },
   {
    "method": "search of the distro's download pages",
-   "found": 11,
-   "live": 11,
+   "found": 22,
+   "live": 22,
    "error": null,
    "sample": [
     "https://cdn.openmamba.org/pub/openmamba/media/rolling/diskimg-raspberrypi/en/openmamba-diskimg-raspberrypi-en-snapshot-20261217.aarch64.img.zst",
@@ -3466,10 +3485,10 @@
    "name": "openmamba GNU/Linux",
    "rank": 174,
    "status": "Active",
-   "secs": 28.3,
+   "secs": 22.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 978
+   "kbps": 1615
   },
   {
    "method": "search of the distro's download pages",
@@ -3487,10 +3506,10 @@
    "name": "AxOS",
    "rank": 175,
    "status": "Active",
-   "secs": 3.9,
+   "secs": 4.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5670
+   "kbps": 4534
   },
   {
    "method": "search of the distro's download pages",
@@ -3498,8 +3517,8 @@
    "live": 60,
    "error": null,
    "sample": [
-    "https://mirror.slitaz.org/x86_64/cooking/iso/slitaz-5.1-rc1-firefox-x86_64.iso",
-    "https://mirror.slitaz.org/i486/cooking/iso/slitaz-5.1-rc1-firefox-i486.iso"
+    "https://mirror.slitaz.org/x86_64/5.1/iso/slitaz-5.1-firefox-x86_64.iso",
+    "https://mirror.slitaz.org/i486/5.1/iso/slitaz-5.1-firefox-i486.iso"
    ],
    "archs": [
     "i686",
@@ -3509,10 +3528,10 @@
    "name": "SliTaz GNU/Linux",
    "rank": 176,
    "status": "Active",
-   "secs": 58.4,
+   "secs": 40.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1185
+   "kbps": 1578
   },
   {
    "method": "search of the distro's download pages",
@@ -3530,10 +3549,10 @@
    "name": "SolydXK",
    "rank": 177,
    "status": "Active",
-   "secs": 21.0,
+   "secs": 16.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 881
+   "kbps": 1561
   },
   {
    "method": "search of the distro's download pages",
@@ -3550,10 +3569,10 @@
    "name": "SystemRescue",
    "rank": 178,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 1.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 16339
+   "kbps": 13663
   },
   {
    "method": "none",
@@ -3578,7 +3597,7 @@
    "error": null,
    "sample": [
     "https://installers.hardenedbsd.org/pub/15-stable/amd64/amd64/installer/build-25/bootonly.iso",
-    "https://installers.hardenedbsd.org/pub/15-stable/amd64/amd64/installer/LATEST/bootonly.iso.xz"
+    "https://installers.hardenedbsd.org/pub/15-stable/amd64/amd64/installer/build-25/bootonly.iso.xz"
    ],
    "archs": [
     "x86_64"
@@ -3587,10 +3606,10 @@
    "name": "HardenedBSD",
    "rank": 180,
    "status": "Active",
-   "secs": 23.7,
+   "secs": 25.1,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 3129
+   "kbps": 3043
   },
   {
    "method": "none",
@@ -3603,7 +3622,7 @@
    "name": "NetHydra",
    "rank": 182,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3624,10 +3643,10 @@
    "name": "Pardus",
    "rank": 183,
    "status": "Active",
-   "secs": 37.5,
+   "secs": 37.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 471
+   "kbps": 500
   },
   {
    "method": "search of the distro's download pages",
@@ -3636,7 +3655,7 @@
    "error": null,
    "sample": [
     "https://cdimage.ubuntu.com/ubuntu-unity/releases/26.10/release/ubuntu-unity-26.10-desktop-amd64.iso",
-    "https://cdimage.ubuntu.com/ubuntu-unity/releases/26.04/release/ubuntu-unity-26.04-desktop-amd64.iso"
+    "https://mirror.us.leaseweb.net/ubuntu-cdimage/ubuntu-unity/releases/resolute/release/ubuntu-unity-26.04-desktop-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -3645,10 +3664,10 @@
    "name": "Ubuntu Unity",
    "rank": 184,
    "status": "Active",
-   "secs": 23.2,
+   "secs": 15.7,
    "result": "ok",
    "mirrors": 3,
-   "kbps": 2737
+   "kbps": 5704
   },
   {
    "method": "search of the distro's download pages",
@@ -3682,7 +3701,7 @@
    "name": "Asmi Linux",
    "rank": 186,
    "status": "Active",
-   "secs": 2.2,
+   "secs": 1.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3718,10 +3737,10 @@
    "name": "GParted Live",
    "rank": 188,
    "status": "Active",
-   "secs": 6.2,
+   "secs": 8.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3675
+   "kbps": 2474
   },
   {
    "method": "none",
@@ -3734,7 +3753,7 @@
    "name": "Liya Linux",
    "rank": 189,
    "status": "Active",
-   "secs": 0.3,
+   "secs": 0.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3754,10 +3773,10 @@
    "name": "Maple Linux",
    "rank": 190,
    "status": "Active",
-   "secs": 3.0,
+   "secs": 1.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2678
+   "kbps": 4059
   },
   {
    "method": "search of the distro's download pages",
@@ -3775,10 +3794,10 @@
    "name": "Oracle Linux",
    "rank": 191,
    "status": "Active",
-   "secs": 39.0,
+   "secs": 40.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5253
+   "kbps": 6609
   },
   {
    "method": "none",
@@ -3791,7 +3810,7 @@
    "name": "Plop Linux",
    "rank": 192,
    "status": "Active",
-   "secs": 23.1,
+   "secs": 17.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3812,10 +3831,10 @@
    "name": "PureOS",
    "rank": 193,
    "status": "Active",
-   "secs": 11.3,
+   "secs": 11.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1080
+   "kbps": 1237
   },
   {
    "method": "official release source",
@@ -3832,10 +3851,10 @@
    "name": "Ubuntu MATE",
    "rank": 194,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 1.0,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2123
+   "kbps": 5981
   },
   {
    "method": "search of the distro's download pages",
@@ -3853,10 +3872,10 @@
    "name": "Unraid OS",
    "rank": 195,
    "status": "Active",
-   "secs": 6.9,
+   "secs": 8.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6608
+   "kbps": 6504
   },
   {
    "method": "none",
@@ -3869,7 +3888,7 @@
    "name": "siduction",
    "rank": 196,
    "status": "Active",
-   "secs": 30.2,
+   "secs": 2.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3885,7 +3904,7 @@
    "name": "GuideOS",
    "rank": 197,
    "status": "Active",
-   "secs": 3.1,
+   "secs": 1.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -3922,10 +3941,10 @@
    "name": "Ubuntu Cinnamon",
    "rank": 199,
    "status": "Active",
-   "secs": 26.9,
+   "secs": 31.5,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2083
+   "kbps": 6981
   },
   {
    "method": "none",
@@ -3938,19 +3957,19 @@
    "name": "Ubuntu Sway Remix",
    "rank": 200,
    "status": "Active",
-   "secs": 30.1,
+   "secs": 2.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 3,
-   "live": 3,
+   "found": 2,
+   "live": 2,
    "error": null,
    "sample": [
     "https://mirror.group.one/ufficio/Minimal2026-desktop-x86_64/iso/UZL-Minimal-5_2-desktop-x86_64.iso",
-    "https://mirror.group.one/ufficio/Anna-desktop-x86_64/iso/MacT2/UZL-Anna-11_3-desktop-x86_64.iso"
+    "https://mirror.accum.se/mirror/ufficiozero.org/Ayah-desktop-x86_64/iso/Cinnamon/UZL-Ayah-11_4-desktop-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -3959,10 +3978,10 @@
    "name": "Ufficio Zero Linux OS",
    "rank": 201,
    "status": "Active",
-   "secs": 56.5,
+   "secs": 43.4,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 876
+   "kbps": 1642
   },
   {
    "method": "none",
@@ -3991,7 +4010,7 @@
    "name": "Clonezilla Live",
    "rank": 203,
    "status": "Active",
-   "secs": 40.1,
+   "secs": 22.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4011,15 +4030,15 @@
    "name": "Drauger OS",
    "rank": 204,
    "status": "Active",
-   "secs": 11.1,
+   "secs": 9.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1255
+   "kbps": 1630
   },
   {
    "method": "search of the distro's download pages",
-   "found": 7,
-   "live": 7,
+   "found": 5,
+   "live": 5,
    "error": null,
    "sample": [
     "https://mirrors.hit.edu.cn/GXDE/ISO/25.5/arm64-hisi9000c/GXDE-OS_25.5-fix2_hisi9000c_arm64.iso",
@@ -4033,19 +4052,19 @@
    "name": "GXDE OS",
    "rank": 205,
    "status": "Active",
-   "secs": 56.0,
+   "secs": 61.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 848
+   "kbps": 628
   },
   {
    "method": "search of the distro's download pages",
-   "found": 17,
-   "live": 17,
+   "found": 10,
+   "live": 10,
    "error": null,
    "sample": [
-    "https://download.securityonion.net/file/securityonion/securityonion-3.5.0-20261208.iso",
-    "https://download.securityonion.net/file/securityonion/securityonion-3.4.0-20261102.iso"
+    "https://download.securityonion.net/file/securityonion/securityonion-3.5.0-20261222.iso",
+    "https://download.securityonion.net/file/securityonion/securityonion-3.5.0-20261208.iso"
    ],
    "archs": [
     "x86_64"
@@ -4054,15 +4073,15 @@
    "name": "Security Onion",
    "rank": 206,
    "status": "Active",
-   "secs": 34.5,
+   "secs": 35.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2115
+   "kbps": 2389
   },
   {
    "method": "osinfo-db community database",
    "found": 4,
-   "live": 4,
+   "live": 0,
    "error": null,
    "sample": [
     "https://cdimage.trisquel.info/trisquel-images/trisquel_11.0.1_amd64.iso",
@@ -4075,10 +4094,10 @@
    "name": "Trisquel GNU/Linux",
    "rank": 207,
    "status": "Active",
-   "secs": 3.4,
-   "result": "ok",
-   "mirrors": 1,
-   "kbps": 176
+   "secs": 32.7,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
@@ -4097,7 +4116,7 @@
    "name": "Rhino Linux",
    "rank": 208,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 1.6,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4108,7 +4127,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://cdimage.ubuntu.com/ubuntu-budgie/releases/26.10/release/ubuntu-budgie-26.10-desktop-amd64.iso"
+    "https://mirror.us.leaseweb.net/ubuntu-cdimage/ubuntu-budgie/releases/26.10/release/ubuntu-budgie-26.10-desktop-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -4117,10 +4136,10 @@
    "name": "Ubuntu Budgie",
    "rank": 209,
    "status": "Active",
-   "secs": 2.0,
+   "secs": 1.4,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2390
+   "kbps": 6363
   },
   {
    "method": "none",
@@ -4133,7 +4152,7 @@
    "name": "XIVA Studio",
    "rank": 210,
    "status": "Active",
-   "secs": 7.7,
+   "secs": 7.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4153,7 +4172,7 @@
    "name": "Feren OS",
    "rank": 211,
    "status": "Active",
-   "secs": 1.6,
+   "secs": 3.3,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4174,10 +4193,10 @@
    "name": "Genuen",
    "rank": 212,
    "status": "Active",
-   "secs": 21.0,
+   "secs": 11.4,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1133
+   "kbps": 1844
   },
   {
    "method": "none",
@@ -4190,7 +4209,7 @@
    "name": "Mainstream OS",
    "rank": 213,
    "status": "Active",
-   "secs": 1.0,
+   "secs": 1.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4211,10 +4230,10 @@
    "name": "OpenIndiana",
    "rank": 214,
    "status": "Active",
-   "secs": 27.7,
+   "secs": 22.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 662
+   "kbps": 1006
   },
   {
    "method": "search of the distro's download pages",
@@ -4232,7 +4251,7 @@
    "name": "Regata OS",
    "rank": 215,
    "status": "Active",
-   "secs": 3.2,
+   "secs": 24.0,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4248,7 +4267,7 @@
    "name": "<<Hack|Track GNU/Linux",
    "rank": 216,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4264,7 +4283,7 @@
    "name": "BlueOnyx",
    "rank": 217,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 0.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4288,42 +4307,10 @@
    "name": "T2 Linux SDE",
    "rank": 218,
    "status": "Active",
-   "secs": 57.1,
+   "secs": 42.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 896
-  },
-  {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
-   "slug": "bros",
-   "name": "Br OS",
-   "rank": 219,
-   "status": "Active",
-   "secs": 40.1,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
-  },
-  {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
-   "slug": "canaima",
-   "name": "Canaima GNU/Linux",
-   "rank": 220,
-   "status": "Active",
-   "secs": 30.3,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "kbps": 1535
   },
   {
    "method": "search of the distro's download pages",
@@ -4331,7 +4318,49 @@
    "live": 0,
    "error": null,
    "sample": [
-    "https://sourceforge.net/projects/nutyx/files/ISOs/NuTyX_x86_64-26.09.0-KDE6.iso"
+    "https://sourceforge.net/projects/bros/files/BrOS-13.8-amd64.hybrid.iso/download"
+   ],
+   "archs": [
+    "x86_64"
+   ],
+   "slug": "bros",
+   "name": "Br OS",
+   "rank": 219,
+   "status": "Active",
+   "secs": 2.7,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
+  },
+  {
+   "method": "search of the distro's download pages",
+   "found": 4,
+   "live": 4,
+   "error": null,
+   "sample": [
+    "https://descargas.softwarelibre.gob.ve/canaima/iso/wakupe/canaima-9.0-xfce-beta_amd64.iso",
+    "https://descargas.softwarelibre.gob.ve/canaima/iso/wakupe/canaima-9.0-kde-beta_amd64.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
+   "slug": "canaima",
+   "name": "Canaima GNU/Linux",
+   "rank": 220,
+   "status": "Active",
+   "secs": 24.6,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 1395
+  },
+  {
+   "method": "search of the distro's download pages",
+   "found": 5,
+   "live": 0,
+   "error": null,
+   "sample": [
+    "https://sourceforge.net/projects/nutyx/files/ISOs/NuTyX_x86_64-27.01.0-XFCE4.iso",
+    "https://sourceforge.net/projects/nutyx/files/ISOs/NuTyX_x86_64-27.01.0-BASE.iso"
    ],
    "archs": [
     "x86_64"
@@ -4340,7 +4369,7 @@
    "name": "NuTyX",
    "rank": 221,
    "status": "Active",
-   "secs": 3.8,
+   "secs": 9.8,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4361,7 +4390,7 @@
    "name": "OpenMediaVault",
    "rank": 222,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 1.6,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4393,7 +4422,7 @@
    "name": "AOSC OS",
    "rank": 224,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 2.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4425,7 +4454,7 @@
    "name": "Linux From Scratch",
    "rank": 226,
    "status": "Active",
-   "secs": 33.6,
+   "secs": 32.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4469,10 +4498,10 @@
    "name": "Porteus",
    "rank": 228,
    "status": "Active",
-   "secs": 56.3,
+   "secs": 38.8,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1546
+   "kbps": 2254
   },
   {
    "method": "search of the distro's download pages",
@@ -4492,10 +4521,10 @@
    "name": "Redox OS",
    "rank": 229,
    "status": "Active",
-   "secs": 12.5,
+   "secs": 11.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3769
+   "kbps": 6673
   },
   {
    "method": "search of the distro's download pages",
@@ -4503,7 +4532,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://pub-73b52a74366a48df82cd1e55fe81fcf6.r2.dev/releases/kader42-latest.iso"
+    "https://archive.org/download/kader42-releases/kader42-latest.iso"
    ],
    "archs": [
     "x86_64"
@@ -4512,10 +4541,10 @@
    "name": "Kader⁴²",
    "rank": 230,
    "status": "Active",
-   "secs": 9.7,
+   "secs": 5.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1303
+   "kbps": 1450
   },
   {
    "method": "none",
@@ -4544,7 +4573,7 @@
    "name": "OSINT VM",
    "rank": 232,
    "status": "Active",
-   "secs": 31.1,
+   "secs": 31.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4564,10 +4593,10 @@
    "name": "Shadowfetch Linux",
    "rank": 233,
    "status": "Active",
-   "secs": 4.0,
+   "secs": 3.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2105
+   "kbps": 3101
   },
   {
    "method": "none",
@@ -4580,7 +4609,7 @@
    "name": "Asahi Linux",
    "rank": 234,
    "status": "Active",
-   "secs": 0.6,
+   "secs": 0.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4602,10 +4631,10 @@
    "name": "Batocera.linux",
    "rank": 235,
    "status": "Active",
-   "secs": 48.9,
+   "secs": 47.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 797
+   "kbps": 905
   },
   {
    "method": "none",
@@ -4618,7 +4647,7 @@
    "name": "ShrikeLinux",
    "rank": 236,
    "status": "Active",
-   "secs": 0.5,
+   "secs": 0.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4639,10 +4668,10 @@
    "name": "Argent Linux",
    "rank": 237,
    "status": "Active",
-   "secs": 5.6,
+   "secs": 6.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 875
+   "kbps": 1057
   },
   {
    "method": "none",
@@ -4655,7 +4684,7 @@
    "name": "Armbian",
    "rank": 238,
    "status": "Active",
-   "secs": 7.9,
+   "secs": 5.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4671,7 +4700,7 @@
    "name": "BackBox Linux",
    "rank": 239,
    "status": "Active",
-   "secs": 3.9,
+   "secs": 2.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4687,7 +4716,7 @@
    "name": "ArchEZ",
    "rank": 240,
    "status": "Active",
-   "secs": 27.1,
+   "secs": 31.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4708,10 +4737,10 @@
    "name": "RELIANOID",
    "rank": 241,
    "status": "Active",
-   "secs": 31.6,
+   "secs": 32.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6239
+   "kbps": 5469
   },
   {
    "method": "search of the distro's download pages",
@@ -4730,19 +4759,19 @@
    "name": "ShredOS",
    "rank": 242,
    "status": "Active",
-   "secs": 40.0,
+   "secs": 44.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 9956
+   "kbps": 7047
   },
   {
    "method": "search of the distro's download pages",
-   "found": 6,
-   "live": 6,
+   "found": 3,
+   "live": 0,
    "error": null,
    "sample": [
-    "https://mirrors.huaweicloud.com/ubuntukylin-cdimage/22.04/ubuntukylin-22.04-pro-amd64.iso",
-    "https://mirrors.huaweicloud.com/ubuntukylin-cdimage/20.04/ubuntukylin-20.04-pro-sp1-amd64.iso"
+    "https://mirrors.aliyun.com/ubuntukylin-cdimage/24.04/ubuntukylin-24.04-amd64.iso",
+    "https://nudt.dl.360tpcdn.com/data/ubuntukylin-20.04-pro-sp1-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -4751,10 +4780,10 @@
    "name": "Ubuntu Kylin",
    "rank": 243,
    "status": "Active",
-   "secs": 95.1,
-   "result": "ok",
-   "mirrors": 1,
-   "kbps": 593
+   "secs": 33.0,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "none",
@@ -4767,7 +4796,7 @@
    "name": "Dr.Parted Live",
    "rank": 244,
    "status": "Active",
-   "secs": 0.0,
+   "secs": 0.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4787,10 +4816,10 @@
    "name": "Elive",
    "rank": 245,
    "status": "Active",
-   "secs": 45.5,
+   "secs": 47.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 568
+   "kbps": 507
   },
   {
    "method": "none",
@@ -4803,7 +4832,7 @@
    "name": "ExTiX",
    "rank": 246,
    "status": "Active",
-   "secs": 12.7,
+   "secs": 9.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4819,7 +4848,7 @@
    "name": "Recalbox",
    "rank": 247,
    "status": "Active",
-   "secs": 8.9,
+   "secs": 8.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4835,7 +4864,7 @@
    "name": "Redcore Linux",
    "rank": 248,
    "status": "Active",
-   "secs": 0.5,
+   "secs": 1.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -4856,7 +4885,7 @@
    "name": "BRGV-OS",
    "rank": 249,
    "status": "Active",
-   "secs": 5.3,
+   "secs": 4.8,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4867,7 +4896,7 @@
    "live": 0,
    "error": null,
    "sample": [
-    "https://sourceforge.net/projects/ludora/files/ludora45/ludora45.1-x86_64.iso/download"
+    "https://sourceforge.net/projects/ludora/files/ludora45/ludora45.2-x86_64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -4876,7 +4905,7 @@
    "name": "Ludora",
    "rank": 250,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 1.1,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -4912,26 +4941,32 @@
    "name": "Quirinux",
    "rank": 252,
    "status": "Active",
-   "secs": 12.9,
+   "secs": 13.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 904
+   "kbps": 1293
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 60,
+   "live": 60,
+   "error": null,
+   "sample": [
+    "https://mirror.rosa.ru/rosa/rosa13/iso/ROSA.FRESH.13/plasma6/ROSA.FRESH.PLASMA6.13.3.x86_64.uefi.iso",
+    "https://mirror.rosa.ru/rosa/rosa13/iso/ROSA.FRESH.13/plasma6/ROSA.FRESH.PLASMA6.13.3.x86_64.iso"
+   ],
+   "archs": [
+    "i686",
+    "x86_64"
+   ],
    "slug": "rosa",
    "name": "ROSA",
    "rank": 253,
    "status": "Active",
-   "secs": 13.4,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 43.2,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 1102
   },
   {
    "method": "search of the distro's download pages",
@@ -4949,10 +4984,10 @@
    "name": "Sculpt OS",
    "rank": 254,
    "status": "Active",
-   "secs": 54.4,
+   "secs": 51.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 984
+   "kbps": 1073
   },
   {
    "method": "search of the distro's download pages",
@@ -4969,10 +5004,10 @@
    "name": "Slax",
    "rank": 255,
    "status": "Active",
-   "secs": 34.5,
+   "secs": 29.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 571
+   "kbps": 973
   },
   {
    "method": "search of the distro's download pages",
@@ -4993,7 +5028,7 @@
    "secs": 31.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6617
+   "kbps": 6942
   },
   {
    "method": "search of the distro's download pages",
@@ -5002,7 +5037,7 @@
    "error": null,
    "sample": [
     "http://download.zenwalk.org/x86_64/current/zenwalk-current-261114.iso",
-    "http://download.zenwalk.org/x86_64/current/zenwalk-current-260906.iso"
+    "https://download.zenwalk.org/x86_64/current/zenwalk-current-260906.iso"
    ],
    "archs": [
     "x86_64"
@@ -5011,10 +5046,10 @@
    "name": "Zenwalk GNU Linux",
    "rank": 257,
    "status": "Active",
-   "secs": 37.6,
+   "secs": 30.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1426
+   "kbps": 5341
   },
   {
    "method": "search of the distro's download pages",
@@ -5036,7 +5071,7 @@
    "secs": 4.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4437
+   "kbps": 8759
   },
   {
    "method": "search of the distro's download pages",
@@ -5045,7 +5080,7 @@
    "error": null,
    "sample": [
     "https://mirrors.ocf.berkeley.edu/debian-cd/current/amd64/iso-bd/debian-edu-13.8.0-amd64-BD-1.iso",
-    "https://mirrors.ocf.berkeley.edu/debian-cd/current/s390x/iso-cd/debian-13.8.0-s390x-netinst.iso"
+    "https://mirror.cogentco.com/debian-cd/current/s390x/iso-cd/debian-13.8.0-s390x-netinst.iso"
    ],
    "archs": [
     "aarch64",
@@ -5055,10 +5090,10 @@
    "name": "Debian Edu",
    "rank": 259,
    "status": "Active",
-   "secs": 23.9,
+   "secs": 11.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 6188
+   "kbps": 4593
   },
   {
    "method": "none",
@@ -5071,7 +5106,7 @@
    "name": "KolibriOS",
    "rank": 260,
    "status": "Active",
-   "secs": 2.4,
+   "secs": 2.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5092,10 +5127,10 @@
    "name": "Milis Linux",
    "rank": 261,
    "status": "Active",
-   "secs": 25.8,
+   "secs": 28.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 746
+   "kbps": 970
   },
   {
    "method": "search of the distro's download pages",
@@ -5113,7 +5148,7 @@
    "name": "NawaOS",
    "rank": 262,
    "status": "Active",
-   "secs": 4.8,
+   "secs": 5.2,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -5135,19 +5170,19 @@
    "name": "IPFire",
    "rank": 263,
    "status": "Active",
-   "secs": 53.7,
+   "secs": 49.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1354
+   "kbps": 2203
   },
   {
    "method": "search of the distro's download pages",
-   "found": 8,
-   "live": 8,
+   "found": 7,
+   "live": 7,
    "error": null,
    "sample": [
-    "https://mirror.itantix.com/opnsense/releases/mirror/OPNsense-26.7-nano-amd64.img.bz2",
-    "https://mirror.itantix.com/opnsense/releases/mirror/OPNsense-26.7-serial-amd64.img.bz2"
+    "https://mirror.mtl2.ca.leaseweb.net/opnsense/releases/mirror/OPNsense-26.7-nano-amd64.img.bz2",
+    "https://mirror.mtl2.ca.leaseweb.net/opnsense/releases/mirror/OPNsense-26.7-serial-amd64.img.bz2"
    ],
    "archs": [
     "x86_64"
@@ -5156,10 +5191,10 @@
    "name": "OPNsense",
    "rank": 264,
    "status": "Active",
-   "secs": 62.6,
+   "secs": 104.8,
    "result": "ok",
    "mirrors": 6,
-   "kbps": 3035
+   "kbps": 4465
   },
   {
    "method": "search of the distro's download pages",
@@ -5177,10 +5212,10 @@
    "name": "LCOS (Lunduke Computer Operating System)",
    "rank": 265,
    "status": "Active",
-   "secs": 30.7,
+   "secs": 31.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6512
+   "kbps": 7144
   },
   {
    "method": "search of the distro's download pages",
@@ -5197,10 +5232,10 @@
    "name": "Peropesis",
    "rank": 266,
    "status": "Active",
-   "secs": 7.1,
+   "secs": 9.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 879
+   "kbps": 1130
   },
   {
    "method": "none",
@@ -5213,7 +5248,7 @@
    "name": "Deblinux",
    "rank": 267,
    "status": "Active",
-   "secs": 6.2,
+   "secs": 30.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5229,15 +5264,15 @@
    "name": "Netrunner",
    "rank": 268,
    "status": "Active",
-   "secs": 8.2,
+   "secs": 6.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 3,
-   "live": 3,
+   "found": 7,
+   "live": 7,
    "error": null,
    "sample": [
     "https://us-west.mirror.omnios.org/downloads/media/bloody/omnios-bloody-20261207.iso",
@@ -5250,10 +5285,10 @@
    "name": "OmniOS",
    "rank": 269,
    "status": "Active",
-   "secs": 33.9,
+   "secs": 34.3,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2777
+   "kbps": 2209
   },
   {
    "method": "none",
@@ -5266,7 +5301,7 @@
    "name": "Slackel",
    "rank": 270,
    "status": "Active",
-   "secs": 3.2,
+   "secs": 5.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5287,10 +5322,10 @@
    "name": "Tribblix",
    "rank": 271,
    "status": "Active",
-   "secs": 34.2,
+   "secs": 33.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 426
+   "kbps": 1135
   },
   {
    "method": "official release source",
@@ -5298,7 +5333,7 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://cdimage.ubuntu.com/edubuntu/releases/26.10/release/edubuntu-26.10-desktop-amd64.iso",
+    "https://mirror.us.leaseweb.net/ubuntu-cdimage/edubuntu/releases/26.10/release/edubuntu-26.10-desktop-amd64.iso",
     "https://mirror.us.leaseweb.net/ubuntu-cdimage/edubuntu/releases/26.10/release/edubuntu-26.10-preinstalled-desktop-arm64+raspi.img.xz"
    ],
    "archs": [
@@ -5309,10 +5344,10 @@
    "name": "Edubuntu",
    "rank": 272,
    "status": "Active",
-   "secs": 2.4,
+   "secs": 1.9,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2395
+   "kbps": 6667
   },
   {
    "method": "search of the distro's download pages",
@@ -5320,8 +5355,8 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://archive.org/download/syslinuxos-13.4-mate/SysLinuxOS-13.4-MATE.iso",
-    "https://archive.org/download/syslinuxos-13.4-gnome/SysLinuxOS-13.4-GNOME.iso"
+    "https://dl.syslinuxos.com/iso/13.4/SysLinuxOS-13.4-MATE.iso",
+    "https://dl.syslinuxos.com/iso/13.4/SysLinuxOS-13.4-GNOME.iso"
    ],
    "archs": [
     "x86_64"
@@ -5330,10 +5365,10 @@
    "name": "SysLinuxOS",
    "rank": 273,
    "status": "Active",
-   "secs": 14.0,
+   "secs": 16.6,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 3650
+   "kbps": 1423
   },
   {
    "method": "none",
@@ -5367,7 +5402,7 @@
    "name": "GNU/Linux KDu",
    "rank": 275,
    "status": "Active",
-   "secs": 19.3,
+   "secs": 17.7,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -5383,7 +5418,7 @@
    "name": "Mauna Linux",
    "rank": 276,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 1.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5399,26 +5434,31 @@
    "name": "SUSE Linux Enterprise",
    "rank": 277,
    "status": "Active",
-   "secs": 30.4,
+   "secs": 30.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 8,
+   "live": 8,
+   "error": null,
+   "sample": [
+    "https://downloads.tile-os.com/stable/miracle/tileos-miracle-2.1-desktop-amd64.iso",
+    "https://downloads.tile-os.com/stable/niri/tileos-niri-2.1-desktop-amd64.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "tileos",
    "name": "TileOS",
    "rank": 278,
    "status": "Active",
-   "secs": 30.1,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 30.8,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 1083
   },
   {
    "method": "none",
@@ -5451,7 +5491,7 @@
    "name": "stillOS",
    "rank": 280,
    "status": "Active",
-   "secs": 2.3,
+   "secs": 2.0,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -5467,7 +5507,7 @@
    "name": "Astra Linux",
    "rank": 281,
    "status": "Active",
-   "secs": 30.3,
+   "secs": 30.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5478,7 +5518,7 @@
    "live": 59,
    "error": null,
    "sample": [
-    "https://mirrors.nycbug.org/pub/DragonflyBSD/iso-images/dfly-x86_64-6.4.2_REL.img.bz2",
+    "http://mirror.clarkson.edu/dragonflybsd-img/dfly-x86_64-6.4.2_REL.img.bz2",
     "https://mirrors.nycbug.org/pub/DragonflyBSD/iso-images/dfly-x86_64-6.4.2_REL.iso.bz2"
    ],
    "archs": [
@@ -5488,10 +5528,10 @@
    "name": "DragonFly BSD",
    "rank": 282,
    "status": "Active",
-   "secs": 44.7,
+   "secs": 40.1,
    "result": "ok",
-   "mirrors": 3,
-   "kbps": 1741
+   "mirrors": 5,
+   "kbps": 4087
   },
   {
    "method": "none",
@@ -5525,17 +5565,18 @@
    "name": "Predator-OS",
    "rank": 284,
    "status": "Active",
-   "secs": 100.6,
+   "secs": 103.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 557
+   "kbps": 587
   },
   {
    "method": "search of the distro's download pages",
-   "found": 1,
+   "found": 2,
    "live": 0,
    "error": null,
    "sample": [
+    "https://sourceforge.net/projects/archman-os/files/stable-iso/2026-12/xfce/Archman_Xfce_20261223.iso/download",
     "https://sourceforge.net/projects/archman-os/files/stable-iso/2026-10/xfce/Archman_Xfce_20261001.iso/download"
    ],
    "archs": [
@@ -5545,7 +5586,7 @@
    "name": "Archman Linux",
    "rank": 285,
    "status": "Active",
-   "secs": 30.5,
+   "secs": 29.7,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -5566,10 +5607,10 @@
    "name": "Damn Small Linux",
    "rank": 286,
    "status": "Active",
-   "secs": 3.8,
+   "secs": 4.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2216
+   "kbps": 4752
   },
   {
    "method": "search of the distro's download pages",
@@ -5589,10 +5630,10 @@
    "name": "Lakka",
    "rank": 287,
    "status": "Active",
-   "secs": 10.1,
+   "secs": 9.1,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 5110
+   "kbps": 8416
   },
   {
    "method": "none",
@@ -5605,7 +5646,7 @@
    "name": "Obarun",
    "rank": 288,
    "status": "Active",
-   "secs": 9.1,
+   "secs": 7.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5621,7 +5662,7 @@
    "name": "Venom Linux",
    "rank": 289,
    "status": "Active",
-   "secs": 2.5,
+   "secs": 0.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5641,10 +5682,10 @@
    "name": "Ditana",
    "rank": 290,
    "status": "Active",
-   "secs": 9.2,
+   "secs": 3.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1174
+   "kbps": 1621
   },
   {
    "method": "search of the distro's download pages",
@@ -5662,10 +5703,10 @@
    "name": "TobbeOS",
    "rank": 291,
    "status": "Active",
-   "secs": 25.9,
+   "secs": 20.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1007
+   "kbps": 1331
   },
   {
    "method": "search of the distro's download pages",
@@ -5673,8 +5714,8 @@
    "live": 5,
    "error": null,
    "sample": [
-    "https://github.com/coyote-linux/coyote-alpine/releases/download/v4.0.198-preview/coyote-installer-4.0.198.iso",
-    "https://github.com/coyote-linux/coyote-alpine/releases/download/v4.0.194-preview/coyote-installer-4.0.194.iso"
+    "https://github.com/coyote-linux/coyote-alpine/releases/download/4.0.202-beta1/coyote-installer-4.0.202.iso",
+    "https://github.com/coyote-linux/coyote-alpine/releases/download/v4.0.198-preview/coyote-installer-4.0.198.iso"
    ],
    "archs": [
     "x86_64"
@@ -5683,26 +5724,31 @@
    "name": "Coyote Linux",
    "rank": 292,
    "status": "Active",
-   "secs": 4.6,
+   "secs": 5.9,
    "result": "ok",
-   "mirrors": 1,
-   "kbps": 5254
+   "mirrors": 2,
+   "kbps": 4717
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 6,
+   "live": 6,
+   "error": null,
+   "sample": [
+    "http://iso.fuss.bz.it/fuss11/client/fuss-11-amd64-live-lite-20220904.iso",
+    "http://iso.fuss.bz.it/fuss11/client/fuss-11-amd64-live-full-20220904.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "fuss",
    "name": "FUSS",
    "rank": 293,
    "status": "Active",
-   "secs": 40.2,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 19.5,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 1403
   },
   {
    "method": "search of the distro's download pages",
@@ -5710,8 +5756,8 @@
    "live": 36,
    "error": null,
    "sample": [
-    "https://github.com/vyos/vyos-nightly-build/releases/download/2026.12.20-0015-rolling/vyos-2026.12.20-0015-rolling-generic-amd64.iso",
-    "https://github.com/vyos/vyos-nightly-build/releases/download/2026.12.19-0014-rolling/vyos-2026.12.19-0014-rolling-generic-amd64.iso"
+    "https://github.com/vyos/vyos-nightly-build/releases/download/2026.12.24-0014-rolling/vyos-2026.12.24-0014-rolling-generic-amd64.iso",
+    "https://github.com/vyos/vyos-nightly-build/releases/download/2026.12.23-0014-rolling/vyos-2026.12.23-0014-rolling-generic-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -5720,24 +5766,29 @@
    "name": "VyOS",
    "rank": 294,
    "status": "Active",
-   "secs": 17.3,
+   "secs": 18.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7947
+   "kbps": 8067
   },
   {
-   "method": "none",
-   "found": 0,
+   "method": "search of the distro's download pages",
+   "found": 4,
    "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "error": null,
+   "sample": [
+    "https://sourceforge.net/projects/zelixos/files/zelix_isos/zelixos-2026.11.22-x86_64.iso/download",
+    "https://sourceforge.net/projects/zelixos/files/zelix_isos/zelixos-2026.11.07-x86_64.iso/download"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "zelixos",
    "name": "ZelixOS",
    "rank": 295,
    "status": "Active",
-   "secs": 30.2,
-   "result": "none",
+   "secs": 2.4,
+   "result": "unverified",
    "mirrors": 0,
    "kbps": null
   },
@@ -5752,7 +5803,7 @@
    "name": "FuguIta",
    "rank": 296,
    "status": "Active",
-   "secs": 31.1,
+   "secs": 31.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5774,10 +5825,10 @@
    "name": "PelandukOS",
    "rank": 297,
    "status": "Active",
-   "secs": 18.5,
+   "secs": 5.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 612
+   "kbps": 911
   },
   {
    "method": "none",
@@ -5790,7 +5841,7 @@
    "name": "Volumio",
    "rank": 298,
    "status": "Active",
-   "secs": 7.2,
+   "secs": 5.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5822,7 +5873,7 @@
    "name": "AlterOS",
    "rank": 300,
    "status": "Active",
-   "secs": 5.2,
+   "secs": 5.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5844,10 +5895,10 @@
    "name": "Grml",
    "rank": 302,
    "status": "Active",
-   "secs": 7.7,
+   "secs": 3.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1042
+   "kbps": 2457
   },
   {
    "method": "none",
@@ -5860,7 +5911,7 @@
    "name": "Lingmo OS",
    "rank": 303,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 2.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -5880,10 +5931,10 @@
    "name": "RebornOS",
    "rank": 304,
    "status": "Active",
-   "secs": 4.0,
+   "secs": 6.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3872
+   "kbps": 2565
   },
   {
    "method": "search of the distro's download pages",
@@ -5900,7 +5951,7 @@
    "name": "Vipnix LiveCD",
    "rank": 306,
    "status": "Active",
-   "secs": 4.1,
+   "secs": 3.3,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -5911,8 +5962,8 @@
    "live": 4,
    "error": null,
    "sample": [
-    "https://github.com/crhy/spaced/releases/download/v12.26.3/spaced-linux-12.26.3-amd64.iso",
-    "https://github.com/crhy/spaced/releases/download/v12.26.2/spaced-linux-12.26.2-amd64.iso"
+    "https://github.com/crhy/spaced/releases/download/v12.26.4/spaced-linux-12.26.4-amd64.iso",
+    "https://github.com/crhy/spaced/releases/download/v12.26.3/spaced-linux-12.26.3-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -5921,10 +5972,10 @@
    "name": "Spaced Linux",
    "rank": 308,
    "status": "Active",
-   "secs": 32.0,
+   "secs": 31.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8439
+   "kbps": 8589
   },
   {
    "method": "search of the distro's download pages",
@@ -5933,7 +5984,7 @@
    "error": null,
    "sample": [
     "https://archive.org/download/titalcruise-os-5-essential-20261109/TitalcruiseOS-5-Essential-20261109.iso",
-    "https://archive.org/download/titalcruiseos-5.4.1-20260824_202609/TitalcruiseOS-5.4.1-20260824.iso"
+    "https://archive.org/download/titalcruiseos-5.5-20261226/TitalcruiseOS-5.5-20261226-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -5942,10 +5993,10 @@
    "name": "TitalcruiseOS",
    "rank": 309,
    "status": "Active",
-   "secs": 14.5,
+   "secs": 27.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1293
+   "kbps": 1360
   },
   {
    "method": "search of the distro's download pages",
@@ -5953,7 +6004,7 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://archive.org/download/tsurugi_acquire_2021.1/tsurugi_acquire_2021.1.iso",
+    "https://last-public-tsurugi.snap.mirrors.ovh.net/02.Tsurugi_Acquire/tsurugi_acquire_2021.1.iso",
     "https://last-public-tsurugi.snap.mirrors.ovh.net/01.Tsurugi_Linux_%5bLAB%5d/tsurugi_linux_26.03.iso"
    ],
    "archs": [
@@ -5963,10 +6014,10 @@
    "name": "Tsurugi Linux",
    "rank": 310,
    "status": "Active",
-   "secs": 18.7,
+   "secs": 15.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1843
+   "kbps": 3717
   },
   {
    "method": "none",
@@ -6000,10 +6051,10 @@
    "name": "BashCore",
    "rank": 312,
    "status": "Active",
-   "secs": 25.8,
+   "secs": 21.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1076
+   "kbps": 946
   },
   {
    "method": "search of the distro's download pages",
@@ -6021,10 +6072,10 @@
    "name": "Koozali SME Server",
    "rank": 314,
    "status": "Active",
-   "secs": 20.3,
+   "secs": 16.2,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1718
+   "kbps": 3882
   },
   {
    "method": "search of the distro's download pages",
@@ -6042,10 +6093,10 @@
    "name": "Neptune",
    "rank": 315,
    "status": "Active",
-   "secs": 14.5,
+   "secs": 17.7,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 914
+   "kbps": 1545
   },
   {
    "method": "search of the distro's download pages",
@@ -6063,10 +6114,10 @@
    "name": "butrelinux",
    "rank": 316,
    "status": "Active",
-   "secs": 5.2,
+   "secs": 5.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5217
+   "kbps": 4965
   },
   {
    "method": "none",
@@ -6099,10 +6150,10 @@
    "name": "Green Linux",
    "rank": 318,
    "status": "Active",
-   "secs": 4.5,
+   "secs": 4.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 366
+   "kbps": 924
   },
   {
    "method": "none",
@@ -6136,7 +6187,7 @@
    "name": "Salix",
    "rank": 320,
    "status": "Active",
-   "secs": 3.3,
+   "secs": 3.0,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -6152,7 +6203,7 @@
    "name": "ZenLake OS",
    "rank": 321,
    "status": "Active",
-   "secs": 2.1,
+   "secs": 2.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -6174,10 +6225,10 @@
    "name": "ATZ Linux",
    "rank": 322,
    "status": "Active",
-   "secs": 38.5,
+   "secs": 34.0,
    "result": "ok",
-   "mirrors": 4,
-   "kbps": 1987
+   "mirrors": 5,
+   "kbps": 3400
   },
   {
    "method": "none",
@@ -6190,7 +6241,7 @@
    "name": "Arcris",
    "rank": 323,
    "status": "Active",
-   "secs": 1.8,
+   "secs": 1.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -6206,7 +6257,7 @@
    "name": "Bedrock Linux",
    "rank": 324,
    "status": "Active",
-   "secs": 30.6,
+   "secs": 31.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -6222,7 +6273,7 @@
    "name": "EznixOS",
    "rank": 325,
    "status": "Active",
-   "secs": 0.2,
+   "secs": 0.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -6242,7 +6293,7 @@
    "name": "Fishy Linux",
    "rank": 326,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.1,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -6253,8 +6304,8 @@
    "live": 5,
    "error": null,
    "sample": [
-    "https://www.kumander.org/download/kumander-3.0rc2-amd64.iso",
-    "https://www.kumander.org/download/kumander-3.0rc1-amd64.iso"
+    "https://www.kumander.org/download/kumander-3.0rc1-amd64.iso",
+    "https://www.kumander.org/download/kumander-2.1-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -6263,7 +6314,7 @@
    "name": "Kumander Linux",
    "rank": 327,
    "status": "Active",
-   "secs": 19.5,
+   "secs": 15.8,
    "result": "ok",
    "mirrors": 1,
    "kbps": null
@@ -6285,10 +6336,10 @@
    "name": "LinuxConsole",
    "rank": 328,
    "status": "Active",
-   "secs": 36.2,
+   "secs": 25.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1059
+   "kbps": 1616
   },
   {
    "method": "none",
@@ -6301,31 +6352,26 @@
    "name": "Netdeep Secure Firewall",
    "rank": 329,
    "status": "Active",
-   "secs": 3.7,
+   "secs": 6.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "search of the distro's download pages",
-   "found": 4,
-   "live": 4,
-   "error": null,
-   "sample": [
-    "https://gigenet.dl.sourceforge.net/project/equestria-os/equestria-os-2026.11.27-x86_64.iso?viasf=1",
-    "https://sourceforge.net/projects/equestria-os/files/equestria-os-2026.11.05-x86_64.iso/download"
-   ],
-   "archs": [
-    "x86_64"
-   ],
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
    "slug": "equestria",
    "name": "Equestria OS",
    "rank": 330,
    "status": "Active",
-   "secs": 9.4,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 3415
+   "secs": 2.5,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
@@ -6345,32 +6391,26 @@
    "name": "LinuxCNC",
    "rank": 331,
    "status": "Active",
-   "secs": 2.9,
+   "secs": 9.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 10194
+   "kbps": 3532
   },
   {
-   "method": "search of the distro's download pages",
-   "found": 3,
-   "live": 3,
-   "error": null,
-   "sample": [
-    "https://gigenet.dl.sourceforge.net/project/pimersusos/Pimersus-Browser/pimersusOS-20261210_amd64.iso?viasf=1",
-    "https://sourceforge.net/projects/pimersusos/files/Pimersus-Browser/pimersusOS-20260904_i386.iso/download"
-   ],
-   "archs": [
-    "i686",
-    "x86_64"
-   ],
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
    "slug": "pimersusos",
    "name": "PimersusOS",
    "rank": 332,
    "status": "Active",
-   "secs": 5.6,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2708
+   "secs": 0.0,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
@@ -6389,42 +6429,53 @@
    "name": "Rescuezilla",
    "rank": 333,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 3.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7912
+   "kbps": 8580
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 3,
+   "live": 3,
+   "error": null,
+   "sample": [
+    "https://crux.mirror.garr.it/latest/iso/crux-3.8.iso",
+    "https://crux.mirror.garr.it/crux-3.7/iso/crux-3.7.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "crux",
    "name": "CRUX",
    "rank": 334,
    "status": "Active",
-   "secs": 30.4,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 39.2,
+   "result": "ok",
+   "mirrors": 5,
+   "kbps": 1429
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 7,
+   "live": 7,
+   "error": null,
+   "sample": [
+    "https://mr-richardson.com/gmlinux/Release/galactic-mandate-linux-nynm-1.09.iso",
+    "https://mr-richardson.com/gmlinux/Release/galactic-mandate-linux-nynm-1.09-32bit-uefi.iso"
+   ],
+   "archs": [
+    "i686",
+    "x86_64"
+   ],
    "slug": "galactic",
    "name": "Galactic Mandate Linux",
    "rank": 335,
    "status": "Active",
-   "secs": 0.6,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 18.5,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 7325
   },
   {
    "method": "none",
@@ -6437,24 +6488,30 @@
    "name": "OsoLinux",
    "rank": 336,
    "status": "Active",
-   "secs": 0.2,
+   "secs": 0.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "none",
-   "found": 0,
+   "method": "search of the distro's download pages",
+   "found": 32,
    "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "error": null,
+   "sample": [
+    "https://files.red-soft.ru/redos/8.0/aarch64/iso/generic/redos-8-20260816.0-Everything-aarch64-DVD1.iso",
+    "https://files.red-soft.ru/redos/8.0/x86_64/edu/redos-8-20260717.0-Everything-x86_64-DVD1.iso"
+   ],
+   "archs": [
+    "aarch64",
+    "x86_64"
+   ],
    "slug": "redos",
    "name": "RED OS",
    "rank": 337,
    "status": "Active",
-   "secs": 30.3,
-   "result": "none",
+   "secs": 34.6,
+   "result": "unverified",
    "mirrors": 0,
    "kbps": null
   },
@@ -6475,10 +6532,10 @@
    "name": "Refracta",
    "rank": 338,
    "status": "Active",
-   "secs": 16.8,
+   "secs": 13.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 608
+   "kbps": 809
   },
   {
    "method": "search of the distro's download pages",
@@ -6497,19 +6554,18 @@
    "name": "Vitalinux",
    "rank": 339,
    "status": "Active",
-   "secs": 16.4,
+   "secs": 15.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1066
+   "kbps": 1642
   },
   {
    "method": "search of the distro's download pages",
-   "found": 2,
-   "live": 2,
+   "found": 1,
+   "live": 0,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/arcos-linux/denali/arcOS-22.2-017e3d5_Denali.iso?viasf=1",
-    "https://sourceforge.net/projects/arcos-linux/files/arcOS-22.1.2-1_Crater-Lake.iso/download"
+    "https://sourceforge.net/projects/arcos-linux/files/denali/arcOS-22.2-017e3d5_Denali.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -6518,19 +6574,18 @@
    "name": "arcOS",
    "rank": 340,
    "status": "Active",
-   "secs": 4.2,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2865
+   "secs": 1.0,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 2,
-   "live": 2,
+   "found": 1,
+   "live": 0,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/hardenwing-os/release/hardenwing-3.5-amd64.iso?viasf=1",
-    "https://sourceforge.net/projects/hardenwing-os/files/release/hardenwing-3.0-amd64.iso/download"
+    "https://sourceforge.net/projects/hardenwing-os/files/release/hardenwing-3.5-amd64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -6539,31 +6594,26 @@
    "name": "Hardenwing OS",
    "rank": 341,
    "status": "Active",
-   "secs": 4.3,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2110
+   "secs": 0.9,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
-   "method": "search of the distro's download pages",
-   "found": 2,
-   "live": 2,
-   "error": null,
-   "sample": [
-    "https://gigenet.dl.sourceforge.net/project/live-raizo/Live-Raizo-v17.26.09.06i.iso?viasf=1",
-    "https://sourceforge.net/projects/live-raizo/files/Live-Raizo-v17.26.09.06p.iso/download"
-   ],
-   "archs": [
-    "x86_64"
-   ],
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
    "slug": "liveraizo",
    "name": "Live Raizo",
    "rank": 342,
    "status": "Active",
-   "secs": 3.7,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2250
+   "secs": 0.0,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "none",
@@ -6576,7 +6626,39 @@
    "name": "secureblue",
    "rank": 343,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 1.6,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
+  },
+  {
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
+   "slug": "caine",
+   "name": "CAINE",
+   "rank": 344,
+   "status": "Active",
+   "secs": 36.4,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
+  },
+  {
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
+   "slug": "evernight",
+   "name": "Evernight Vista",
+   "rank": 345,
+   "status": "Active",
+   "secs": 1.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -6584,52 +6666,10 @@
   {
    "method": "search of the distro's download pages",
    "found": 1,
-   "live": 1,
+   "live": 0,
    "error": null,
    "sample": [
-    "https://deb.parrot.sh/caine/caine15lumen.iso"
-   ],
-   "archs": [
-    "x86_64"
-   ],
-   "slug": "caine",
-   "name": "CAINE",
-   "rank": 344,
-   "status": "Active",
-   "secs": 5.3,
-   "result": "ok",
-   "mirrors": 5,
-   "kbps": 5445
-  },
-  {
-   "method": "search of the distro's download pages",
-   "found": 6,
-   "live": 6,
-   "error": null,
-   "sample": [
-    "https://gigenet.dl.sourceforge.net/project/evernight-vista/Evernight%20Vista%2044.0.1%20RTM.iso?viasf=1",
-    "https://sourceforge.net/projects/evernight-vista/files/Edition/Evernight%20Vista%20Honor%20Edition%2044.0.1%20RTM.iso/download"
-   ],
-   "archs": [
-    "x86_64"
-   ],
-   "slug": "evernight",
-   "name": "Evernight Vista",
-   "rank": 345,
-   "status": "Active",
-   "secs": 12.4,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2699
-  },
-  {
-   "method": "search of the distro's download pages",
-   "found": 4,
-   "live": 4,
-   "error": null,
-   "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/klv-airedale/sr23/KLV-Airedale-sr23.iso?viasf=1",
-    "https://sourceforge.net/projects/klv-airedale/files/sr22/KLV-Airedale-sr22.iso/download"
+    "https://sourceforge.net/projects/klv-airedale/files/sr23/KLV-Airedale-sr23.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -6638,10 +6678,10 @@
    "name": "KLV-Airedale",
    "rank": 346,
    "status": "Active",
-   "secs": 8.9,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 4271
+   "secs": 1.8,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "none",
@@ -6654,30 +6694,26 @@
    "name": "MAX: Madrid_Linux",
    "rank": 347,
    "status": "Active",
-   "secs": 22.7,
+   "secs": 23.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "search of the distro's download pages",
-   "found": 1,
-   "live": 1,
-   "error": null,
-   "sample": [
-    "https://gigenet.dl.sourceforge.net/project/kibaos/x86_64/kibaos-v632.iso?viasf=1"
-   ],
-   "archs": [
-    "x86_64"
-   ],
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
    "slug": "kibaos",
    "name": "KibaOS",
    "rank": 348,
    "status": "Active",
-   "secs": 3.0,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 1400
+   "secs": 2.0,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "none",
@@ -6690,19 +6726,19 @@
    "name": "Skywave Linux",
    "rank": 349,
    "status": "Active",
-   "secs": 0.7,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 5,
-   "live": 5,
+   "found": 6,
+   "live": 6,
    "error": null,
    "sample": [
-    "https://github.com/jantzen1212/XXRI-OS-LITE/releases/download/XXRI-OS-Lite-2.7/XXRI-Lite-2.7-32bit.iso",
-    "https://github.com/jantzen1212/XXRI-OS-LITE/releases/download/XXRI-OS-Lite-2.7/XXRI-Lite-2.7-64bit.iso"
+    "https://github.com/jantzen1212/XXRI-OS-LITE/releases/download/XXRI-OS-Lite-2.7.1/XXRI-Lite-2.7.1-32bit.iso",
+    "https://github.com/jantzen1212/XXRI-OS-LITE/releases/download/XXRI-OS-Lite-2.7.1/XXRI-Lite-2.7.1-64bit.iso"
    ],
    "archs": [
     "i686",
@@ -6712,10 +6748,10 @@
    "name": "XXRI OS",
    "rank": 350,
    "status": "Active",
-   "secs": 1.2,
+   "secs": 1.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5951
+   "kbps": 7670
   },
   {
    "method": "search of the distro's download pages",
@@ -6732,39 +6768,40 @@
    "name": "Arkane Linux",
    "rank": 351,
    "status": "Active",
-   "secs": 7.8,
+   "secs": 7.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4188
+   "kbps": 3144
   },
   {
    "method": "search of the distro's download pages",
-   "found": 11,
-   "live": 11,
+   "found": 8,
+   "live": 0,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/capivaraos/CapivaraOS-Marsh/2.0.1/CapivaraOS-Marsh-2.0.1-x86_64.iso?viasf=1",
-    "https://sourceforge.net/projects/capivaraos/files/CapivaraOS-Snout/2.0.1/CapivaraOS-Snout-2.0.1-x86_64.iso/download"
+    "https://sourceforge.net/projects/capivaraos/files/CapivaraOS-Marsh/2.0.1/CapivaraOS-Marsh-2.0.1-x86_64.iso/download",
+    "https://sourceforge.net/projects/capivaraos/files/CapivaraOS-Pup/2.0.1/CapivaraOS-Pup-2.0.1-x86_64.iso/download"
    ],
    "archs": [
+    "aarch64",
     "x86_64"
    ],
    "slug": "capivaraos",
    "name": "CapivaraOS",
    "rank": 352,
    "status": "Active",
-   "secs": 11.2,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2106
+   "secs": 1.3,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 10,
-   "live": 10,
+   "found": 6,
+   "live": 0,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/catos/catos-2026.11.12-x86_64.iso?viasf=1",
+    "https://sourceforge.net/projects/catos/files/catos-2026.11.12-x86_64.iso/download",
     "https://sourceforge.net/projects/catos/files/catos-for-nvidia-2026.11.12-x86_64.iso/download"
    ],
    "archs": [
@@ -6774,10 +6811,10 @@
    "name": "CatOS",
    "rank": 353,
    "status": "Active",
-   "secs": 15.5,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 1644
+   "secs": 5.0,
+   "result": "unverified",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
@@ -6795,15 +6832,15 @@
    "name": "HeliumOS",
    "rank": 354,
    "status": "Active",
-   "secs": 4.4,
+   "secs": 3.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5788
+   "kbps": 4247
   },
   {
    "method": "search of the distro's download pages",
-   "found": 60,
-   "live": 60,
+   "found": 59,
+   "live": 59,
    "error": null,
    "sample": [
     "https://releases.libreelec.tv/LibreELEC-RPi5.aarch64-12.95.1.img.gz",
@@ -6817,10 +6854,10 @@
    "name": "LibreELEC",
    "rank": 355,
    "status": "Active",
-   "secs": 136.5,
+   "secs": 279.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 373
+   "kbps": 268
   },
   {
    "method": "search of the distro's download pages",
@@ -6838,31 +6875,26 @@
    "name": "MIRACLE LINUX",
    "rank": 356,
    "status": "Active",
-   "secs": 46.5,
+   "secs": 51.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1315
+   "kbps": 1031
   },
   {
-   "method": "search of the distro's download pages",
-   "found": 6,
-   "live": 6,
-   "error": null,
-   "sample": [
-    "https://gigenet.dl.sourceforge.net/project/pakos/Main/PakOS2026-03-04.iso?viasf=1",
-    "https://sourceforge.net/projects/pakos/files/Hardened/PakOS2025-08-13.iso/download"
-   ],
-   "archs": [
-    "x86_64"
-   ],
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
    "slug": "pakos",
    "name": "PakOS",
    "rank": 357,
    "status": "Active",
-   "secs": 49.0,
-   "result": "ok",
-   "mirrors": 4,
-   "kbps": 2699
+   "secs": 1.9,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "search of the distro's download pages",
@@ -6881,19 +6913,19 @@
    "name": "Pentoo",
    "rank": 358,
    "status": "Active",
-   "secs": 14.3,
+   "secs": 12.1,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2203
+   "kbps": 3671
   },
   {
    "method": "search of the distro's download pages",
-   "found": 11,
-   "live": 11,
+   "found": 2,
+   "live": 2,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/pisilinux/2.3/lxde/Pisi_Linux_LXDE_20230118.iso?viasf=1",
-    "https://iso.pisilinux.org/minimal/Pisi-Linux-2.4.3-Minimal-x86_64.iso"
+    "https://iso.pisilinux.org/minimal/Pisi-Linux-2.4.3-Minimal-x86_64.iso",
+    "https://iso.pisilinux.org/kde/Pisi-Linux-2.4.3-KDE6-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -6902,10 +6934,10 @@
    "name": "Pisi Linux",
    "rank": 359,
    "status": "Active",
-   "secs": 16.9,
+   "secs": 8.6,
    "result": "ok",
-   "mirrors": 4,
-   "kbps": 1040
+   "mirrors": 1,
+   "kbps": 1216
   },
   {
    "method": "search of the distro's download pages",
@@ -6922,10 +6954,10 @@
    "name": "Vincent OS",
    "rank": 360,
    "status": "Active",
-   "secs": 4.6,
+   "secs": 4.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2258
+   "kbps": 4699
   },
   {
    "method": "search of the distro's download pages",
@@ -6943,10 +6975,10 @@
    "name": "XPQ4",
    "rank": 361,
    "status": "Active",
-   "secs": 15.5,
+   "secs": 11.0,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 3916
+   "kbps": 2627
   },
   {
    "method": "search of the distro's download pages",
@@ -6954,7 +6986,7 @@
    "live": 12,
    "error": null,
    "sample": [
-    "https://download02.public.zentyal.com/zentyal-8.1-development-amd64.iso",
+    "https://download.zentyal.com/zentyal-8.1-development-amd64.iso",
     "https://download.zentyal.com/zentyal-8.0-development-amd64.iso"
    ],
    "archs": [
@@ -6964,10 +6996,10 @@
    "name": "Zentyal Server",
    "rank": 362,
    "status": "Active",
-   "secs": 28.1,
+   "secs": 21.4,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 999
+   "kbps": 1560
   },
   {
    "method": "search of the distro's download pages",
@@ -6975,7 +7007,7 @@
    "live": 18,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/bsdrp/BSD_Router_Project/2.4/aarch64/BSDRP-2.4-upgrade-aarch64.img.xz?viasf=1",
+    "https://gigenet.dl.sourceforge.net/project/bsdrp/BSD_Router_Project/2.4/aarch64/BSDRP-2.4-upgrade-aarch64.img.xz?viasf=1",
     "https://sourceforge.net/projects/bsdrp/files/BSD_Router_Project/2.4/amd64/BSDRP-2.4-upgrade-amd64.img.xz/download"
    ],
    "archs": [
@@ -6986,10 +7018,10 @@
    "name": "BSD Router Project",
    "rank": 363,
    "status": "Active",
-   "secs": 16.3,
+   "secs": 14.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1258
+   "kbps": 1113
   },
   {
    "method": "search of the distro's download pages",
@@ -7007,10 +7039,10 @@
    "name": "Chimo Linux",
    "rank": 364,
    "status": "Active",
-   "secs": 10.5,
+   "secs": 12.6,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1022
+   "kbps": 3834
   },
   {
    "method": "search of the distro's download pages",
@@ -7029,10 +7061,10 @@
    "name": "Daphile",
    "rank": 365,
    "status": "Active",
-   "secs": 6.5,
+   "secs": 3.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3080
+   "kbps": 4799
   },
   {
    "method": "none",
@@ -7045,7 +7077,7 @@
    "name": "DebLight OS",
    "rank": 366,
    "status": "Active",
-   "secs": 30.2,
+   "secs": 45.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7056,7 +7088,7 @@
    "live": 45,
    "error": null,
    "sample": [
-    "http://distro.ibiblio.org/fatdog/iso/Fatdog64-500.iso",
+    "https://mirror.lug.umbc.edu/fatdog/iso/Fatdog64-500.iso",
     "http://distro.ibiblio.org/fatdog/iso/Fatdog64-511.iso"
    ],
    "archs": [
@@ -7066,10 +7098,10 @@
    "name": "Fatdog64 Linux",
    "rank": 367,
    "status": "Active",
-   "secs": 30.6,
+   "secs": 28.7,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2431
+   "kbps": 4360
   },
   {
    "method": "search of the distro's download pages",
@@ -7087,10 +7119,10 @@
    "name": "RuscaLinux",
    "rank": 368,
    "status": "Active",
-   "secs": 9.2,
+   "secs": 10.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2739
+   "kbps": 5700
   },
   {
    "method": "none",
@@ -7103,7 +7135,7 @@
    "name": "Oracle Solaris",
    "rank": 369,
    "status": "Active",
-   "secs": 13.4,
+   "secs": 11.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7119,7 +7151,7 @@
    "name": "UOS",
    "rank": 370,
    "status": "Active",
-   "secs": 4.1,
+   "secs": 3.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7140,10 +7172,10 @@
    "name": "XeroLinux",
    "rank": 371,
    "status": "Active",
-   "secs": 2.9,
+   "secs": 3.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 630
+   "kbps": 1119
   },
   {
    "method": "search of the distro's download pages",
@@ -7161,10 +7193,10 @@
    "name": "AnuBitux",
    "rank": 372,
    "status": "Active",
-   "secs": 6.2,
+   "secs": 5.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1161
+   "kbps": 1671
   },
   {
    "method": "none",
@@ -7198,10 +7230,10 @@
    "name": "Dharma Linux",
    "rank": 374,
    "status": "Active",
-   "secs": 6.5,
+   "secs": 7.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2446
+   "kbps": 1630
   },
   {
    "method": "none",
@@ -7214,7 +7246,7 @@
    "name": "openEuler",
    "rank": 375,
    "status": "Active",
-   "secs": 38.7,
+   "secs": 32.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7235,10 +7267,10 @@
    "name": "Berry Linux",
    "rank": 376,
    "status": "Active",
-   "secs": 30.7,
+   "secs": 90.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2415
+   "kbps": 7297
   },
   {
    "method": "search of the distro's download pages",
@@ -7257,10 +7289,10 @@
    "name": "Rockstor",
    "rank": 377,
    "status": "Active",
-   "secs": 14.3,
+   "secs": 10.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1021
+   "kbps": 1603
   },
   {
    "method": "none",
@@ -7273,7 +7305,7 @@
    "name": "T4n OS",
    "rank": 378,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7293,10 +7325,10 @@
    "name": "Uncom OS",
    "rank": 379,
    "status": "Active",
-   "secs": 10.5,
+   "secs": 9.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 850
+   "kbps": 1227
   },
   {
    "method": "search of the distro's download pages",
@@ -7314,10 +7346,10 @@
    "name": "Ximper Linux",
    "rank": 380,
    "status": "Active",
-   "secs": 20.3,
+   "secs": 32.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": null
+   "kbps": 544
   },
   {
    "method": "search of the distro's download pages",
@@ -7334,10 +7366,10 @@
    "name": "All in One - System Rescue Toolkit",
    "rank": 381,
    "status": "Active",
-   "secs": 10.7,
+   "secs": 9.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 937
+   "kbps": 434
   },
   {
    "method": "none",
@@ -7350,7 +7382,7 @@
    "name": "EN-OS",
    "rank": 382,
    "status": "Active",
-   "secs": 2.1,
+   "secs": 2.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7370,10 +7402,10 @@
    "name": "Margine OS",
    "rank": 383,
    "status": "Active",
-   "secs": 5.1,
+   "secs": 7.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3126
+   "kbps": 1541
   },
   {
    "method": "search of the distro's download pages",
@@ -7381,7 +7413,7 @@
    "live": 3,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/nst/NST/NST%2044-15105/nst-44-15105.x86_64.iso?viasf=1",
+    "https://gigenet.dl.sourceforge.net/project/nst/NST/NST%2044-15105/nst-44-15105.x86_64.iso?viasf=1",
     "https://sourceforge.net/projects/nst/files/NST/NST%2042-14476/nst-42-14476.x86_64.iso/download"
    ],
    "archs": [
@@ -7391,10 +7423,10 @@
    "name": "Network Security Toolkit",
    "rank": 384,
    "status": "Active",
-   "secs": 6.1,
+   "secs": 6.3,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1724
+   "kbps": 5286
   },
   {
    "method": "none",
@@ -7407,7 +7439,7 @@
    "name": "REMnux",
    "rank": 385,
    "status": "Active",
-   "secs": 8.9,
+   "secs": 6.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7418,7 +7450,7 @@
    "live": 5,
    "error": null,
    "sample": [
-    "https://netix.dl.sourceforge.net/project/sweetpotatos/2026.12_Fifth_Harvest/Sweetpotatos_2026.12_Fifth_Harvest.iso?viasf=1",
+    "https://phoenixnap.dl.sourceforge.net/project/sweetpotatos/2026.12_Fifth_Harvest/Sweetpotatos_2026.12_Fifth_Harvest.iso?viasf=1",
     "https://sourceforge.net/projects/sweetpotatos/files/2026.11_Fourth_Harvest/Sweetpotatos_2026.11_Fourth_Harvest.iso/download"
    ],
    "archs": [
@@ -7428,10 +7460,10 @@
    "name": "SweetPotatOs",
    "rank": 386,
    "status": "Active",
-   "secs": 8.2,
+   "secs": 8.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2157
+   "kbps": 2391
   },
   {
    "method": "none",
@@ -7444,7 +7476,7 @@
    "name": "3CX Phone System",
    "rank": 387,
    "status": "Active",
-   "secs": 15.4,
+   "secs": 11.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7466,51 +7498,60 @@
    "name": "Crunchbangplusplus",
    "rank": 388,
    "status": "Active",
-   "secs": 10.0,
+   "secs": 5.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8572
+   "kbps": 8812
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 2,
+   "live": 2,
+   "error": null,
+   "sample": [
+    "https://gigenet.dl.sourceforge.net/project/legacyoslinux/LegacyOS-2026/LegacyOS-Pentium4-Gamer/LegacyOSPentium4Gamer.iso?viasf=1",
+    "https://sourceforge.net/projects/legacyoslinux/files/LegacyOS-2023-x64/LegacyOS_2023_x64.iso/download"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "legacy",
    "name": "Legacy OS",
    "rank": 389,
    "status": "Active",
-   "secs": 40.2,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 6.1,
+   "result": "ok",
+   "mirrors": 4,
+   "kbps": 2615
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 1,
+   "live": 1,
+   "error": null,
+   "sample": [
+    "https://luberrilinux.eus/wp-content/uploads/2026/05/Luberri-26.1.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "luberri",
    "name": "Luberri Linux",
    "rank": 390,
    "status": "Active",
-   "secs": 30.2,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 11.9,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 1296
   },
   {
    "method": "search of the distro's download pages",
-   "found": 4,
-   "live": 4,
+   "found": 5,
+   "live": 5,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/maze-linux/mazelinux-2026.11.26-x86_64.iso?viasf=1",
-    "https://sourceforge.net/projects/maze-linux/files/mazelinux-2026.10.26-x86_64.iso/download"
+    "https://r2.mazelinux.com.tr/mazelinux-2026.12.26-x86_64.iso",
+    "https://sourceforge.net/projects/maze-linux/files/mazelinux-2026.11.26-x86_64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -7519,19 +7560,19 @@
    "name": "Maze Linux",
    "rank": 391,
    "status": "Active",
-   "secs": 8.2,
+   "secs": 10.8,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2425
+   "kbps": 3496
   },
   {
    "method": "search of the distro's download pages",
-   "found": 18,
-   "live": 18,
+   "found": 20,
+   "live": 20,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/nagisinnralinux/NagisinnraLinux-v1.1.3.iso?viasf=1",
-    "https://sourceforge.net/projects/nagisinnralinux/files/NagisinnraLinux-v1.1.2.iso/download"
+    "https://gigenet.dl.sourceforge.net/project/nagisinnralinux/NagisinnraLinux-v1.1.4.iso?viasf=1",
+    "https://sourceforge.net/projects/nagisinnralinux/files/NagisinnraLinux-v1.1.3.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -7540,10 +7581,10 @@
    "name": "NagisinnraLinux",
    "rank": 392,
    "status": "Active",
-   "secs": 9.4,
+   "secs": 11.0,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 4153
+   "kbps": 2839
   },
   {
    "method": "none",
@@ -7556,7 +7597,7 @@
    "name": "NethSecurity",
    "rank": 393,
    "status": "Active",
-   "secs": 1.8,
+   "secs": 1.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7577,10 +7618,10 @@
    "name": "OviOS Linux",
    "rank": 394,
    "status": "Active",
-   "secs": 6.5,
+   "secs": 6.2,
    "result": "ok",
-   "mirrors": 4,
-   "kbps": 1469
+   "mirrors": 3,
+   "kbps": 979
   },
   {
    "method": "search of the distro's download pages",
@@ -7598,15 +7639,15 @@
    "name": "Ubuntu Pack",
    "rank": 395,
    "status": "Active",
-   "secs": 23.1,
+   "secs": 40.1,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 1490
+   "kbps": 916
   },
   {
    "method": "search of the distro's download pages",
-   "found": 6,
-   "live": 6,
+   "found": 3,
+   "live": 3,
    "error": null,
    "sample": [
     "https://iso.acreetionos.org/acreetion/AcreetionOS_Wayland-Experimental-1.0-x86_64.iso",
@@ -7619,10 +7660,10 @@
    "name": "AcreetionOS",
    "rank": 396,
    "status": "Active",
-   "secs": 7.1,
+   "secs": 10.2,
    "result": "ok",
    "mirrors": 3,
-   "kbps": 4907
+   "kbps": 3620
   },
   {
    "method": "search of the distro's download pages",
@@ -7643,7 +7684,7 @@
    "secs": 2.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4701
+   "kbps": 3960
   },
   {
    "method": "search of the distro's download pages",
@@ -7660,10 +7701,10 @@
    "name": "CobaltX",
    "rank": 398,
    "status": "Active",
-   "secs": 2.3,
+   "secs": 3.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2466
+   "kbps": 2952
   },
   {
    "method": "none",
@@ -7687,7 +7728,7 @@
    "live": 6,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/eliza-linux/Testing/Eliza-Linux-Blossom_1.0rc1-amd64.hybrid.iso?viasf=1",
+    "https://gigenet.dl.sourceforge.net/project/eliza-linux/Testing/Eliza-Linux-Blossom_1.0rc1-amd64.hybrid.iso?viasf=1",
     "https://sourceforge.net/projects/eliza-linux/files/Testing/Eliza-Linux-Blossom-1.0b2-amd64.hybrid.iso/download"
    ],
    "archs": [
@@ -7697,10 +7738,10 @@
    "name": "Eliza Linux",
    "rank": 400,
    "status": "Active",
-   "secs": 9.6,
+   "secs": 11.4,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2406
+   "kbps": 3674
   },
   {
    "method": "search of the distro's download pages",
@@ -7719,10 +7760,10 @@
    "name": "Exe GNU/Linux",
    "rank": 401,
    "status": "Active",
-   "secs": 9.1,
+   "secs": 11.5,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2942
+   "kbps": 5921
   },
   {
    "method": "none",
@@ -7735,7 +7776,7 @@
    "name": "Exherbo",
    "rank": 402,
    "status": "Active",
-   "secs": 4.3,
+   "secs": 4.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7757,26 +7798,30 @@
    "name": "KANOTIX",
    "rank": 403,
    "status": "Active",
-   "secs": 32.5,
+   "secs": 22.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1002
+   "kbps": 1163
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 1,
+   "live": 1,
+   "error": null,
+   "sample": [
+    "https://gigenet.dl.sourceforge.net/project/melawy-linux/Melawy-Linux-Base-System-2026.02.03/Melawy-Linux-Base-System-2026.02.03-x86_64.iso?viasf=1"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "melawy",
    "name": "Melawy Linux",
    "rank": 404,
    "status": "Active",
-   "secs": 4.6,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 2.8,
+   "result": "ok",
+   "mirrors": 4,
+   "kbps": 994
   },
   {
    "method": "none",
@@ -7789,7 +7834,7 @@
    "name": "Porteus Kiosk",
    "rank": 405,
    "status": "Active",
-   "secs": 4.2,
+   "secs": 3.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7810,10 +7855,10 @@
    "name": "Snal Linux",
    "rank": 406,
    "status": "Active",
-   "secs": 4.0,
+   "secs": 12.0,
    "result": "ok",
-   "mirrors": 2,
-   "kbps": 160
+   "mirrors": 4,
+   "kbps": 925
   },
   {
    "method": "search of the distro's download pages",
@@ -7821,7 +7866,7 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://phoenixnap.dl.sourceforge.net/project/cerberix-linux/0.1.3/cerberix-linux-0.1.3-x86_64.iso?viasf=1",
+    "https://gigenet.dl.sourceforge.net/project/cerberix-linux/0.1.3/cerberix-linux-0.1.3-x86_64.iso?viasf=1",
     "https://sourceforge.net/projects/cerberix-linux/files/0.1.2/cerberix-linux-0.1.2-x86_64.iso/download"
    ],
    "archs": [
@@ -7831,26 +7876,31 @@
    "name": "Cerberix Linux",
    "rank": 407,
    "status": "Active",
-   "secs": 3.1,
+   "secs": 5.0,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 3718
+   "kbps": 5122
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 7,
+   "live": 7,
+   "error": null,
+   "sample": [
+    "https://gigenet.dl.sourceforge.net/project/mariposarescue/MariposaRescue/3.2.2/mariposa-3.2.2.iso?viasf=1",
+    "https://sourceforge.net/projects/mariposarescue/files/MariposaRescue/3.2.1/mariposa-3.2.1.iso/download"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "mariposa",
    "name": "Mariposa Rescue Disk",
    "rank": 408,
    "status": "Active",
-   "secs": 1.9,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 12.1,
+   "result": "ok",
+   "mirrors": 4,
+   "kbps": 5205
   },
   {
    "method": "search of the distro's download pages",
@@ -7858,7 +7908,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://temp.pantherx.org/qr0fhwc6fs27kcflc0p5d1p9ypxhg4wc-image.iso"
+    "https://temp.pantherx.org/lpd9319cq838pzkzxil1f7yfsw63zpbc-image.iso"
    ],
    "archs": [
     "x86_64"
@@ -7867,10 +7917,10 @@
    "name": "PantherX OS",
    "rank": 410,
    "status": "Active",
-   "secs": 7.0,
+   "secs": 5.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1113
+   "kbps": 1341
   },
   {
    "method": "none",
@@ -7883,7 +7933,7 @@
    "name": "TurnKey Linux",
    "rank": 411,
    "status": "Active",
-   "secs": 2.1,
+   "secs": 3.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7905,10 +7955,10 @@
    "name": "Vine Linux",
    "rank": 412,
    "status": "Active",
-   "secs": 10.3,
+   "secs": 11.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1525
+   "kbps": 1391
   },
   {
    "method": "search of the distro's download pages",
@@ -7926,10 +7976,10 @@
    "name": "Xebian",
    "rank": 413,
    "status": "Active",
-   "secs": 6.0,
+   "secs": 2.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1889
+   "kbps": 4365
   },
   {
    "method": "none",
@@ -7958,7 +8008,7 @@
    "name": "ElysiaOS",
    "rank": 415,
    "status": "Active",
-   "secs": 0.6,
+   "secs": 0.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7974,7 +8024,7 @@
    "name": "Linux Schools",
    "rank": 416,
    "status": "Active",
-   "secs": 2.0,
+   "secs": 1.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -7985,7 +8035,7 @@
    "live": 5,
    "error": null,
    "sample": [
-    "https://github.com/parchlinux/parch-iso-plasma/releases/download/2024-07-09/Parchlinux.Plasma-2024.07.09-x86_64.iso.zip",
+    "https://s3.parchlinux.com/release/lite/Parchlinux-lite-2026.12.23.iso",
     "https://mirror.parchlinux.ir/XFCE/Parchlinux-XFCE-latest.iso"
    ],
    "archs": [
@@ -7995,10 +8045,10 @@
    "name": "Parch GNU/Linux",
    "rank": 417,
    "status": "Active",
-   "secs": 30.0,
+   "secs": 35.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4285
+   "kbps": 513
   },
   {
    "method": "none",
@@ -8011,7 +8061,7 @@
    "name": "pfSense",
    "rank": 418,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 1.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8027,7 +8077,7 @@
    "name": "B1ackOS",
    "rank": 419,
    "status": "Active",
-   "secs": 1.6,
+   "secs": 0.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8049,10 +8099,10 @@
    "name": "Circle Linux",
    "rank": 420,
    "status": "Active",
-   "secs": 26.3,
+   "secs": 38.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 727
+   "kbps": 609
   },
   {
    "method": "none",
@@ -8065,7 +8115,7 @@
    "name": "CookieOS",
    "rank": 421,
    "status": "Active",
-   "secs": 0.6,
+   "secs": 0.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8081,7 +8131,7 @@
    "name": "LxPup",
    "rank": 422,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8097,7 +8147,7 @@
    "name": "Planeta Tecno OS",
    "rank": 423,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 9.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8113,7 +8163,7 @@
    "name": "RISC OS",
    "rank": 424,
    "status": "Active",
-   "secs": 31.6,
+   "secs": 27.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8134,10 +8184,10 @@
    "name": "RengeOS",
    "rank": 425,
    "status": "Active",
-   "secs": 3.0,
+   "secs": 2.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4664
+   "kbps": 3764
   },
   {
    "method": "search of the distro's download pages",
@@ -8156,7 +8206,7 @@
    "name": "Runtu",
    "rank": 426,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 2.8,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -8172,7 +8222,7 @@
    "name": "TigerOS",
    "rank": 427,
    "status": "Active",
-   "secs": 40.1,
+   "secs": 1.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8193,10 +8243,10 @@
    "name": "XCP-ng",
    "rank": 428,
    "status": "Active",
-   "secs": 18.8,
+   "secs": 14.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1040
+   "kbps": 1461
   },
   {
    "method": "none",
@@ -8209,7 +8259,7 @@
    "name": "XigmaNAS",
    "rank": 429,
    "status": "Active",
-   "secs": 4.0,
+   "secs": 3.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8229,10 +8279,10 @@
    "name": "Bicom Systems SERVERware",
    "rank": 430,
    "status": "Active",
-   "secs": 13.1,
+   "secs": 10.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 949
+   "kbps": 1242
   },
   {
    "method": "none",
@@ -8245,7 +8295,7 @@
    "name": "Glacia OS",
    "rank": 431,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 1.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8266,7 +8316,7 @@
    "name": "Lyra OS",
    "rank": 432,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 2.5,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -8282,7 +8332,7 @@
    "name": "Side GNU/Linux",
    "rank": 433,
    "status": "Active",
-   "secs": 3.5,
+   "secs": 1.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8303,10 +8353,10 @@
    "name": "TTOS Linux",
    "rank": 434,
    "status": "Active",
-   "secs": 7.0,
+   "secs": 6.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8090
+   "kbps": 6558
   },
   {
    "method": "none",
@@ -8319,7 +8369,7 @@
    "name": "recovery",
    "rank": 435,
    "status": "Active",
-   "secs": 0.0,
+   "secs": 0.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8335,7 +8385,7 @@
    "name": "starkOS",
    "rank": 436,
    "status": "Active",
-   "secs": 2.7,
+   "secs": 2.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8351,7 +8401,7 @@
    "name": "DAT Linux",
    "rank": 437,
    "status": "Active",
-   "secs": 2.6,
+   "secs": 2.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8371,10 +8421,10 @@
    "name": "GobMis GNU/Linux",
    "rank": 438,
    "status": "Active",
-   "secs": 4.5,
+   "secs": 4.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 778
+   "kbps": 925
   },
   {
    "method": "search of the distro's download pages",
@@ -8392,10 +8442,10 @@
    "name": "GoboLinux",
    "rank": 439,
    "status": "Active",
-   "secs": 9.8,
+   "secs": 10.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1129
+   "kbps": 1407
   },
   {
    "method": "none",
@@ -8408,7 +8458,7 @@
    "name": "Plamo Linux",
    "rank": 440,
    "status": "Active",
-   "secs": 2.2,
+   "secs": 2.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8428,10 +8478,10 @@
    "name": "Qlustar",
    "rank": 441,
    "status": "Active",
-   "secs": 12.3,
+   "secs": 11.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 833
+   "kbps": 1218
   },
   {
    "method": "search of the distro's download pages",
@@ -8449,10 +8499,10 @@
    "name": "SDesk",
    "rank": 442,
    "status": "Active",
-   "secs": 8.5,
+   "secs": 13.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 12137
+   "kbps": 6841
   },
   {
    "method": "search of the distro's download pages",
@@ -8469,7 +8519,7 @@
    "name": "Valtux OS",
    "rank": 443,
    "status": "Active",
-   "secs": 3.5,
+   "secs": 3.2,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -8490,19 +8540,19 @@
    "name": "Vinari OS",
    "rank": 444,
    "status": "Active",
-   "secs": 2.6,
+   "secs": 2.4,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 4,
-   "live": 4,
+   "found": 3,
+   "live": 3,
    "error": null,
    "sample": [
-    "https://mirror-fmt.colobox.com/pub/mirrors/finnix/releases/251/finnix-251.iso",
-    "http://mirror.aarnet.edu.au/pub/finnix/250/finnix-250.iso"
+    "https://mirror-fmt.colobox.com/pub/mirrors/finnix/releases/252/finnix-252.iso",
+    "https://linode-dallas.mirrors.finnix.org/pub/mirrors/finnix/releases/251/finnix-251.iso"
    ],
    "archs": [
     "x86_64"
@@ -8511,10 +8561,10 @@
    "name": "Finnix",
    "rank": 445,
    "status": "Active",
-   "secs": 45.7,
+   "secs": 30.8,
    "result": "ok",
    "mirrors": 6,
-   "kbps": 4513
+   "kbps": 3796
   },
   {
    "method": "none",
@@ -8527,7 +8577,7 @@
    "name": "Macaroni OS",
    "rank": 446,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 1.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8547,10 +8597,10 @@
    "name": "Shebang",
    "rank": 447,
    "status": "Active",
-   "secs": 4.2,
+   "secs": 4.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6373
+   "kbps": 5329
   },
   {
    "method": "none",
@@ -8563,18 +8613,19 @@
    "name": "Accessible-Coconut",
    "rank": 448,
    "status": "Active",
-   "secs": 4.5,
+   "secs": 9.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
    "method": "search of the distro's download pages",
-   "found": 1,
+   "found": 3,
    "live": 0,
    "error": null,
    "sample": [
-    "https://sourceforge.net/projects/basalt-linux/files/Basalt-1.3-Obsidian/basalt-linux-1.3-amd64.iso/download"
+    "https://sourceforge.net/projects/basalt-linux/files/Basalt-1.3-Obsidian/basalt-linux-1.3-amd64.iso/download",
+    "https://sourceforge.net/projects/basalt-linux/files/Basalt-1.0-Server/basalt-linux-1.0-server-amd64.iso/download"
    ],
    "archs": [
     "x86_64"
@@ -8583,7 +8634,7 @@
    "name": "Basalt Linux",
    "rank": 449,
    "status": "Active",
-   "secs": 4.3,
+   "secs": 2.6,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -8599,7 +8650,7 @@
    "name": "Blade OS",
    "rank": 450,
    "status": "Active",
-   "secs": 30.8,
+   "secs": 31.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8615,7 +8666,7 @@
    "name": "FlickOS",
    "rank": 451,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 2.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8636,7 +8687,7 @@
    "name": "HamoniKR",
    "rank": 452,
    "status": "Active",
-   "secs": 58.7,
+   "secs": 84.0,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -8652,7 +8703,7 @@
    "name": "Infinity Linux",
    "rank": 453,
    "status": "Active",
-   "secs": 0.7,
+   "secs": 0.8,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8673,7 +8724,7 @@
    "name": "Linux Kamarada",
    "rank": 454,
    "status": "Active",
-   "secs": 5.9,
+   "secs": 4.8,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -8693,10 +8744,10 @@
    "name": "Secure-K OS",
    "rank": 455,
    "status": "Active",
-   "secs": 14.6,
+   "secs": 14.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3876
+   "kbps": 4874
   },
   {
    "method": "none",
@@ -8709,7 +8760,7 @@
    "name": "LangitKetujuh OS",
    "rank": 456,
    "status": "Active",
-   "secs": 30.0,
+   "secs": 34.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8725,7 +8776,7 @@
    "name": "NethServer",
    "rank": 457,
    "status": "Active",
-   "secs": 2.1,
+   "secs": 2.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8746,10 +8797,10 @@
    "name": "PluriOS",
    "rank": 458,
    "status": "Active",
-   "secs": 21.7,
+   "secs": 11.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1795
+   "kbps": 3056
   },
   {
    "method": "none",
@@ -8762,7 +8813,7 @@
    "name": "Abalinux",
    "rank": 459,
    "status": "Active",
-   "secs": 30.1,
+   "secs": 30.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8778,7 +8829,7 @@
    "name": "Catbird Linux",
    "rank": 460,
    "status": "Active",
-   "secs": 1.6,
+   "secs": 1.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8799,26 +8850,31 @@
    "name": "ChurrOS",
    "rank": 461,
    "status": "Active",
-   "secs": 3.7,
+   "secs": 3.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3259
+   "kbps": 2567
   },
   {
-   "method": "none",
-   "found": 0,
-   "live": 0,
-   "error": "No images found automatically.",
-   "sample": [],
-   "archs": [],
+   "method": "search of the distro's download pages",
+   "found": 2,
+   "live": 2,
+   "error": null,
+   "sample": [
+    "https://my.stamus-networks.com/sn-dl/ClearNDRCommunity/0c6cf7ac31bb211ea3b21c05c291d5145f624ad0164c456b9bf07db9f080d47f/ClearNDR-nodesktop-1.0.0.iso",
+    "https://my.stamus-networks.com/sn-dl/ClearNDRCommunity/6d46518e85f546bddcc82d9d1143fbe0ce2749abc862646fda470bad3335f1aa/ClearNDR-desktop-1.0.0.iso"
+   ],
+   "archs": [
+    "x86_64"
+   ],
    "slug": "clearndr",
    "name": "Clear NDR",
    "rank": 462,
    "status": "Active",
-   "secs": 1.6,
-   "result": "none",
-   "mirrors": 0,
-   "kbps": null
+   "secs": 9.8,
+   "result": "ok",
+   "mirrors": 1,
+   "kbps": 5298
   },
   {
    "method": "search of the distro's download pages",
@@ -8827,7 +8883,7 @@
    "error": null,
    "sample": [
     "https://721b02e2ace086d9.cdn.express/dekuve21/dekuve-2.1-amd64.iso",
-    "https://721b02e2ace086d9.cdn.express/dekuve21/dekuve-2.1-vm-amd64.iso?dl=1"
+    "https://721b02e2ace086d9.cdn.express/dekuve21/dekuve-2.1-vm-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -8836,10 +8892,10 @@
    "name": "DEKUVE",
    "rank": 463,
    "status": "Active",
-   "secs": 19.2,
+   "secs": 15.8,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1044
+   "kbps": 1420
   },
   {
    "method": "none",
@@ -8852,33 +8908,26 @@
    "name": "OSGeoLive",
    "rank": 465,
    "status": "Active",
-   "secs": 0.2,
+   "secs": 0.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
   },
   {
-   "method": "search of the distro's download pages",
-   "found": 36,
-   "live": 36,
-   "error": null,
-   "sample": [
-    "https://github.com/jpalus/pld-linux-arm/releases/download/pld-linux-arm-20261108/odroid-n2-pld-linux-base-aarch64-20261108.img.xz",
-    "https://github.com/jpalus/pld-linux-arm/releases/download/pld-linux-arm-20261108/pinebook-pro-pld-linux-base-aarch64-20261108.img.xz"
-   ],
-   "archs": [
-    "aarch64",
-    "armhf",
-    "x86_64"
-   ],
+   "method": "none",
+   "found": 0,
+   "live": 0,
+   "error": "No images found automatically.",
+   "sample": [],
+   "archs": [],
    "slug": "pld",
    "name": "PLD Linux Distribution",
    "rank": 466,
    "status": "Active",
-   "secs": 31.2,
-   "result": "ok",
-   "mirrors": 1,
-   "kbps": 4967
+   "secs": 34.1,
+   "result": "none",
+   "mirrors": 0,
+   "kbps": null
   },
   {
    "method": "none",
@@ -8891,7 +8940,7 @@
    "name": "SkillFishOS",
    "rank": 467,
    "status": "Active",
-   "secs": 25.5,
+   "secs": 17.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8923,7 +8972,7 @@
    "name": "Zenned",
    "rank": 469,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 0.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8939,7 +8988,7 @@
    "name": "EnigmarsOS",
    "rank": 470,
    "status": "Active",
-   "secs": 0.5,
+   "secs": 0.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -8963,10 +9012,10 @@
    "name": "FreedomBox",
    "rank": 471,
    "status": "Active",
-   "secs": 29.0,
+   "secs": 17.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2135
+   "kbps": 3104
   },
   {
    "method": "search of the distro's download pages",
@@ -8984,10 +9033,10 @@
    "name": "OSMC",
    "rank": 472,
    "status": "Active",
-   "secs": 26.3,
+   "secs": 20.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1058
+   "kbps": 1770
   },
   {
    "method": "none",
@@ -9000,7 +9049,7 @@
    "name": "PelicanHPC GNU Linux",
    "rank": 473,
    "status": "Active",
-   "secs": 0.0,
+   "secs": 0.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9011,7 +9060,7 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://mirrors.o2switch.fr/primtux/iso/PrimTux9-M22.3-64bit-2026-02-27.iso",
+    "https://primtux.fr/PrimTux9-M22.3-64bit-2026-02-27.iso",
     "https://primtux.fr/Primtux8-amd64.iso"
    ],
    "archs": [
@@ -9021,10 +9070,10 @@
    "name": "PrimTux",
    "rank": 474,
    "status": "Active",
-   "secs": 18.8,
+   "secs": 22.0,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 849
+   "kbps": 1424
   },
   {
    "method": "search of the distro's download pages",
@@ -9032,7 +9081,7 @@
    "live": 24,
    "error": null,
    "sample": [
-    "https://gigenet.dl.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso?viasf=1",
+    "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-arch-refind-2.0-preview.iso",
     "https://downloads.sourceforge.net/project/pulsaros-inled/pulsaros-stable-debian-refind-2.0-preview.iso"
    ],
    "archs": [
@@ -9042,18 +9091,18 @@
    "name": "Pulsar OS",
    "rank": 475,
    "status": "Active",
-   "secs": 14.9,
+   "secs": 23.7,
    "result": "ok",
    "mirrors": 4,
-   "kbps": 2837
+   "kbps": 3642
   },
   {
    "method": "search of the distro's download pages",
-   "found": 2,
-   "live": 2,
+   "found": 3,
+   "live": 3,
    "error": null,
    "sample": [
-    "https://slackware.uk/slint/x86_64/slint-15.0/iso/slint64-15.0-10.iso",
+    "https://slackware.uk/slint/x86_64/slint-15.0/iso/slint64-15.0-12.iso",
     "https://slackware.uk/slint/x86_64/slint-15.0/previous/iso/slint64-15.0-9.iso"
    ],
    "archs": [
@@ -9063,10 +9112,10 @@
    "name": "Slint",
    "rank": 476,
    "status": "Active",
-   "secs": 27.3,
+   "secs": 18.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1059
+   "kbps": 1817
   },
   {
    "method": "search of the distro's download pages",
@@ -9084,10 +9133,10 @@
    "name": "Thinstation",
    "rank": 477,
    "status": "Active",
-   "secs": 3.6,
+   "secs": 4.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2848
+   "kbps": 3407
   },
   {
    "method": "none",
@@ -9170,7 +9219,7 @@
    "name": "YunoHost",
    "rank": 482,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 2.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9186,7 +9235,7 @@
    "name": "Freeloader Linux",
    "rank": 483,
    "status": "Active",
-   "secs": 30.8,
+   "secs": 31.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9202,7 +9251,7 @@
    "name": "Gooroom Platform",
    "rank": 484,
    "status": "Active",
-   "secs": 28.1,
+   "secs": 30.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9223,10 +9272,10 @@
    "name": "Lernstick",
    "rank": 485,
    "status": "Active",
-   "secs": 40.2,
+   "secs": 32.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1146
+   "kbps": 1601
   },
   {
    "method": "search of the distro's download pages",
@@ -9235,7 +9284,7 @@
    "error": null,
    "sample": [
     "https://prodpkg.nexenta.com/nstor/4.0.5.0/img/NexentaStor-Enterprise-4.0.5-GA.iso",
-    "http://downloads.nexenta.com/cdn/4.0.4/NexentaStor-Enterprise-4.0.4-GA.iso?utm_source=Nexenta&utm_medium=Web&utm_campaign=NexentaStor404ISODownload"
+    "http://downloads.nexenta.com/cdn/4.0.4/NexentaStor-Enterprise-4.0.4-GA.iso"
    ],
    "archs": [
     "x86_64"
@@ -9244,10 +9293,10 @@
    "name": "NexentaStor",
    "rank": 486,
    "status": "Active",
-   "secs": 54.1,
+   "secs": 61.2,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 4034
+   "kbps": 2586
   },
   {
    "method": "search of the distro's download pages",
@@ -9265,7 +9314,7 @@
    "name": "Proton OS",
    "rank": 487,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 2.7,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9281,7 +9330,7 @@
    "name": "Serbian GNU/Linux",
    "rank": 488,
    "status": "Active",
-   "secs": 2.1,
+   "secs": 1.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9297,7 +9346,7 @@
    "name": "Freeduc",
    "rank": 489,
    "status": "Active",
-   "secs": 2.2,
+   "secs": 2.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9319,7 +9368,7 @@
    "name": "JSP-Educa",
    "rank": 490,
    "status": "Active",
-   "secs": 2.8,
+   "secs": 3.4,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9335,7 +9384,7 @@
    "name": "Kwort Linux",
    "rank": 491,
    "status": "Active",
-   "secs": 0.7,
+   "secs": 0.9,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9356,10 +9405,10 @@
    "name": "paldo GNU/Linux",
    "rank": 492,
    "status": "Active",
-   "secs": 45.2,
+   "secs": 41.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1226
+   "kbps": 1596
   },
   {
    "method": "none",
@@ -9372,7 +9421,7 @@
    "name": "GNUSlashLinux",
    "rank": 493,
    "status": "Active",
-   "secs": 3.1,
+   "secs": 2.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9392,7 +9441,7 @@
    "name": "GobLin GNU/Linux",
    "rank": 494,
    "status": "Active",
-   "secs": 3.2,
+   "secs": 3.1,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9413,10 +9462,10 @@
    "name": "LibraZiK",
    "rank": 495,
    "status": "Active",
-   "secs": 9.5,
+   "secs": 11.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 973
+   "kbps": 1532
   },
   {
    "method": "none",
@@ -9429,7 +9478,7 @@
    "name": "OnixOS",
    "rank": 496,
    "status": "Active",
-   "secs": 3.1,
+   "secs": 2.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9449,7 +9498,7 @@
    "name": "RoshanOS",
    "rank": 497,
    "status": "Active",
-   "secs": 2.5,
+   "secs": 3.4,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9469,10 +9518,10 @@
    "name": "EterTICs GNU/Linux",
    "rank": 498,
    "status": "Active",
-   "secs": 10.5,
+   "secs": 16.2,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 2112
+   "kbps": 2426
   },
   {
    "method": "search of the distro's download pages",
@@ -9489,7 +9538,7 @@
    "name": "Nebula Linux",
    "rank": 499,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.1,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9505,7 +9554,7 @@
    "name": "Ryoku",
    "rank": 500,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 1.2,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9526,7 +9575,7 @@
    "name": "AXEM-SX",
    "rank": 501,
    "status": "Active",
-   "secs": 1.7,
+   "secs": 1.4,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9542,7 +9591,7 @@
    "name": "LankeOS",
    "rank": 502,
    "status": "Active",
-   "secs": 0.1,
+   "secs": 0.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9563,10 +9612,10 @@
    "name": "Skudonet",
    "rank": 503,
    "status": "Active",
-   "secs": 36.7,
+   "secs": 37.6,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 9441
+   "kbps": 5425
   },
   {
    "method": "none",
@@ -9579,7 +9628,7 @@
    "name": "ThorOS",
    "rank": 504,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 1.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9599,10 +9648,10 @@
    "name": "Velox Linux",
    "rank": 505,
    "status": "Active",
-   "secs": 1.9,
+   "secs": 2.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8282
+   "kbps": 5580
   },
   {
    "method": "search of the distro's download pages",
@@ -9619,10 +9668,10 @@
    "name": "AstrOS",
    "rank": 506,
    "status": "Active",
-   "secs": 3.8,
+   "secs": 3.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5214
+   "kbps": 4093
   },
   {
    "method": "none",
@@ -9635,7 +9684,7 @@
    "name": "Blunux",
    "rank": 507,
    "status": "Active",
-   "secs": 10.7,
+   "secs": 7.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9646,8 +9695,8 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://download.caramos.vietnamlinuxfamily.net/CaramOS-1.5.4-xfce-amd64.iso",
-    "https://download.caramos.vietnamlinuxfamily.net/CaramOS-1.5.4-cinnamon-amd64.iso"
+    "https://download.caramos.vietnamlinuxfamily.net/CaramOS-1.7.0.3-xfce-amd64.iso",
+    "https://download.caramos.vietnamlinuxfamily.net/CaramOS-1.7.0.3-cinnamon-amd64.iso"
    ],
    "archs": [
     "x86_64"
@@ -9656,10 +9705,10 @@
    "name": "CaramOS",
    "rank": 508,
    "status": "Active",
-   "secs": 12.8,
+   "secs": 11.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6474
+   "kbps": 3147
   },
   {
    "method": "none",
@@ -9688,7 +9737,7 @@
    "name": "Raspberry Digital Signage",
    "rank": 510,
    "status": "Active",
-   "secs": 11.3,
+   "secs": 9.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9704,7 +9753,7 @@
    "name": "Raspberry Slideshow",
    "rank": 511,
    "status": "Active",
-   "secs": 10.0,
+   "secs": 9.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9725,10 +9774,10 @@
    "name": "ReignOS",
    "rank": 512,
    "status": "Active",
-   "secs": 29.7,
+   "secs": 30.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6465
+   "kbps": 4493
   },
   {
    "method": "search of the distro's download pages",
@@ -9746,7 +9795,7 @@
    "name": "Skorpion OS",
    "rank": 513,
    "status": "Active",
-   "secs": 2.2,
+   "secs": 1.4,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9767,10 +9816,10 @@
    "name": "instantOS",
    "rank": 514,
    "status": "Active",
-   "secs": 4.1,
+   "secs": 4.3,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3006
+   "kbps": 2768
   },
   {
    "method": "search of the distro's download pages",
@@ -9788,10 +9837,10 @@
    "name": "AI-2",
    "rank": 515,
    "status": "Active",
-   "secs": 31.9,
+   "secs": 32.4,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5936
+   "kbps": 5686
   },
   {
    "method": "search of the distro's download pages",
@@ -9808,7 +9857,7 @@
    "name": "Linux Engineer Toolkit Live (LengToolkit)",
    "rank": 516,
    "status": "Active",
-   "secs": 0.8,
+   "secs": 1.3,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9835,8 +9884,8 @@
    "live": 0,
    "error": null,
    "sample": [
-    "https://sourceforge.net/projects/vasakos/files/Beta/vasakos-2026.10.04-x86_64.iso/download",
-    "https://www.mediafire.com/file/10rjk90eojzjkl3/vasakos-2026.10.04-x86_64.iso/file"
+    "https://sourceforge.net/projects/vasakos/files/Beta/vasakos-2026.12.21-x86_64.iso/download",
+    "https://www.mediafire.com/file/uvtxcdf3ez2rpwl/vasakos-2026.12.21-x86_64.iso/file"
    ],
    "archs": [
     "x86_64"
@@ -9845,7 +9894,7 @@
    "name": "VasakOS",
    "rank": 518,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 2.6,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -9868,12 +9917,12 @@
   },
   {
    "method": "search of the distro's download pages",
-   "found": 20,
-   "live": 20,
+   "found": 22,
+   "live": 22,
    "error": null,
    "sample": [
-    "http://lightwhale.asklandd.dk/download/lightwhale-3.1.1-x86.iso",
-    "https://lightwhale.asklandd.dk/download/lightwhale-3.1.0-x86.iso"
+    "https://lightwhale.asklandd.dk/download/lightwhale-3.1.2-dev2-x86.iso",
+    "https://lightwhale.asklandd.dk/download/lightwhale-3.1.2-dev1-x86.iso"
    ],
    "archs": [
     "i686"
@@ -9882,10 +9931,10 @@
    "name": "Lightwhale",
    "rank": 520,
    "status": "Active",
-   "secs": 13.8,
+   "secs": 12.0,
    "result": "ok",
-   "mirrors": 2,
-   "kbps": 6371
+   "mirrors": 1,
+   "kbps": 1278
   },
   {
    "method": "none",
@@ -9930,7 +9979,7 @@
    "name": "SlyOS",
    "rank": 523,
    "status": "Active",
-   "secs": 3.8,
+   "secs": 3.4,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9952,10 +10001,10 @@
    "name": "Source Mage GNU/Linux",
    "rank": 524,
    "status": "Active",
-   "secs": 50.8,
+   "secs": 46.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 862
+   "kbps": 1467
   },
   {
    "method": "none",
@@ -9968,7 +10017,7 @@
    "name": "Umbra Linux",
    "rank": 525,
    "status": "Active",
-   "secs": 1.3,
+   "secs": 1.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -9984,7 +10033,7 @@
    "name": "Anolis OS",
    "rank": 526,
    "status": "Active",
-   "secs": 9.0,
+   "secs": 13.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10000,7 +10049,7 @@
    "name": "Gnomarchy",
    "rank": 527,
    "status": "Active",
-   "secs": 0.7,
+   "secs": 1.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10020,10 +10069,10 @@
    "name": "LinuxTV",
    "rank": 528,
    "status": "Active",
-   "secs": 11.3,
+   "secs": 12.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 5973
+   "kbps": 6475
   },
   {
    "method": "search of the distro's download pages",
@@ -10031,8 +10080,8 @@
    "live": 4,
    "error": null,
    "sample": [
-    "https://github.com/MuliOS-dev/MuliOS-Arch/releases/download/26.12.06-stable/MuliOS-26.12.06-stable-x86_64.iso",
-    "https://github.com/MuliOS-dev/MuliOS-Arch/releases/download/26.11.26-beta.6/MuliOS-26.11.26-beta.6-x86_64.iso"
+    "https://github.com/MuliOS-dev/MuliOS/releases/download/26.12.06-stable/MuliOS-26.12.06-stable-x86_64.iso",
+    "https://github.com/MuliOS-dev/MuliOS/releases/download/26.11.26-beta.6/MuliOS-26.11.26-beta.6-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -10041,10 +10090,10 @@
    "name": "MuliOS",
    "rank": 529,
    "status": "Active",
-   "secs": 33.1,
+   "secs": 31.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6237
+   "kbps": 4356
   },
   {
    "method": "search of the distro's download pages",
@@ -10052,8 +10101,8 @@
    "live": 2,
    "error": null,
    "sample": [
-    "https://download.cutefish.org/iso/nightly/cutefish-1.0-nightly-20261221-1124-amd64.iso",
-    "https://download.cutefish.org/iso/nightly/cutefish-1.0-nightly-20261221-1124-arm64.iso"
+    "https://download.cutefish.org/iso/nightly/cutefish-1.0-nightly-20261227-2226-amd64.iso",
+    "https://download.cutefish.org/iso/nightly/cutefish-1.0-nightly-20261227-2226-arm64.iso"
    ],
    "archs": [
     "aarch64",
@@ -10063,10 +10112,10 @@
    "name": "Cutefish",
    "rank": 530,
    "status": "Active",
-   "secs": 3.6,
+   "secs": 4.2,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4495
+   "kbps": 4129
   },
   {
    "method": "search of the distro's download pages",
@@ -10084,10 +10133,10 @@
    "name": "LumaOS",
    "rank": 531,
    "status": "Active",
-   "secs": 2.4,
+   "secs": 2.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 7610
+   "kbps": 7052
   },
   {
    "method": "search of the distro's download pages",
@@ -10104,10 +10153,10 @@
    "name": "fu11m00n",
    "rank": 532,
    "status": "Active",
-   "secs": 14.2,
+   "secs": 14.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1651
+   "kbps": 1838
   },
   {
    "method": "none",
@@ -10120,7 +10169,7 @@
    "name": "Apertis",
    "rank": 533,
    "status": "Active",
-   "secs": 1.6,
+   "secs": 1.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10136,7 +10185,7 @@
    "name": "PH4NTXM",
    "rank": 534,
    "status": "Active",
-   "secs": 1.1,
+   "secs": 1.3,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10152,7 +10201,7 @@
    "name": "PolonOS",
    "rank": 535,
    "status": "Active",
-   "secs": 4.9,
+   "secs": 7.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10168,7 +10217,7 @@
    "name": "HoopoeLinux",
    "rank": 536,
    "status": "Active",
-   "secs": 1.6,
+   "secs": 2.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10179,8 +10228,8 @@
    "live": 8,
    "error": null,
    "sample": [
-    "https://images.matrixos.org/matrixos_amd64_dev_bedrock-20261214.img.xz",
-    "https://images.matrixos.org/matrixos_amd64_dev_server-20261214.img.xz"
+    "https://images.matrixos.org/matrixos_amd64_dev_bedrock-20261228.img.xz",
+    "https://images.matrixos.org/matrixos_amd64_dev_server-20261228.img.xz"
    ],
    "archs": [
     "aarch64",
@@ -10190,10 +10239,10 @@
    "name": "matrixOS",
    "rank": 537,
    "status": "Active",
-   "secs": 5.6,
+   "secs": 7.0,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 3279
+   "kbps": 2364
   },
   {
    "method": "none",
@@ -10206,7 +10255,7 @@
    "name": "ArchiveOS",
    "rank": 538,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10226,10 +10275,10 @@
    "name": "MakowiecOS",
    "rank": 539,
    "status": "Active",
-   "secs": 7.9,
+   "secs": 13.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 2091
+   "kbps": 1461
   },
   {
    "method": "search of the distro's download pages",
@@ -10268,10 +10317,10 @@
    "name": "ACIAH-Linux",
    "rank": 541,
    "status": "Active",
-   "secs": 29.8,
+   "secs": 17.7,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1016
+   "kbps": 1861
   },
   {
    "method": "search of the distro's download pages",
@@ -10289,10 +10338,10 @@
    "name": "Arctic Linux",
    "rank": 542,
    "status": "Active",
-   "secs": 27.6,
+   "secs": 29.5,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4520
+   "kbps": 3505
   },
   {
    "method": "search of the distro's download pages",
@@ -10310,10 +10359,10 @@
    "name": "BlankOn",
    "rank": 543,
    "status": "Active",
-   "secs": 41.9,
+   "secs": 38.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1023
+   "kbps": 947
   },
   {
    "method": "search of the distro's download pages",
@@ -10321,8 +10370,8 @@
    "live": 3,
    "error": null,
    "sample": [
-    "https://github.com/FreakySneaky787/yak-kernel/releases/download/v1.1.0/yak-1.1.0.iso",
-    "https://github.com/FreakySneaky787/yak-kernel/releases/download/v1.1.0/yak-1.1.0-disk.img.gz"
+    "https://github.com/FreakySneaky787/yak-kernel/releases/download/v2.0.0/yak-2.0.0.iso",
+    "https://github.com/FreakySneaky787/yak-kernel/releases/download/v2.0.0/yak-2.0.0-disk.img.gz"
    ],
    "archs": [
     "x86_64"
@@ -10331,10 +10380,10 @@
    "name": "Simple OS",
    "rank": 544,
    "status": "Active",
-   "secs": 3.6,
+   "secs": 3.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8981
+   "kbps": 5082
   },
   {
    "method": "search of the distro's download pages",
@@ -10352,10 +10401,10 @@
    "name": "Vantum",
    "rank": 545,
    "status": "Active",
-   "secs": 0.8,
+   "secs": 0.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 6187
+   "kbps": 5242
   },
   {
    "method": "search of the distro's download pages",
@@ -10373,10 +10422,10 @@
    "name": "VeltOS",
    "rank": 546,
    "status": "Active",
-   "secs": 1.5,
+   "secs": 1.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8792
+   "kbps": 5531
   },
   {
    "method": "none",
@@ -10389,7 +10438,7 @@
    "name": "Anthares OS",
    "rank": 547,
    "status": "Active",
-   "secs": 1.2,
+   "secs": 1.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10427,10 +10476,10 @@
    "name": "MassOS",
    "rank": 549,
    "status": "Active",
-   "secs": 9.2,
+   "secs": 11.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1233
+   "kbps": 1695
   },
   {
    "method": "none",
@@ -10443,7 +10492,7 @@
    "name": "Issabel",
    "rank": 550,
    "status": "Active",
-   "secs": 2.5,
+   "secs": 3.6,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10459,7 +10508,7 @@
    "name": "KISS",
    "rank": 551,
    "status": "Active",
-   "secs": 30.7,
+   "secs": 31.0,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10470,7 +10519,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://github.com/Letdown2491/kumaOS/releases/download/v45.16.0/kuma-x86_64.iso"
+    "https://github.com/Letdown2491/kumaOS/releases/download/v45.17.0/kuma-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -10479,10 +10528,10 @@
    "name": "kumaOS",
    "rank": 552,
    "status": "Active",
-   "secs": 31.5,
+   "secs": 31.4,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 9618
+   "kbps": 6658
   },
   {
    "method": "none",
@@ -10495,7 +10544,7 @@
    "name": "BcalcOS",
    "rank": 553,
    "status": "Active",
-   "secs": 1.7,
+   "secs": 2.7,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10506,7 +10555,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://cdn77.seafoam-labs.org/iso/devario-2026.12.18-x86_64.iso"
+    "https://cdn77.seafoam-labs.org/iso/devario-2026.12.24-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -10515,10 +10564,10 @@
    "name": "Devario OS",
    "rank": 554,
    "status": "Active",
-   "secs": 1.4,
+   "secs": 1.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4215
+   "kbps": 3949
   },
   {
    "method": "search of the distro's download pages",
@@ -10536,10 +10585,10 @@
    "name": "Baruwa Enterprise Edition",
    "rank": 555,
    "status": "Active",
-   "secs": 19.5,
+   "secs": 14.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 546
+   "kbps": 1065
   },
   {
    "method": "search of the distro's download pages",
@@ -10558,10 +10607,10 @@
    "name": "Caelaris Linux",
    "rank": 556,
    "status": "Active",
-   "secs": 2.5,
+   "secs": 3.1,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 8680
+   "kbps": 7032
   },
   {
    "method": "search of the distro's download pages",
@@ -10569,7 +10618,7 @@
    "live": 1,
    "error": null,
    "sample": [
-    "https://codecrafters.dk/download/sloth-os/sloth-os-2.3-x86_64.iso"
+    "https://codecrafters.dk/download/sloth-os/sloth-os-2.4-x86_64.iso"
    ],
    "archs": [
     "x86_64"
@@ -10578,10 +10627,10 @@
    "name": "Sloth OS",
    "rank": 557,
    "status": "Active",
-   "secs": 5.9,
+   "secs": 6.7,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1061
+   "kbps": 1228
   },
   {
    "method": "search of the distro's download pages",
@@ -10598,7 +10647,7 @@
    "name": "VolnOS",
    "rank": 558,
    "status": "Active",
-   "secs": 2.0,
+   "secs": 2.7,
    "result": "unverified",
    "mirrors": 0,
    "kbps": null
@@ -10614,7 +10663,7 @@
    "name": "Veldmuis Linux",
    "rank": 559,
    "status": "Active",
-   "secs": 0.7,
+   "secs": 0.5,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10635,10 +10684,10 @@
    "name": "Linkat",
    "rank": 560,
    "status": "Active",
-   "secs": 25.8,
+   "secs": 30.0,
    "result": "ok",
    "mirrors": 2,
-   "kbps": 1061
+   "kbps": 1180
   },
   {
    "method": "search of the distro's download pages",
@@ -10656,10 +10705,10 @@
    "name": "UTUTO",
    "rank": 561,
    "status": "Active",
-   "secs": 11.1,
+   "secs": 5.9,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 1969
+   "kbps": 5003
   },
   {
    "method": "none",
@@ -10672,7 +10721,7 @@
    "name": "Erase Station",
    "rank": 562,
    "status": "Active",
-   "secs": 0.9,
+   "secs": 3.1,
    "result": "none",
    "mirrors": 0,
    "kbps": null
@@ -10693,10 +10742,10 @@
    "name": "WASD",
    "rank": 563,
    "status": "Active",
-   "secs": 2.0,
+   "secs": 2.8,
    "result": "ok",
    "mirrors": 1,
-   "kbps": 4614
+   "kbps": 2418
   }
  ]
 }
